@@ -185,8 +185,16 @@ async function memoryFixture() {
   await pool.query(
     "CREATE TABLE mera_slug_claims(slug TEXT PRIMARY KEY,organization_id TEXT NOT NULL REFERENCES mera_organizations(id))",
   );
+  await pool.query(
+    (await readFile(new URL("../server/mera/assets-schema.sql", import.meta.url), "utf8")).split(";")[0],
+  );
   const db = {
-    query: (s, v) => pool.query(s, v),
+    // pg-mem cannot parse raw Buffers; real Postgres accepts them for BYTEA.
+    query: (s, v) =>
+      pool.query(
+        s,
+        v?.map((x) => (Buffer.isBuffer(x) ? "\\x" + x.toString("hex") : x)),
+      ),
     transaction: async (fn) => {
       const backup = memory.backup();
       try {
@@ -322,6 +330,18 @@ test("every guest-facing branch gets a branch QR and each table a table QR, with
           of("audit").some((a) => a.action === "qr_code_created" && a.details.id === q.id),
           `audit for ${org.slug} ${q.kind} QR`,
         );
+    }
+  }
+});
+test("every sample menu item has an organization-scoped picture that ships with the repo", async () => {
+  const { sampleImageBytes } = await import("../server/mera/venue-portfolio.js");
+  for (const org of buildVenuePortfolio({ now })) {
+    const urls = new Map(org.assets.map((a) => [`/api/mera/v1/public/assets/${a.id}`, a]));
+    for (const b of org.branches)
+      for (const p of b.products) assert.ok(urls.has(p.image), `${org.slug} ${p.name} image`);
+    for (const a of org.assets) {
+      const bytes = sampleImageBytes(a.key);
+      assert.ok(bytes.length < 524288 && bytes[0] === 0xff && bytes[1] === 0xd8, a.key);
     }
   }
 });

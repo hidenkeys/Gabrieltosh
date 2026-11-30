@@ -1,5 +1,6 @@
 // Synthetic portfolio only. IDs are stable within this private namespace.
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import bcrypt from "bcryptjs";
 import {
   TYPE_DEFAULTS,
@@ -18,6 +19,21 @@ export function portfolioId(key) {
     .update(`mera:synthetic:portfolio-v1:${key}`)
     .digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+// AI-generated sample pictures (server/mera/sample-images), one per item name.
+const SAMPLE_IMAGES = {
+  "Grilled main": "grilled-main",
+  "Breakfast toast": "breakfast-toast",
+  "Premium bottle": "premium-bottle",
+  "Crisp side": "crisp-side",
+  "House mixer": "house-mixer",
+  "Main + side + drink": "combo-meal",
+  "Club entry": "club-entry",
+  "Sharing platter: main + sides + drinks, serves 6": "sharing-platter",
+  "Bottle service: 1 premium bottle + 6 mixers, serves 6": "bottle-service",
+};
+export function sampleImageBytes(key) {
+  return readFileSync(new URL(`./sample-images/${key}.jpg`, import.meta.url));
 }
 export const VENUE_PORTFOLIO = [
   ["kerbside-grill", "Kerbside Grill", "quick_service", ["SUR", "LKI", "IKJ"]],
@@ -572,6 +588,15 @@ export function buildVenuePortfolio({ now = new Date(), days = 14 } = {}) {
           });
         }
       }
+    // Organization-wide sample pictures; products and published menus share
+    // the same data objects, so setting image here covers both.
+    const assets = new Map();
+    for (const r of records) {
+      const key = r.kind === "product" && SAMPLE_IMAGES[r.data.name];
+      if (!key) continue;
+      if (!assets.has(key)) assets.set(key, { id: portfolioId(`${slug}:asset:${key}`), key });
+      r.data.image = `/api/mera/v1/public/assets/${assets.get(key).id}`;
+    }
     return {
       id,
       slug,
@@ -579,6 +604,7 @@ export function buildVenuePortfolio({ now = new Date(), days = 14 } = {}) {
       users,
       branches,
       records,
+      assets: [...assets.values()],
       operating: {
         locationCount: codes.length > 1 ? "few" : "one",
         menuMode: codes.length > 1 ? "shared" : "per_location",
@@ -699,6 +725,24 @@ export async function seedVenuePortfolio(
           ],
         );
         counts.users++;
+      }
+      for (const a of org.assets) {
+        const bytes = sampleImageBytes(a.key);
+        await c.query(
+          "INSERT INTO mera_assets(id,organization_id,branch_id,filename,mime,width,height,bytes,sha256,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+          [
+            a.id,
+            org.id,
+            null,
+            `${a.key}.jpg`,
+            "image/jpeg",
+            480,
+            480,
+            bytes,
+            createHash("sha256").update(bytes).digest("hex"),
+            org.users[0].id,
+          ],
+        );
       }
       for (const r of org.records)
         await c.query(
