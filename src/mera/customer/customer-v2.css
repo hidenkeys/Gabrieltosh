@@ -1065,6 +1065,18 @@
   padding: 8px 0;
   min-width: 0;
 }
+/* A fieldset paints its background only from the legend's midline, so menu
+   rows scrolled under the pinned bar showed through behind "Menu categories".
+   A floated legend is laid out as ordinary content inside the background. */
+.mera-customer .mc-category-chips > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 6px;
+}
+.mera-customer .mc-category-chips > legend + * {
+  clear: both;
+}
 .mera-customer .mc-category-chips .mi-choice-options {
   flex-wrap: nowrap;
   overflow-x: auto;
