@@ -2460,7 +2460,7 @@ test("bulk availability uses one audited scoped operation and alerts remain cano
       }),
     );
     assert(screen.getByText("2 left · threshold 3"));
-    fireEvent.click(screen.getByLabelText("Milk tea · available"));
+    fireEvent.click(screen.getByLabelText("Milk tea, available"));
     fireEvent.change(screen.getByLabelText("Bulk availability reason"), {
       target: { value: "Milk unavailable during restocking" },
     });
@@ -3003,7 +3003,7 @@ test("Seat party expands the collapsed visit form, preselects its table, focuses
     assert.equal(opened[0].partySize, 3);
     assert.equal(opened[0].minimumSpendAcknowledged, true);
     assert.equal(opened[0].minimumSpendPolicyVersion, "minimum-1");
-    assert(screen.getByText("Private access · Ada"));
+    assert(screen.getByText("Private access, Ada"));
     assert.equal(screen.queryByText("PRIVATE123"), null);
     fireEvent.click(
       screen.getByRole("button", { name: "Show private joining code" }),
@@ -3018,7 +3018,7 @@ test("Seat party expands the collapsed visit form, preselects its table, focuses
     }
     chooseField(screen, fireEvent, "Location", "branch-2");
     await waitFor(() => assert.equal(screen.queryByText("PRIVATE123"), null));
-    assert.equal(screen.queryByText("Private access · Ada"), null);
+    assert.equal(screen.queryByText("Private access, Ada"), null);
   } finally {
     cleanup();
     globalThis.fetch = originalFetch;
@@ -3946,7 +3946,7 @@ test("refund request review separates actors and requires completed manual retur
         }}
       />,
     );
-    await screen.findByText("Ada · ₦250.00");
+    await screen.findByText("Ada, ₦250.00");
     assert.equal(
       screen.getAllByRole("button", { name: "Record completed return" }).length,
       1,
@@ -4055,7 +4055,7 @@ test("date report reads canonical business date independently from the active or
       screen.getByRole("button", { name: "Load date report" }).closest("form")!,
     );
     await screen.findByRole("heading", {
-      name: "Trading day detail · 17 Nov 2026",
+      name: "Trading day detail, 17 Nov 2026",
     });
     assert(paths[0].endsWith("/workspace?date=2026-11-17"));
     assert(
@@ -4450,7 +4450,7 @@ test("P1 counter uses published variant prices and blocks incomplete or expired 
     fireEvent.click(
       screen.getByRole("button", { name: "Review current order total" }),
     );
-    await screen.findByText("Quote changed or expired · review again");
+    await screen.findByText("Quote changed or expired, review again");
     assert.equal(quotes.length, 1);
     assert(
       (

@@ -166,7 +166,7 @@ export default function CreateOrganization({
     >
       <div className="mera-create-story">
         <MeraBrand />
-        <p className="mera-owner-step-count">OWNER SETUP · BUSINESS DETAILS</p>
+
         <h2>
           Your business.
           <br />
@@ -183,7 +183,7 @@ export default function CreateOrganization({
         </div>
       </div>
       <div className="mera-create-form">
-        <p className="mera-owner-step-count">SIGNED IN AS {actorName}</p>
+
         <h2>Create your organization</h2>
         <p>
           Joining an existing team? Ask its owner for an invitation instead.

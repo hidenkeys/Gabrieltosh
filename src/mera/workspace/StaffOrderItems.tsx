@@ -62,7 +62,7 @@ export default function StaffOrderItems({
           return (
             <div
               key={product.id}
-              style={{ borderBottom: "1px solid #eeebe6", paddingBottom: 10 }}
+              style={{ borderBottom: "1px solid var(--mera-line)", paddingBottom: 10 }}
             >
               <div className="mw-row">
                 <span>
@@ -128,13 +128,13 @@ export default function StaffOrderItems({
                     <fieldset
                       key={group.id}
                       style={{
-                        border: "1px solid #e9e6e2",
+                        border: "1px solid var(--mera-line)",
                         borderRadius: 8,
                         padding: 10,
                       }}
                     >
                       <legend>
-                        {group.name} · choose {group.min}–{group.max}
+                        {group.name}, choose {group.min}–{group.max}
                       </legend>
                       {group.options.map((option: any) => (
                         <label className="mw-row" key={option.id}>

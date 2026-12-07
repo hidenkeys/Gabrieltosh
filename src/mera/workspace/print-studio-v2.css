@@ -1,7 +1,7 @@
 /* Original Bing Chun studio composition, scoped to Mera's print workspace. */
 .mps-studio {
   min-width: 0;
-  color: var(--mera-ink, #152b24);
+  color: var(--mera-ink, var(--mera-green-900));
 }
 .mps-studio .mps-editor {
   min-width: 0;
@@ -12,16 +12,16 @@
   gap: 16px;
   padding: 20px 23px;
   margin-bottom: 25px;
-  border: 1px solid var(--mera-border, #d8ded6);
-  border-radius: 10px;
-  background: var(--mera-paper, #f7f6f0);
+  border: 1px solid var(--mera-border, var(--mera-line));
+  border-radius: var(--radius-md);
+  background: var(--mera-paper, var(--mera-paper));
 }
 .mps-studio .mps-banner-icon {
   display: flex;
   padding: 11px;
-  border-radius: 10px;
-  background: var(--mera-lime, #d9eb92);
-  color: var(--mera-forest, #153f32);
+  border-radius: var(--radius-md);
+  background: var(--mera-accent, var(--mera-green-100));
+  color: var(--mera-forest, var(--mera-green-900));
 }
 .mps-studio .mps-banner h2 {
   margin: 0 0 6px;
@@ -29,7 +29,7 @@
 }
 .mps-studio .mps-banner p {
   margin: 0;
-  color: var(--mera-muted, #56635c);
+  color: var(--mera-muted, var(--mera-muted));
   font-size: 13px;
   line-height: 1.7;
 }
@@ -41,9 +41,9 @@
 }
 .mps-studio .mps-settings {
   min-width: 0;
-  border: 1px solid var(--mera-border, #d8ded6);
-  border-radius: 11px;
-  background: var(--mera-white, #fff);
+  border: 1px solid var(--mera-border, var(--mera-line));
+  border-radius: var(--radius-md);
+  background: var(--mera-white, var(--mera-surface));
 }
 .mps-studio .mps-panel-heading {
   display: flex;
@@ -52,7 +52,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 20px;
-  border-bottom: 1px solid var(--mera-border, #d8ded6);
+  border-bottom: 1px solid var(--mera-border, var(--mera-line));
 }
 .mps-studio .mps-panel-heading h3 {
   margin: 0;
@@ -60,17 +60,17 @@
 }
 .mps-studio .mps-badge {
   padding: 6px 9px;
-  border-radius: 5px;
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
   font-weight: 600;
 }
 .mps-studio .mps-saved {
-  background: var(--mera-lime, #d9eb92);
-  color: var(--mera-forest, #153f32);
+  background: var(--mera-accent, var(--mera-green-100));
+  color: var(--mera-forest, var(--mera-green-900));
 }
 .mps-studio .mps-pending {
-  background: #fff1d5;
-  color: #76500b;
+  background: var(--mera-paper);
+  color: var(--mera-warning);
 }
 .mps-studio .mps-settings-body {
   padding: 20px;
@@ -95,7 +95,7 @@
 .mps-studio .mps-field-heading {
   margin: 10px 0 0;
   padding-top: 18px;
-  border-top: 1px solid var(--mera-border, #d8ded6);
+  border-top: 1px solid var(--mera-border, var(--mera-line));
   font-size: 13px;
 }
 .mps-studio .mps-field-heading:first-child {
@@ -121,9 +121,9 @@
   flex-wrap: wrap;
   gap: 10px;
   padding: 14px 0;
-  box-shadow: 0 -8px 16px -12px rgb(0 0 0 / 0.25);
-  background: var(--mera-white, #fff);
-  border-top: 1px solid var(--mera-border, #d8ded6);
+  box-shadow: 0 -8px 16px -12px color-mix(in srgb, var(--mera-ink) 25.00%, transparent);
+  background: var(--mera-white, var(--mera-surface));
+  border-top: 1px solid var(--mera-border, var(--mera-line));
   z-index: 1;
 }
 .mps-studio .mps-actions button {
@@ -133,7 +133,7 @@
   min-height: 44px;
 }
 .mps-studio :is(button, input, textarea):focus-visible {
-  outline: 3px solid var(--brand, var(--mera-forest, #153f32));
+  outline: 3px solid var(--brand, var(--mera-forest, var(--mera-green-900)));
   outline-offset: 3px;
 }
 .mps-studio .mps-preview {
@@ -145,22 +145,22 @@
   min-width: 0;
   padding: 0 0 18px;
   overflow: hidden;
-  border: 1px solid var(--mera-border, #d8ded6);
-  border-radius: 11px;
-  background: var(--mera-paper, #f7f6f0);
+  border: 1px solid var(--mera-border, var(--mera-line));
+  border-radius: var(--radius-md);
+  background: var(--mera-paper, var(--mera-paper));
 }
 .mps-studio .mps-preview-heading {
   padding: 25px 25px 0;
 }
 .mps-studio .mps-preview-heading span {
-  font-size: 12px;
-  color: var(--mera-muted, #56635c);
+  font-size: 13px;
+  color: var(--mera-muted, var(--mera-muted));
 }
 .mps-studio .mps-preview-heading h3 {
   margin: 8px 0 0;
   font-size: 22px;
   font-weight: 500;
-  letter-spacing: -0.5px;
+  letter-spacing: 0;
 }
 .mps-studio .mps-preview > :is(p, button, .mw-print-switch) {
   margin: 0 20px;
@@ -169,19 +169,19 @@
   display: flex;
   gap: 4px;
   padding: 4px;
-  border: 1px solid var(--mera-border, #d8ded6);
-  border-radius: 8px;
-  background: var(--mera-white, #fff);
+  border: 1px solid var(--mera-border, var(--mera-line));
+  border-radius: var(--radius-sm);
+  background: var(--mera-white, var(--mera-surface));
 }
 .mps-studio .mw-print-switch button {
   flex: 1;
   border: 0;
   background: transparent;
-  color: var(--mera-muted, #56635c);
-  border-radius: 5px;
+  color: var(--mera-muted, var(--mera-muted));
+  border-radius: var(--radius-sm);
 }
 .mps-studio .mw-print-switch button[aria-pressed="true"] {
-  background: var(--brand, var(--mera-forest, #153f32));
+  background: var(--brand, var(--mera-forest, var(--mera-green-900)));
   color: white;
 }
 .mps-studio .mps-preview-surface {
@@ -190,7 +190,7 @@
   padding: 24px 12px 32px;
   min-height: 460px;
   background-image: radial-gradient(
-    var(--mera-border, #d8ded6) 1px,
+    var(--mera-border, var(--mera-line)) 1px,
     transparent 1px
   );
   background-size: 17px 17px;
@@ -202,15 +202,15 @@
   min-height: 0;
   border: 0;
   background: white;
-  box-shadow: 0 8px 20px #152b2414;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--mera-green-900) 7.84%, transparent);
 }
 .mps-studio .mps-preview:has(iframe[title="Sticker sample preview"]) iframe {
   height: 320px;
 }
 .mps-studio .mps-preview p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
-  color: var(--mera-muted, #56635c);
+  color: var(--mera-muted, var(--mera-muted));
   overflow-wrap: anywhere;
 }
 @media (max-width: 900px) {

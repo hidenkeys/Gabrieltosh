@@ -199,7 +199,7 @@ function ScopedSupportCases({
         cases.map((item) => (
           <article key={item.id}>
             <h4>
-              {item.reference} · {item.subject}
+              {item.reference}, {item.subject}
             </h4>
             <p>
               {String(item.topic || "Support").replaceAll("_", " ")} ·{" "}

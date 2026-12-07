@@ -291,11 +291,11 @@ test("unsupported snapshots are rejected and explicit sample documents remain re
     documentSnapshot: {
       ...receipt.documentSnapshot,
       reference: "SAMPLE",
-      customerName: "SAMPLE — NOT A SALE",
+      customerName: "SAMPLE, NOT A SALE",
       appliedPaid: 0,
     },
   });
-  assert(html.includes("SAMPLE — NOT A SALE"));
+  assert(html.includes("SAMPLE, NOT A SALE"));
 });
 
 test('receipt formatting uses the immutable USD snapshot currency', () => {

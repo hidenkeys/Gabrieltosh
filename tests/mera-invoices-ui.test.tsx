@@ -82,7 +82,7 @@ test("O7 invoice list precedes disclosed creation and pending retry retains orig
         }}
       />,
     );
-    await screen.findByText(/draft ·/);
+    await screen.findByText(/draft,/);
     const details = container.querySelector(
       ".mw-invoice-create",
     ) as HTMLDetailsElement;
@@ -217,7 +217,7 @@ test("O7 composed invoice view hides duplicate service summary but retains recor
         name: "Retry loading billing records",
       }),
     );
-    await screen.findByText(/draft ·/);
+    await screen.findByText(/draft,/);
     assert.equal(screen.queryByText("Subscription: trial"), null);
     assert.equal(screen.queryByText("Effective subscription state"), null);
     assert.equal(screen.queryByText("New orders"), null);

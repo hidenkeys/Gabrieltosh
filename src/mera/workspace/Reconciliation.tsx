@@ -158,7 +158,7 @@ function ScopedReconciliation({ base, orders, demo, disabled, save }: Props) {
         </Action>
       </header>
       <div className="fo-pending">
-        <strong>Test observations · no money movement</strong>
+        <strong>Test observations, no money movement</strong>
         <p>
           These records do not confirm an order payment or prove settlement.
           Live provider access remains unverified.

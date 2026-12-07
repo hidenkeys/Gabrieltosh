@@ -11,21 +11,21 @@
 .oh-history .oh-heading h2 {
   margin: 0 0 6px;
   font-size: 22px;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 .oh-history .oh-heading p {
   margin: 0;
-  color: var(--muted, #6c6a68);
+  color: var(--muted, var(--mera-muted));
   font-size: 13px;
   line-height: 1.6;
 }
 .oh-history .oh-readonly {
   padding: 6px 9px;
-  border: 1px solid var(--line, #e9e6e2);
-  border-radius: 6px;
+  border: 1px solid var(--line, var(--mera-green-100));
+  border-radius: var(--radius-sm);
   white-space: nowrap;
-  color: var(--muted, #6c6a68);
-  font-size: 12px;
+  color: var(--muted, var(--mera-muted));
+  font-size: 13px;
 }
 .oh-history .oh-primary-filters {
   display: grid;
@@ -41,15 +41,15 @@
 .oh-history .oh-primary-filters label,
 .oh-history .oh-filter-grid label {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .oh-history input,
 .oh-history select {
   min-height: 44px;
 }
 .oh-history .oh-more-filters {
-  border: 1px solid var(--line, #e9e6e2);
-  border-radius: 8px;
+  border: 1px solid var(--line, var(--mera-green-100));
+  border-radius: var(--radius-sm);
   padding: 0 14px 12px;
   margin: 14px 0;
 }
@@ -65,9 +65,9 @@
 }
 .oh-history .oh-more-filters summary span {
   margin-left: 12px;
-  color: var(--muted, #6c6a68);
+  color: var(--muted, var(--mera-muted));
   font-weight: 400;
-  font-size: 12px;
+  font-size: 13px;
 }
 .oh-history .oh-apply {
   min-height: 44px;
@@ -77,18 +77,18 @@
   margin: 20px 0 12px;
 }
 .oh-history .oh-list-toolbar > span {
-  color: var(--muted, #6c6a68);
-  font-size: 12px;
+  color: var(--muted, var(--mera-muted));
+  font-size: 13px;
 }
 .oh-history .oh-list-toolbar button {
-  font-size: 12px;
+  font-size: 13px;
 }
 .oh-history .oh-table-scroll {
   max-width: 100%;
   min-width: 0;
   overflow: auto;
-  border: 1px solid var(--line, #e9e6e2);
-  border-radius: 9px;
+  border: 1px solid var(--line, var(--mera-green-100));
+  border-radius: var(--radius-md);
 }
 .oh-history .oh-table {
   width: 100%;
@@ -97,17 +97,17 @@
 }
 .oh-history .oh-table th {
   padding: 12px;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted, #6c6a68);
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted, var(--mera-muted));
   text-align: left;
-  background: #f8f7f4;
+  background: var(--mera-paper);
   white-space: nowrap;
 }
 .oh-history .oh-table td {
   padding: 14px 12px;
-  border-top: 1px solid var(--line, #e9e6e2);
+  border-top: 1px solid var(--line, var(--mera-green-100));
   vertical-align: middle;
   line-height: 1.5;
 }
@@ -121,13 +121,13 @@
 .oh-history .oh-table td small {
   display: block;
   margin-top: 3px;
-  font-size: 11px;
-  color: var(--muted, #6c6a68);
+  font-size: 13px;
+  color: var(--muted, var(--mera-muted));
 }
 .oh-history .oh-table td button {
   min-height: 44px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
 }
 .oh-history .oh-money {
   font-weight: 600;
@@ -135,41 +135,41 @@
   font-variant-numeric: tabular-nums;
 }
 .oh-history .oh-state-label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .oh-history .oh-imported {
   display: inline-block;
-  font-size: 11px;
-  color: #69512b;
-  background: #f6efdf;
+  font-size: 13px;
+  color: var(--mera-warning);
+  background: var(--mera-green-50);
   padding: 4px 6px;
   margin-top: 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 .oh-history .oh-table .is-selected {
-  background: #edf5ff;
+  background: var(--mera-paper);
 }
 .oh-history .oh-state {
-  border: 1px dashed var(--line, #e9e6e2);
-  border-radius: 8px;
+  border: 1px dashed var(--line, var(--mera-green-100));
+  border-radius: var(--radius-sm);
   padding: 26px 20px;
-  color: var(--muted, #6c6a68);
+  color: var(--muted, var(--mera-muted));
   text-align: center;
   line-height: 1.6;
 }
 .oh-history .oh-state h3 {
   margin: 0 0 8px;
   font-size: 16px;
-  color: var(--ink, #111b2f);
+  color: var(--ink, var(--mera-info));
 }
 .oh-history .oh-state p {
   margin: 0;
 }
 .oh-history .oh-error {
-  border-left: 3px solid #aa493d;
+  border-left: 3px solid var(--mera-danger);
   padding: 12px 14px;
-  background: #fff5ef;
+  background: var(--mera-paper);
   line-height: 1.6;
 }
 .oh-history .oh-pagination {
@@ -178,12 +178,12 @@
 }
 .oh-history .oh-pagination button {
   min-height: 44px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .oh-history .oh-detail {
   margin-top: 24px;
   padding-top: 22px;
-  border-top: 1px solid var(--line, #e9e6e2);
+  border-top: 1px solid var(--line, var(--mera-green-100));
 }
 .oh-history .oh-detail-toolbar {
   gap: 10px;
@@ -195,7 +195,7 @@
 }
 .oh-history .oh-detail-toolbar button {
   min-height: 44px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .oh-history .oh-detail-totals {
   display: grid;
@@ -204,8 +204,8 @@
   padding: 16px 0;
 }
 .oh-history .oh-detail-totals dt {
-  color: var(--muted, #6c6a68);
-  font-size: 11px;
+  color: var(--muted, var(--mera-muted));
+  font-size: 13px;
   margin-bottom: 6px;
 }
 .oh-history .oh-detail-totals dd {
@@ -216,7 +216,7 @@
 }
 .oh-history .oh-detail-item {
   padding: 12px 0;
-  border-bottom: 1px solid var(--line, #e9e6e2);
+  border-bottom: 1px solid var(--line, var(--mera-green-100));
 }
 .oh-history .oh-detail-item p {
   margin: 0 0 6px;
@@ -224,7 +224,7 @@
 .oh-history .oh-table-scroll:focus-visible,
 .oh-history summary:focus-visible,
 .oh-history h3:focus-visible {
-  outline: 3px solid var(--brand, #2f7df6);
+  outline: 3px solid var(--brand, var(--mera-info));
   outline-offset: 3px;
 }
 @media (max-width: 900px) {
@@ -255,8 +255,8 @@
   .oh-history .oh-table tr {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--line, #e9e6e2);
-    border-radius: 8px;
+    border: 1px solid var(--line, var(--mera-green-100));
+    border-radius: var(--radius-sm);
     margin-bottom: 12px;
     padding: 12px;
     gap: 12px;
@@ -276,8 +276,8 @@
   .oh-history .oh-table td::before {
     content: attr(data-label);
     display: block;
-    font-size: 10px;
-    color: var(--muted, #6c6a68);
+    font-size: 13px;
+    color: var(--muted, var(--mera-muted));
     margin-bottom: 4px;
   }
   .oh-history .oh-table td:last-child::before {
@@ -298,7 +298,7 @@
   display: block;
   margin-top: 4px;
   font-size: 13px;
-  color: var(--muted, #51647d);
+  color: var(--muted, var(--mera-info));
   line-height: 1.6;
   overflow-wrap: anywhere;
 }

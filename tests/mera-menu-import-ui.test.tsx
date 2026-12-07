@@ -99,7 +99,7 @@ test("review renders draft and low-confidence reason; missing price disables imp
       ).disabled,
     );
     fireEvent.click(screen.getByRole("button", { name: "Import 1 items" }));
-    await screen.findByText("Added 1 items · 0 with photos");
+    await screen.findByText("Added 1 items, 0 with photos");
     assert.equal(payload.categories[0].name, "Lunch");
     assert.equal(payload.categories[0].items[0].name, "Jollof rice");
     assert.equal(payload.categories[0].items[0].price, 2500);
@@ -225,7 +225,7 @@ test("import uploads photos before apply and continues after a failed photo uplo
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Import 2 items" }));
-    await screen.findByText("Added 2 items · 1 with photos");
+    await screen.findByText("Added 2 items, 1 with photos");
     assert.deepEqual(calls, [
       "/api/mera/v1/branch/assets",
       "/api/mera/v1/branch/assets",
@@ -370,7 +370,7 @@ test("currency mismatch offers use and keep actions; category moves determine su
     fireEvent.click(screen.getByRole('button',{name:'Move Drinks up'}));
     assert.deepEqual(screen.getAllByLabelText('Category name').map(n => (n as HTMLInputElement).value), ['Drinks','Food']);
     fireEvent.click(screen.getByRole('button',{name:'Import 2 items'}));
-    await screen.findByText('Added 2 items · 0 with photos');
+    await screen.findByText('Added 2 items, 0 with photos');
     assert.deepEqual(calls[0].body.categories.map((c:any)=>c.name),['Drinks','Food']);
     assert.equal(calls[0].body.categories[0].items[0].price,12.34);
   } finally { cleanup(); globalThis.fetch=original; }

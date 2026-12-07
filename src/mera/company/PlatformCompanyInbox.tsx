@@ -663,7 +663,7 @@ export default function PlatformCompanyInbox({
                   detail.changes.map((c: any) => (
                     <article key={c.id}>
                       <strong>
-                        {c.actorName} · {human(c.data.status)}
+                        {c.actorName}, {human(c.data.status)}
                       </strong>
                       <small>{date(c.createdAt)}</small>
                       {c.data.internalNote && <p>{c.data.internalNote}</p>}

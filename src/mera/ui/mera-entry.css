@@ -2,21 +2,9 @@
   min-width: 0;
 }
 .mera-site-entry--first header .mera-brand {
-  animation: mera-mark-introduction 600ms
-    var(--mera-ease, cubic-bezier(0.2, 0.7, 0.2, 1)) both;
+  animation: none;
 }
-@keyframes mera-mark-introduction {
-  from {
-    opacity: 0.3;
-    transform: translateY(4px);
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    clip-path: inset(0);
-  }
-}
+
 .mera-entry {
   min-height: 100dvh;
   display: grid;
@@ -33,9 +21,8 @@
 }
 .mera-entry h1 {
   font:
-    650 clamp(24px, 4vw, 32px)/1.15 Inter,
-    sans-serif;
-  letter-spacing: -0.035em;
+    650 clamp(24px, 4vw, 32px)/1.15 var(--mera-sans);
+  letter-spacing: 0;
   margin: 0 0 14px;
 }
 .mera-entry p {
@@ -54,15 +41,14 @@
 }
 .mera-entry button {
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--mera-forest);
   color: white;
   padding: 13px 20px;
   min-height: 44px;
   cursor: pointer;
   font:
-    600 14px Inter,
-    sans-serif;
+    600 14px var(--mera-sans);
 }
 .mera-entry-progress {
   display: block;

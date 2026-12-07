@@ -166,7 +166,7 @@ export function CompanySubmissionState({
     return (
       <div className="mera-company-confirmation">
         <CheckCircle2 size={35} aria-hidden="true" />
-        <p className="mera-company-eyebrow">RECEIVED BY MERATECH</p>
+
         <h2 ref={state.statusHeading} tabIndex={-1}>
           {title}
         </h2>
@@ -215,7 +215,7 @@ export function CompanySubmissionState({
     return (
       <div className="mera-company-recovery">
         <RotateCw size={28} aria-hidden="true" />
-        <p className="mera-company-eyebrow">ORIGINAL SUBMISSION KEPT</p>
+
         <h2 ref={state.statusHeading} tabIndex={-1}>
           {state.busy
             ? "Sending your details…"

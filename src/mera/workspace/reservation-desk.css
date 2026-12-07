@@ -14,12 +14,12 @@
 .mw-reservation-record h4 {
   margin: 0;
   font-size: 16px;
-  color: #111b2f;
+  color: var(--mera-info);
 }
 .mw-reservation-desk header p {
   margin-block: 7px;
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
   line-height: 1.6;
 }
 .mw-reservation-search {
@@ -40,8 +40,8 @@
   margin-block: 12px;
 }
 .mw-reservation-filters [aria-pressed="true"] {
-  background: #1558c9;
-  color: #fffefa;
+  background: var(--mera-info);
+  color: var(--mera-surface);
 }
 .mw-reservation-records {
   display: grid;
@@ -49,10 +49,10 @@
   margin-top: 16px;
 }
 .mw-reservation-record {
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
   padding: 16px;
-  background: #fffefa;
+  background: var(--mera-surface);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -67,14 +67,14 @@
   margin-block: 12px 16px;
 }
 .mw-reservation-record dt {
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-reservation-record dd {
   margin: 5px 0;
   line-height: 1.6;
 }
 .mw-reservation-desk :is(button, input):focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 640px) {

@@ -4,17 +4,17 @@
   justify-content: space-between;
   gap: 20px;
   padding: 20px 22px;
-  border: 1px solid #e9e6e2;
-  background: #fffefa;
-  border-radius: 10px;
+  border: 1px solid var(--mera-green-100);
+  background: var(--mera-surface);
+  border-radius: var(--radius-md);
   margin-bottom: 24px;
 }
 .mw-owner-guide-entry strong {
   font-size: 15px;
 }
 .mw-owner-guide-entry p {
-  color: #526175;
-  font-size: 12px;
+  color: var(--mera-info);
+  font-size: 13px;
   margin: 6px 0 0;
 }
 .mw-owner-guide-entry button {
@@ -26,7 +26,7 @@
 .mera-owner-setup {
   background: var(--mera-paper);
   border: 1px solid var(--mera-border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   color: var(--mera-ink);
 }
@@ -45,10 +45,10 @@
   min-width: 0;
 }
 .mera-owner-header strong {
-  font-size: 14px;
+  font-size: 15px;
 }
 .mera-owner-header span:not(.mera-brand) {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mera-owner-grid {
@@ -62,8 +62,8 @@
 .mera-owner-nav > p:first-child,
 .mera-owner-preview > p:first-child,
 .mera-owner-step-count {
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0;
   font-weight: 750;
   color: var(--mera-muted);
 }
@@ -82,23 +82,19 @@
   min-height: 46px;
   border: 0;
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   display: flex;
   text-align: left;
   align-items: center;
   gap: 10px;
   padding: 10px;
   font:
-    550 12px/1.4 Inter,
-    system-ui,
-    sans-serif;
+    550 12px/1.4 var(--mera-sans);
   color: var(--mera-muted);
 }
 .mera-owner-nav button span {
   font:
-    600 10px/1 Inter,
-    system-ui,
-    sans-serif;
+    600 13px/1 var(--mera-sans);
   color: var(--mera-muted);
   flex-shrink: 0;
 }
@@ -107,10 +103,10 @@
   color: white;
 }
 .mera-owner-nav button[aria-current] span {
-  color: var(--mera-lime);
+  color: var(--mera-accent);
 }
 .mera-owner-nav .mera-owner-nav-note {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   margin: 28px 10px 0;
   color: var(--mera-muted);
@@ -118,14 +114,12 @@
 .mera-owner-main {
   min-width: 0;
   padding: 30px;
-  background: #fff;
+  background: var(--mera-surface);
 }
 .mera-owner-main > h2 {
   font:
-    650 28px/1.15 Inter,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.04em;
+    650 28px/1.15 var(--mera-sans);
+  letter-spacing: 0;
   margin: 10px 0;
 }
 .mera-owner-description {
@@ -140,7 +134,7 @@
 .mera-owner-step-panel .mw-card {
   box-shadow: none;
   border: 1px solid var(--mera-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .mera-owner-step-panel .mw-form {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -148,7 +142,7 @@
 .mera-owner-step-panel h3 {
   font-size: 18px;
   line-height: 1.4;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 .mera-owner-step-panel p {
   font-size: 13px;
@@ -160,7 +154,7 @@
   padding: 22px;
   background: var(--mera-paper);
   border: 1px solid var(--mera-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin-bottom: 20px;
 }
 .mera-owner-account > svg {
@@ -176,12 +170,12 @@
   gap: 7px;
   padding: 18px;
   border: 1px solid var(--mera-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin-bottom: 20px;
 }
 .mera-owner-address span {
-  font-size: 11px;
-  text-transform: uppercase;
+  font-size: 13px;
+  text-transform: none;
   font-weight: 650;
   color: var(--mera-muted);
 }
@@ -191,7 +185,7 @@
 }
 .mera-owner-address small {
   color: var(--mera-muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .mera-owner-actions {
@@ -208,8 +202,8 @@
   gap: 8px;
   min-height: 44px;
   padding: 10px 14px;
-  border-radius: 7px;
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
 }
 .mera-owner-main .primary {
   background: var(--mera-forest);
@@ -232,7 +226,7 @@
   margin-top: 28px;
 }
 .mera-owner-step-footer > span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mera-muted);
   text-align: center;
 }
@@ -245,7 +239,7 @@
   width: 70px;
   height: 70px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   margin: 20px 0 10px;
 }
 .mera-owner-preview > h3 {
@@ -255,7 +249,7 @@
   overflow-wrap: anywhere;
 }
 .mera-owner-preview > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mera-owner-preview dl {
@@ -264,29 +258,29 @@
   gap: 17px;
 }
 .mera-owner-preview dt {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--mera-muted);
   margin-bottom: 5px;
 }
 .mera-owner-preview dd {
-  font-size: 12px;
+  font-size: 13px;
   margin: 0;
   overflow-wrap: anywhere;
 }
 .mera-owner-preview > small {
   display: block;
   margin-top: 25px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--mera-muted);
 }
 .mera-owner-preview > p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .mera-owner-preview-link {
   border: 1px solid var(--mera-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 18px;
   margin-bottom: 20px;
 }
@@ -299,21 +293,21 @@
   font-weight: 650;
 }
 .mera-owner-error {
-  border: 1px solid #ceafa7;
-  background: #fff6f3;
+  border: 1px solid var(--mera-line);
+  background: var(--mera-surface);
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin: 16px 0;
 }
 .mera-owner-error p {
-  color: #7b3024;
+  color: var(--mera-danger);
   font-size: 13px;
 }
 .mera-owner-saved {
   display: flex;
   gap: 6px;
   align-items: flex-start;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mera-forest);
   line-height: 1.5;
 }
@@ -358,7 +352,7 @@
     gap: 4px;
   }
   .mera-owner-nav button {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 42px;
     padding: 8px;
     gap: 6px;
@@ -421,7 +415,7 @@
   max-width: 1100px;
   margin: 20px auto;
   border: 1px solid var(--mera-border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   color: var(--mera-ink);
 }
@@ -434,10 +428,8 @@
 }
 .mera-create-story > h2 {
   font:
-    700 38px/1.1 Inter,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.045em;
+    700 38px/1.1 var(--mera-sans);
+  letter-spacing: 0;
   margin: 16px 0;
 }
 .mera-create-story > p,
@@ -453,10 +445,10 @@
   padding: 25px;
   background: white;
   border: 1px solid var(--mera-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 .mera-create-story > div > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mera-create-form {
@@ -466,10 +458,8 @@
 }
 .mera-create-form h2 {
   font:
-    650 25px/1.2 Inter,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.035em;
+    650 25px/1.2 var(--mera-sans);
+  letter-spacing: 0;
 }
 .mera-create-form fieldset {
   padding: 0;
@@ -479,7 +469,7 @@
 }
 .mera-create-form label {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   margin: 20px 0 7px;
 }
@@ -487,8 +477,8 @@
   display: block;
   width: 100%;
   min-height: 46px;
-  border: 1px solid #b9c4bb;
-  border-radius: 7px;
+  border: 1px solid var(--mera-line);
+  border-radius: var(--radius-sm);
   padding: 12px;
   margin-top: 8px;
   color: var(--mera-ink);
@@ -507,7 +497,7 @@
   flex-shrink: 0;
 }
 .mera-create-form #mera-owner-address-help {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mera-muted);
   line-height: 1.5;
 }
@@ -519,8 +509,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 7px;
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
 }
 .mera-create-form .primary {
   width: 100%;
@@ -535,10 +525,10 @@
   color: var(--mera-ink);
 }
 .mera-create-form [role="alert"] {
-  color: #7b3024;
-  background: #fff6f3;
-  border: 1px solid #ceafa7;
-  border-radius: 7px;
+  color: var(--mera-danger);
+  background: var(--mera-surface);
+  border: 1px solid var(--mera-line);
+  border-radius: var(--radius-sm);
   padding: 14px;
 }
 @media (max-width: 800px) {
@@ -575,14 +565,14 @@
   .mera-owner-mobile-steps {
     display: grid;
     gap: 7px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
   }
   .mera-owner-mobile-steps select {
     min-height: 44px;
     padding: 10px;
     border: 1px solid var(--mera-border);
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     color: var(--mera-ink);
     background: white;
     font: inherit;
@@ -591,7 +581,7 @@
 }
 
 .mera-owner-step-panel:not([hidden]) {
-  animation: mera-enter var(--mera-enter) var(--mera-ease) both;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .mera-owner-step-panel:not([hidden]) {
@@ -645,7 +635,7 @@
 .mera-owner-optional {
   margin-top: 20px;
   border: 1px solid var(--mera-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 16px;
 }
 .mera-owner-optional > summary {
@@ -672,7 +662,7 @@
 .mera-owner-setup .mera-owner-step-count,
 .mera-owner-setup .mera-owner-preview > p:first-child {
   text-transform: none;
-  letter-spacing: normal;
+  letter-spacing: 0;
 }
 
 .mera-owner-setup fieldset {
@@ -692,11 +682,11 @@
   inset: 0;
   z-index: 80;
   overflow: auto;
-  background: #f7f6f0;
-  color: #153f32;
-  --brand: #153f32;
+  background: var(--mera-paper);
+  color: var(--mera-green-900);
+  --brand: var(--mera-green-900);
   padding: clamp(16px, 3vw, 40px);
-  font-family: "Mera Text", sans-serif;
+  font-family: var(--mera-sans);
 }
 .mera-setup-fullscreen .mera-owner-header {
   max-width: 1100px;
@@ -720,12 +710,12 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
 }
 .mera-setup-progress button[aria-current="step"] {
-  background: #d9eb92;
+  background: var(--mera-green-100);
   font-weight: 700;
 }
 .mera-setup-main {
@@ -734,7 +724,7 @@
   min-width: 0;
 }
 .mera-setup-main h2 {
-  font-family: "Mera Display", sans-serif;
+  font-family: var(--mera-sans);
   font-size: clamp(30px, 5vw, 46px);
   margin: 8px 0 24px;
 }
@@ -755,9 +745,9 @@
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
-  border: 1px solid #c5cfc5;
-  border-radius: 10px;
-  background: #fcfbf6;
+  border: 1px solid var(--mera-line);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
   color: inherit;
 }
 .mera-venue-types {
@@ -772,14 +762,14 @@
   flex-direction: row;
   align-items: start;
   padding: 20px;
-  border: 1px solid #c5cfc5;
-  border-radius: 14px;
-  background: #fcfbf6;
+  border: 1px solid var(--mera-line);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
   cursor: pointer;
 }
 .mera-venue-card:has(input:checked) {
-  border: 2px solid #153f32;
-  background: #f0f3df;
+  border: 2px solid var(--mera-green-900);
+  background: var(--mera-green-50);
   padding: 19px;
 }
 .mera-venue-card {
@@ -793,7 +783,7 @@
   min-height: 0;
   margin: 4px 0 0;
   padding: 0;
-  accent-color: #153f32;
+  accent-color: var(--mera-green-900);
 }
 .mera-venue-card > span {
   flex: 1 1 auto;
@@ -820,24 +810,24 @@
 .mera-setup-chips button {
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid #aebcaf;
-  background: #fcfbf6;
-  color: #153f32;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--mera-line);
+  background: var(--mera-surface);
+  color: var(--mera-green-900);
 }
 .mera-setup-chips button[aria-pressed="true"] {
-  background: #d9eb92;
-  border-color: #153f32;
+  background: var(--mera-green-100);
+  border-color: var(--mera-green-900);
 }
 .mera-setup-location {
   display: grid;
   gap: 16px;
   padding-bottom: 24px;
-  border-bottom: 1px solid #c5cfc5;
+  border-bottom: 1px solid var(--mera-line);
   min-width: 0;
 }
 .mera-setup-fullscreen :is(button, input):focus-visible {
-  outline: 3px solid #153f32;
+  outline: 3px solid var(--mera-green-900);
   outline-offset: 3px;
 }
 .mera-setup-fullscreen button {
@@ -852,7 +842,7 @@
     gap: 2px;
   }
   .mera-setup-progress button {
-    font-size: 12px;
+    font-size: 13px;
     padding: 6px;
   }
   .mera-owner-step-footer {
@@ -877,17 +867,17 @@
 .mera-setup-logo-empty {
   width: 72px;
   height: 72px;
-  border-radius: 14px;
-  border: 1px solid #c5cfc5;
-  background: #fff;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--mera-line);
+  background: var(--mera-surface);
   object-fit: contain;
 }
 .mera-setup-logo-empty {
   display: grid;
   place-items: center;
-  color: #56635c;
+  color: var(--mera-muted);
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 /* Compact uploader: the label is the button; the file input stays accessible but hidden. */
@@ -906,16 +896,16 @@
   align-items: center;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #aebcaf;
-  border-radius: 10px;
-  background: #fcfbf6;
-  color: #153f32;
+  border: 1px solid var(--mera-line);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
+  color: var(--mera-green-900);
   font-weight: 600;
   cursor: pointer;
 }
 .mera-media-upload-compact input[type="file"]:focus-visible + p,
 .mera-media-upload-compact label:focus-within {
-  outline: 3px solid #153f32;
+  outline: 3px solid var(--mera-green-900);
 }
 
 /* Onboarding v2 keeps the common choices compact and the next action within reach. */
@@ -925,7 +915,7 @@
 }
 .mera-setup-fullscreen .mera-venue-types legend { margin-bottom: 12px; }
 .mera-setup-fullscreen .mera-venue-card { padding: 10px 12px; min-height: 44px; }
-.mera-setup-fullscreen .mera-venue-card strong { font-size: 14px; }
+.mera-setup-fullscreen .mera-venue-card strong { font-size: 15px; }
 .mera-setup-fullscreen :is(form,fieldset,section,details) { min-width: 0; }
 .mera-setup-fullscreen input { max-width: 100%; box-sizing: border-box; }
 .mera-setup-fullscreen a { display: inline-block; padding: 12px; overflow-wrap: anywhere; }
@@ -933,7 +923,7 @@
   .mera-setup-fullscreen .mera-venue-types { grid-template-columns: 1fr; }
   .mera-setup-fullscreen .mera-owner-step-footer {
     position: sticky; bottom: 0; z-index: 3;
-    background: var(--wx-paper, #f7f6f0);
+    background: var(--wx-paper, var(--mera-paper));
     padding: 12px 0 max(12px, env(safe-area-inset-bottom));
   }
   .mera-setup-fullscreen section[aria-label="Go live"] > .primary {

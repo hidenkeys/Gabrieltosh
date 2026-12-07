@@ -123,7 +123,7 @@ export function ProductDemonstration({
     >
       <div className="mx-demo-bar">
         <span>Product walkthrough</span>
-        <span>Illustrative data</span>
+
       </div>
       <div
         className="mx-demo-tabs"
@@ -150,7 +150,7 @@ export function ProductDemonstration({
           </span>
           <div>
             <strong>Juniper House</strong>
-            <span>Fictional demonstration venue</span>
+
           </div>
           <span className="mx-demo-context">{current.label}</span>
         </div>
@@ -193,9 +193,7 @@ export function ProductDemonstration({
                   </li>
                 ))}
               </ul>
-              <p className="mx-demo-footnote">
-                Illustration only. Use the actual demo to browse and order.
-              </p>
+
             </>
           )}
           {scene === "orders" && (
@@ -251,7 +249,7 @@ export function ProductDemonstration({
               </div>
               <div className="mx-demo-reservation">
                 <span>Upcoming reservation</span>
-                <strong>Evening party · 4 guests</strong>
+                <strong>Evening party, 4 guests</strong>
                 <p>
                   Future bookings remain separate from current table occupancy.
                 </p>

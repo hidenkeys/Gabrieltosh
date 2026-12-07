@@ -683,7 +683,7 @@ export default function Platform() {
                         key={row.id}
                         style={{
                           padding: "16px 0",
-                          borderBottom: "1px solid #e4dfd4",
+                          borderBottom: "1px solid var(--mera-line)",
                         }}
                       >
                         <summary>

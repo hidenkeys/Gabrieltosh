@@ -293,7 +293,7 @@ function ScopedCustomerCare({
                   row.rating! <= 5
                     ? `${row.rating} / 5`
                     : "Rating unavailable"}{" "}
-                  · {formatDate(row.createdAt, timezone)}
+                 , {formatDate(row.createdAt, timezone)}
                 </small>
               </button>
             ))}
@@ -303,7 +303,7 @@ function ScopedCustomerCare({
               <header>
                 <h3>{topics[chosen.category || "feedback"] || "Feedback"}</h3>
                 <p>
-                  {labels[chosen.status] || "Status unavailable"} ·{" "}
+                  {labels[chosen.status] || "Status unavailable"},{" "}
                   {Number.isInteger(chosen.rating) &&
                   chosen.rating! >= 1 &&
                   chosen.rating! <= 5

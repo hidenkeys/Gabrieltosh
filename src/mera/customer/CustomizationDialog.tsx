@@ -147,7 +147,7 @@ function SelectedCustomization({
               disabled={disabled}
               options={product.variants.map((item) => ({
                 value: item.id,
-                label: `${item.name} · ${money(item.price)}${soldOut(item) ? " · Sold out" : ""}`,
+                label: `${item.name}, ${money(item.price)}${soldOut(item) ? ", Sold out" : ""}`,
                 disabled: soldOut(item),
               }))}
             />
@@ -168,7 +168,7 @@ function SelectedCustomization({
                 ref={(node) => registerGroup?.(group.id, node)}
               >
                 <legend>
-                  {group.name} ·{" "}
+                  {group.name},{" "}
                   {group.min === group.max
                     ? `choose ${group.min}`
                     : group.min === 0
@@ -263,7 +263,7 @@ function SelectedCustomization({
                 onAdd();
             }}
           >
-            {addLabel} · {validEstimate ? money(estimate) : "Unavailable"}
+            {addLabel}, {validEstimate ? money(estimate) : "Unavailable"}
           </button>
         </footer>
       </div>

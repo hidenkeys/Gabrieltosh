@@ -154,7 +154,7 @@ export default function MarketingShell({
         <div className="mx-footer-base mt-container">
           <span>MeraTech. Built around real work.</span>
           <a href="/mera/legal">Privacy & terms preparation</a>
-          <a href="/mera/platform/sign-in">Platform operator sign-in</a>
+
         </div>
       </footer>
     </div>

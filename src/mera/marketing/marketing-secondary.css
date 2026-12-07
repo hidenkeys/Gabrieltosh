@@ -1,7 +1,7 @@
 /* Marketing and policy pages share the Mera identity. Operational styles stay separate. */
 .mera-marketing .mera-secondary-pricing {
   padding: 76px max(var(--mera-gutter), calc((100vw - var(--mera-content)) / 2));
-  background: #e9edde;
+  background: var(--mera-green-100);
   --mera-focus-color: var(--mera-forest);
 }
 .mera-secondary-section-heading {
@@ -23,13 +23,13 @@
   padding: 32px;
   background: var(--mera-white);
   border: 1px solid var(--mera-border);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 .mera-secondary-proposal {
   display: inline-block;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--mera-forest);
   font-weight: 700;
 }
@@ -39,7 +39,7 @@
 .mera-secondary-price strong {
   font-size: 52px;
   font-weight: 600;
-  letter-spacing: -0.06em;
+  letter-spacing: 0;
   line-height: 1.1;
 }
 .mera-secondary-price span {
@@ -69,19 +69,19 @@
   display: block;
   margin-top: 18px;
   color: var(--mera-muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .mera-secondary-fees h3 {
   font-size: 22px;
   line-height: 1.3;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   margin: 0 0 14px;
   font-weight: 600;
 }
 .mera-secondary-fees > p {
   color: var(--mera-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 .mera-secondary-table {
   width: 100%;
@@ -98,21 +98,21 @@
 .mera-secondary-table td {
   text-align: left;
   padding: 14px 10px 14px 0;
-  border-bottom: 1px solid #cbd3c5;
+  border-bottom: 1px solid var(--mera-line);
   vertical-align: top;
   line-height: 1.6;
 }
 .mera-secondary-table th {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--mera-muted);
 }
 .mera-secondary-table td:first-child {
   width: 62%;
 }
 .mera-secondary-disclosure {
-  border-bottom: 1px solid #cbd3c5;
+  border-bottom: 1px solid var(--mera-line);
 }
 .mera-secondary-disclosure summary {
   min-height: 48px;
@@ -127,7 +127,7 @@
   padding-bottom: 16px;
 }
 .mera-secondary-fees .mera-secondary-readiness {
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 22px;
 }
 .mera-marketing .mera-secondary-support {
@@ -145,7 +145,7 @@
 }
 .mera-secondary-support p {
   color: var(--mera-muted);
-  font-size: 14px;
+  font-size: 15px;
   max-width: 530px;
 }
 .mera-secondary-support-actions {
@@ -155,7 +155,7 @@
   gap: 12px;
 }
 .mera-secondary-support-actions p {
-  font-size: 11px;
+  font-size: 13px;
   margin: 4px 0;
 }
 .mera-marketing .text-button {
@@ -183,7 +183,7 @@
   align-items: center;
 }
 .mera-secondary-header nav a {
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: none;
   padding: 13px 0;
 }
@@ -200,7 +200,7 @@
   font-size: clamp(40px, 5vw, 66px);
   font-weight: 600;
   line-height: 1.04;
-  letter-spacing: -0.055em;
+  letter-spacing: 0;
   margin: 16px 0 24px;
 }
 .mera-legal-heading > p:not(.eyebrow) {
@@ -224,9 +224,9 @@
   border-left: 1px solid var(--mera-border);
 }
 .mera-legal-layout > nav > span {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--mera-muted);
   margin-bottom: 10px;
 }
@@ -244,7 +244,7 @@
 .mera-legal-topics h2 {
   font-size: 22px;
   margin: 0 0 14px;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 .mera-legal-topics p {
   font-size: 15px;
@@ -287,7 +287,7 @@
     gap: 16px;
   }
   .mera-secondary-header nav a {
-    font-size: 12px;
+    font-size: 13px;
   }
   .mera-marketing .mera-legal-main {
     padding-block: 38px 50px;

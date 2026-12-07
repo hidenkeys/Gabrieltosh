@@ -268,7 +268,7 @@ export default function DoorGuestList({
         .map((entry) => (
           <article key={entry.id}>
             <h3>
-              {entry.name} · {entry.partySize} guests
+              {entry.name}, {entry.partySize} guests
             </h3>
             <p>
               {entry.host && `Host: ${entry.host} · `}

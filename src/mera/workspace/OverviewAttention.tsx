@@ -171,7 +171,7 @@ export default function OverviewAttention({
                       <strong>
                         {text(p.name, "Product name unavailable")}
                         {typeof p.size === "string" && p.size.trim()
-                          ? ` · ${p.size}`
+                          ? `, ${p.size}`
                           : ""}
                       </strong>
                       <span>

@@ -202,7 +202,7 @@ function ScopedInvoices({
             data.invoices.map((invoice: any) => (
               <article className="mw-card" key={invoice.id}>
                 <h3>
-                  {invoice.status} ·{" "}
+                  {invoice.status},{" "}
                   {Number.isSafeInteger(invoice.amount)
                     ? formatMoney(invoice.amount, invoice.currency || "NGN")
                     : "Amount unresolved"}

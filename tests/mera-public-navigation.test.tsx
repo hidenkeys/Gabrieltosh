@@ -42,7 +42,6 @@ test("company skip link and QR section links focus their actual destinations", (
   for (const [name, id] of [
     ["Walkthrough", "experience"],
     ["Service modes", "modes"],
-    ["Readiness", "commercial"],
     ["Questions", "questions"],
   ]) {
     fireEvent.click(screen.getByRole("link", { name, exact: true }));
@@ -55,15 +54,11 @@ test("company skip link and QR section links focus their actual destinations", (
     assert.equal(scrolls.at(-1), section);
   }
 });
-test("lazy homepage pricing fragment and legal policy fragment are resolved after their real sections mount", () => {
+test("removed pricing fragment leaves focus alone and legal policy fragments resolve", () => {
   window.history.replaceState(null, "", "/mera#pricing");
   const first = render(<Marketing />);
-  assert.equal(
-    document.activeElement,
-    screen.getByRole("heading", {
-      name: "A considered start, not a hidden commitment.",
-    }),
-  );
+  assert.equal(document.getElementById("pricing"), null);
+  assert.equal(scrolls.length, 0);
   first.unmount();
   window.history.replaceState(null, "", "/mera/legal#payments-policies");
   render(<LegalInformation />);

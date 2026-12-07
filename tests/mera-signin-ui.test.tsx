@@ -42,7 +42,7 @@ test("operator sign-in uses existing session login and prevents concurrent dupli
       screen.queryByRole("link", { name: /Create an owner account/ }),
       null,
     );
-    fireEvent.change(screen.getByLabelText("Username"), {
+    fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "qa_operator" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -101,7 +101,7 @@ test("sign-in failure retains input, focuses its alert and allows explicit retry
         }}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Username"), {
+    fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "owner" },
     });
     fireEvent.change(screen.getByLabelText("Password"), {
@@ -122,7 +122,7 @@ test("sign-in failure retains input, focuses its alert and allows explicit retry
     await waitFor(() => assert.equal(document.activeElement, alert));
     assert.match(alert.textContent || "", /incorrect/);
     assert.equal(
-      (screen.getByLabelText("Username") as HTMLInputElement).value,
+      (screen.getByLabelText("Email") as HTMLInputElement).value,
       "owner",
     );
     assert.equal(
@@ -146,12 +146,7 @@ test("organization entry links real registration and separate operator entry wit
       screen.getByRole("link", { name: /New business/ }).getAttribute("href"),
       "/mera/signup",
     );
-    assert.equal(
-      screen
-        .getByRole("link", { name: "Mera platform operator sign-in" })
-        .getAttribute("href"),
-      "/mera/platform/sign-in",
-    );
+    assert.equal(screen.queryByRole("link", { name: "Mera platform operator sign-in" }), null);
     assert.equal(
       screen.getByRole("img", { name: "Mera" }).getAttribute("src"),
       "/mera/brand/mera-mark-dark.png",

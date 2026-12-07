@@ -24,7 +24,7 @@
 .mera-company-table {
   overflow: auto;
   border: 1px solid var(--mera-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: white;
 }
 .mera-company-table table {
@@ -41,7 +41,7 @@
 }
 .mera-company-table th {
   background: var(--mera-paper);
-  font-size: 12px;
+  font-size: 13px;
 }
 .mera-company-inbox small {
   display: block;
@@ -83,7 +83,7 @@
   border-bottom: 1px solid var(--mera-border);
 }
 .mera-company-inbox dt {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   color: var(--mera-muted);
   margin-bottom: 6px;
@@ -92,7 +92,7 @@
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.65;
 }
 .mera-company-update fieldset {
@@ -108,7 +108,7 @@
 }
 .mera-company-update > p,
 .mera-company-private-note {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mera-muted);
   line-height: 1.6;
 }
@@ -123,13 +123,13 @@
 }
 .mera-company-recovery {
   padding: 20px;
-  background: #fff5df;
-  border: 1px solid #bc9746;
-  border-radius: 12px;
+  background: var(--mera-paper);
+  border: 1px solid var(--mera-warning);
+  border-radius: var(--radius-md);
   margin: 16px 0;
 }
 .mera-company-recovery p {
-  font-size: 14px;
+  font-size: 15px;
 }
 .mera-company-detail-grid h3 {
   font-size: 16px;
@@ -162,7 +162,7 @@
     padding: 18px;
   }
   .mera-company-pagination {
-    font-size: 12px;
+    font-size: 13px;
     gap: 8px;
   }
 }
@@ -178,7 +178,7 @@
   margin: 0 0 22px;
   padding: 16px;
   border: 1px solid var(--mera-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--mera-paper);
 }
 .mera-company-saved-summary header {
@@ -194,7 +194,7 @@
 }
 .mera-company-saved-summary header > span {
   color: var(--mera-muted);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .mera-company-saved-summary dl {
@@ -210,17 +210,17 @@
   grid-column: 1 / -1;
 }
 .mera-company-saved-summary dt {
-  font-size: 11px;
+  font-size: 13px;
   margin-bottom: 3px;
 }
 .mera-company-saved-summary dd {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .mera-company-saved-summary p {
   margin: 12px 0 0;
   color: var(--mera-muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .mera-company-saved-summary .mera-company-draft-difference {

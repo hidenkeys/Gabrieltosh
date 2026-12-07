@@ -98,7 +98,7 @@ function ScopedPrivateAccess({
     <section className="mw-card mw-private-access mw-visit-private-panel">
       <header>
         <div>
-          <h2>Private access · {visit.displayName || "Current party"}</h2>
+          <h2>Private access, {visit.displayName || "Current party"}</h2>
           <p>
             {visit.tableName || "Selected visit"} · Share only with this party.
             Joining codes stay out of permanent menu QR codes and exports.

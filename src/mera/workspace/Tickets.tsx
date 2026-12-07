@@ -630,7 +630,7 @@ function ScopedTickets({
                 key={ticket.id}
                 data-lane={ticket.status}
                 hidden={!rows.includes(ticket) && !keepRecovery}
-                aria-label={`${order?.reference || "Order"} · ${ticket.station} · ${ticket.status}`}
+                aria-label={`${order?.reference || "Order"}, ${ticket.station}, ${ticket.status}`}
               >
                 <header>
                   <div>

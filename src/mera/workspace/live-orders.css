@@ -1,7 +1,7 @@
 .mw-live-order {
-  border: 1px solid #e9e6e2;
-  border-radius: 11px;
-  background: #fffefa;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
   padding: 18px;
   margin-top: 16px;
   min-width: 0;
@@ -20,7 +20,7 @@
 .mw-live-order-heading p {
   margin: 5px 0 0;
   font-size: 13px;
-  color: #526175;
+  color: var(--mera-info);
   overflow-wrap: anywhere;
 }
 .mw-live-order-facts {
@@ -30,8 +30,8 @@
   margin: 18px 0;
 }
 .mw-live-order-facts dt {
-  font-size: 12px;
-  color: #526175;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-live-order-facts dd {
   margin: 5px 0 0;
@@ -43,7 +43,7 @@
   margin-block: 14px;
 }
 .mw-live-order > .mera-disclosure {
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
   padding-top: 4px;
 }
 .mw-live-order > .mera-disclosure > summary {

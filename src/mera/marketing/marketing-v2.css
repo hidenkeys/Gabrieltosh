@@ -1,74 +1,32 @@
 /*
-  MeraTech marketing, second pass. Palette stays ivory, forest and lime.
+  MeraTech marketing, second pass. Shared paper and green palette.
   Loaded after marketing.css, so these rules win at equal specificity.
   New markup uses the mx- prefix; legacy mt- rules remain for untouched parts
   (pricing, legal, company forms).
 */
-@font-face {
-  font-family: "Mera Display";
-  src: url("/fonts/mera/BricolageGrotesque-latin-opsz.woff2") format("woff2");
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Mera Display";
-  src: url("/fonts/mera/BricolageGrotesque-latin-ext-opsz.woff2")
-    format("woff2");
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Mera Text";
-  src: url("/fonts/mera/InstrumentSans-latin-wght.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Mera Text";
-  src: url("/fonts/mera/InstrumentSans-latin-ext-wght.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
+
+
+
+
 
 /* ---------- Tokens ---------- */
 .mera-marketing {
-  --mx-paper: #f7f6f0;
-  --mx-bone: #fcfbf6;
-  --mx-sage: #e6ebde;
-  --mx-forest: #153f32;
-  --mx-pine: #0f2f26;
-  --mx-lime: #d9eb92;
-  --mx-ink: #152b24;
-  --mx-muted: #4f5e57;
-  --mx-line: #d8ded6;
-  --mx-display: "Mera Display", "Mera Text", system-ui, sans-serif;
-  --mx-text:
-    "Mera Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mx-paper: var(--mera-paper);
+  --mx-bone: var(--mera-surface);
+  --mx-sage: var(--mera-green-100);
+  --mx-forest: var(--mera-green-900);
+  --mx-pine: var(--mera-green-900);
+  --mx-accent: var(--mera-green-100);
+  --mx-ink: var(--mera-green-900);
+  --mx-muted: var(--mera-muted);
+  --mx-line: var(--mera-line);
+  --mx-display: var(--mera-sans);
+  --mx-text: var(--mera-sans);
   --mx-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --mx-move: cubic-bezier(0.25, 1, 0.5, 1);
   --mx-header: 76px;
   position: relative;
-  font-family: var(--mx-text);
+  font-family: var(--mera-sans);
   font-size: 1.0625rem;
   line-height: 1.6;
   background: var(--mx-paper);
@@ -96,15 +54,15 @@
 .mera-marketing h2,
 .mera-marketing h3,
 .mera-marketing h4 {
-  font-family: var(--mx-display);
+  font-family: var(--mera-sans);
   font-weight: 650;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   line-height: 1.04;
   text-wrap: balance;
 }
 .mera-marketing h1 {
   font-size: clamp(2.75rem, 1.4rem + 5vw, 5.5rem);
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   line-height: 0.98;
   font-weight: 700;
 }
@@ -114,7 +72,7 @@
 }
 .mera-marketing h3 {
   font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1.15;
   margin: 0 0 12px;
 }
@@ -133,7 +91,7 @@
   min-height: 52px;
   padding: 0 28px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--mx-forest);
   color: var(--mx-bone);
   font: 600 1rem/1 var(--mx-text);
@@ -245,7 +203,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font: 600 0.9375rem/1 var(--mx-text);
   text-decoration: none;
   transition: background-color 160ms ease;
@@ -272,7 +230,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1.5px solid var(--mx-forest);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--mx-forest);
   font: 600 0.9375rem/1 var(--mx-text);
@@ -327,14 +285,14 @@
     border-bottom: 1px solid var(--mx-line);
     background: none !important;
     font: 650 clamp(1.75rem, 7vw, 2.5rem) / 1.1 var(--mx-display);
-    letter-spacing: -0.03em;
+    letter-spacing: 0;
   }
   .mx-nav-links a[aria-current="page"] {
     color: var(--mx-forest);
     text-decoration: underline;
     text-decoration-thickness: 3px;
     text-underline-offset: 8px;
-    text-decoration-color: var(--mx-lime);
+    text-decoration-color: var(--mx-accent);
   }
   .mx-signin {
     justify-content: center;
@@ -342,7 +300,7 @@
     font-size: 1.0625rem;
   }
   .mx-nav.is-open .mx-nav-links a {
-    animation: mx-rise 320ms var(--mx-enter) both;
+    animation: none;
     animation-delay: calc(var(--i, 0) * 40ms + 60ms);
   }
 }
@@ -365,7 +323,7 @@
 .mera-marketing .mx-hero-title {
   font-size: clamp(3rem, 1rem + 6.3vw, 6.25rem);
   line-height: 0.95;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
 }
 .mx-line {
   display: block;
@@ -386,7 +344,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mx-line > span {
-    animation: mx-line-rise 760ms var(--mx-enter) backwards;
+    animation: none;
   }
   .mx-line:nth-child(2) > span {
     animation-delay: 70ms;
@@ -395,29 +353,15 @@
     animation-delay: 140ms;
   }
   .mx-hero-aside {
-    animation: mx-rise 700ms var(--mx-enter) 300ms backwards;
+    animation: none;
   }
   .mx-stage {
-    animation: mx-stage-in 900ms var(--mx-enter) 400ms backwards;
+    animation: none;
   }
 }
-@keyframes mx-line-rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-@keyframes mx-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-@keyframes mx-stage-in {
-  from {
-    opacity: 0;
-    transform: translateY(32px) scale(0.985);
-  }
-}
+
+
+
 
 /* ---------- Order thread (hero illustration) ---------- */
 .mx-stage {
@@ -425,7 +369,7 @@
   isolation: isolate;
   overflow: hidden;
   padding: clamp(18px, 2.4vw, 36px);
-  border-radius: 28px;
+  border-radius: var(--radius-md);
   background: var(--mx-forest);
   color: var(--mx-bone);
 }
@@ -439,7 +383,7 @@
   aspect-ratio: 1;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--mx-lime) 20%, transparent),
+    color-mix(in srgb, var(--mx-accent) 20%, transparent),
     transparent
   );
   pointer-events: none;
@@ -463,8 +407,8 @@
   flex-shrink: 0;
   padding: 6px 12px;
   border: 1px solid color-mix(in srgb, var(--mx-bone) 30%, transparent);
-  border-radius: 999px;
-  color: var(--mx-lime);
+  border-radius: var(--radius-pill);
+  color: var(--mx-accent);
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -485,17 +429,17 @@
   margin: 0 0 12px;
   font: 600 0.875rem/1 var(--mx-text);
   letter-spacing: 0;
-  color: var(--mx-lime);
+  color: var(--mx-accent);
 }
 .mx-phone {
   max-width: 360px;
   margin-inline: auto;
   padding: 10px;
-  border-radius: 36px;
-  background: #0a211a;
+  border-radius: var(--radius-md);
+  background: var(--mera-green-900);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--mx-bone) 14%, transparent),
-    0 30px 50px -30px rgb(0 0 0 / 0.6);
+    0 30px 50px -30px color-mix(in srgb, var(--mera-ink) 60.00%, transparent);
 }
 .mx-phone-screen {
   display: grid;
@@ -503,14 +447,14 @@
   gap: 14px;
   min-height: 452px;
   padding: 20px 18px 18px;
-  border-radius: 27px;
+  border-radius: var(--radius-md);
   background: var(--mx-bone);
   color: var(--mx-ink);
 }
 .mx-venue strong {
   display: block;
   font: 650 1.1875rem/1.2 var(--mx-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mx-venue span,
 .mx-menu span {
@@ -545,7 +489,7 @@
   place-items: center;
   min-height: 40px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--mx-sage);
   color: var(--mx-forest);
   font: 600 0.9375rem/1 var(--mx-text);
@@ -587,7 +531,7 @@
 @media (hover: hover) and (pointer: fine) {
   .mx-add:hover,
   .mx-stepper button:hover {
-    background: var(--mx-lime);
+    background: var(--mx-accent);
   }
 }
 @media (pointer: coarse) {
@@ -605,7 +549,7 @@
   min-height: 52px;
   margin-top: 4px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--mx-forest);
   color: var(--mx-bone);
   font: 600 1rem/1 var(--mx-text);
@@ -631,30 +575,21 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mx-stage:not([data-live]) .mx-send:not(:disabled)::after {
-    animation: mx-ring 1.8s var(--mx-enter) 2.2s 2;
+    animation: none;
   }
 }
-@keyframes mx-ring {
-  from {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.1, 1.35);
-  }
-}
+
 .mx-phone-status {
   display: grid;
   gap: 10px;
   margin-top: 4px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--mx-sage);
   transition: background-color 300ms ease;
 }
 .mx-phone-status[data-stage="ready"] {
-  background: var(--mx-lime);
+  background: var(--mx-accent);
 }
 .mx-phone-status > div {
   display: flex;
@@ -669,7 +604,7 @@
   margin: 0;
   color: var(--mx-ink);
   font: 650 1.25rem/1.2 var(--mx-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mx-reset {
   display: inline-flex;
@@ -700,7 +635,7 @@
   min-height: 140px;
   padding: 20px 16px;
   border: 1.5px dashed color-mix(in srgb, var(--mx-bone) 38%, transparent);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: color-mix(in srgb, var(--mx-bone) 82%, transparent);
   font-size: 0.9375rem;
   text-align: center;
@@ -714,12 +649,12 @@
   background: var(--mx-bone);
   color: var(--mx-ink);
   -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px)
+    linear-gradient(var(--mera-ink) 0 0) top / 100% calc(100% - var(--tooth) + 1px)
       no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9' viewBox='0 0 18 9'%3E%3Cpath d='M0 0h18L9 9z'/%3E%3C/svg%3E")
       bottom left / 18px var(--tooth) repeat-x;
   mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px)
+    linear-gradient(var(--mera-ink) 0 0) top / 100% calc(100% - var(--tooth) + 1px)
       no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9' viewBox='0 0 18 9'%3E%3Cpath d='M0 0h18L9 9z'/%3E%3C/svg%3E")
       bottom left / 18px var(--tooth) repeat-x;
@@ -732,7 +667,7 @@
 }
 .mx-ticket header strong {
   font: 650 1.125rem/1.2 var(--mx-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mx-ticket header span {
   font-size: 0.875rem;
@@ -760,7 +695,7 @@
   min-height: 40px;
   padding: 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--mx-forest);
   color: var(--mx-bone);
   font: 600 0.9375rem/1 var(--mx-text);
@@ -783,8 +718,8 @@
   align-items: center;
   gap: 6px;
   padding: 4px 11px;
-  border-radius: 999px;
-  background: #ece8d8;
+  border-radius: var(--radius-pill);
+  background: var(--mera-green-100);
   color: var(--mx-ink);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -797,7 +732,7 @@
   color: var(--mx-forest);
 }
 .mx-chip[data-stage="ready"] {
-  background: var(--mx-lime);
+  background: var(--mx-accent);
   color: var(--mx-forest);
 }
 .mx-chip svg {
@@ -805,20 +740,15 @@
   height: 14px;
 }
 .mx-stage[data-live] .mx-ticket:not(.mx-ticket--seed) {
-  animation: mx-print 520ms var(--mx-enter) backwards;
+  animation: none;
 }
-@keyframes mx-print {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(-16px);
-  }
-}
+
 .mx-owner {
   display: grid;
   gap: 18px;
   padding: 18px;
   border: 1px solid color-mix(in srgb, var(--mx-bone) 16%, transparent);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--mx-bone) 7%, transparent);
 }
 .mx-tally {
@@ -829,7 +759,7 @@
 }
 .mx-tally div {
   padding: 12px 12px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--mx-bone) 9%, transparent);
 }
 .mx-tally dt {
@@ -839,23 +769,18 @@
 .mx-tally dd {
   margin: 6px 0 0;
   font: 650 2.25rem/1 var(--mx-display);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .mx-stage[data-live] .mx-tally dd {
-  animation: mx-tick 260ms var(--mx-enter);
+  animation: none;
 }
-@keyframes mx-tick {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
+
 .mera-marketing .mx-owner h4 {
   margin: 0;
   font: 600 0.875rem/1 var(--mx-text);
   letter-spacing: 0;
-  color: var(--mx-lime);
+  color: var(--mx-accent);
 }
 .mx-feed {
   display: grid;
@@ -878,17 +803,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--mx-lime);
+  background: var(--mx-accent);
 }
 .mx-stage[data-live] .mx-feed li:first-child {
-  animation: mx-feed-in 280ms var(--mx-enter);
+  animation: none;
 }
-@keyframes mx-feed-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
+
 
 /* ---------- Sections ---------- */
 .mx-section {
@@ -940,7 +860,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     background: var(--mx-forest);
   }
   .mx-slip-wrap[data-tone="live"] {
@@ -984,15 +904,15 @@
   padding: clamp(24px, 2.6vw, 34px) clamp(22px, 2.6vw, 34px)
     calc(clamp(24px, 2.6vw, 34px) + var(--tooth));
   border-radius: 10px 10px 0 0;
-  background: #fff;
+  background: var(--mera-surface);
   color: var(--mx-ink);
   -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px)
+    linear-gradient(var(--mera-ink) 0 0) top / 100% calc(100% - var(--tooth) + 1px)
       no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0h24L12 12z'/%3E%3C/svg%3E")
       bottom left / 24px var(--tooth) repeat-x;
   mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px)
+    linear-gradient(var(--mera-ink) 0 0) top / 100% calc(100% - var(--tooth) + 1px)
       no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 0h24L12 12z'/%3E%3C/svg%3E")
       bottom left / 24px var(--tooth) repeat-x;
@@ -1014,11 +934,11 @@
 .mera-marketing .mx-slip h3 {
   margin: 0;
   font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .mx-slip-status {
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mx-sage);
   color: var(--mx-forest);
   font-size: 0.8125rem;
@@ -1026,7 +946,7 @@
   white-space: nowrap;
 }
 .mx-slip-wrap[data-tone="live"] .mx-slip-status {
-  background: var(--mx-lime);
+  background: var(--mx-accent);
 }
 .mx-slip-wrap[data-tone="planned"] .mx-slip-status {
   background: var(--mx-bone);
@@ -1072,7 +992,7 @@
   color: var(--mx-forest);
 }
 .mx-slip-wrap[data-tone="live"] .mx-link {
-  color: var(--mx-lime);
+  color: var(--mx-accent);
 }
 
 .mx-principles,
@@ -1115,7 +1035,7 @@
 }
 .mx-principles dt {
   font: 650 clamp(1.375rem, 1.1rem + 1vw, 1.875rem) / 1.15 var(--mx-display);
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 .mx-principles dd {
   margin: 10px 0 0;
@@ -1130,7 +1050,7 @@
   gap: 20px 28px;
   margin-block: clamp(56px, 7vw, 96px);
   padding: 28px clamp(20px, 3vw, 40px);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   background: var(--mx-sage);
 }
 .mx-note > svg {
@@ -1153,7 +1073,7 @@
 
 .mx-cta {
   padding-block: clamp(48px, 7vw, 96px);
-  background: var(--mx-lime);
+  background: var(--mx-accent);
 }
 .mx-cta .mt-container {
   display: flex;
@@ -1194,7 +1114,7 @@
 }
 .mx-footer nav > span {
   margin-bottom: 10px;
-  color: var(--mx-lime);
+  color: var(--mx-accent);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -1287,20 +1207,20 @@
   gap: 18px;
   width: min(320px, 82%);
   padding: 26px;
-  border-radius: 24px 24px 8px 8px;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-sm) var(--radius-sm);
   background: var(--mx-forest);
   color: var(--mx-bone);
   transform: rotate(-3deg);
-  box-shadow: 0 34px 40px -28px rgb(15 47 38 / 0.7);
+  box-shadow: 0 34px 40px -28px color-mix(in srgb, var(--mera-green-900) 70.00%, transparent);
 }
 .mx-tent-card > span {
   font: 650 1.625rem/1 var(--mx-display);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .mx-tent-card svg {
   width: 100%;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--mx-bone);
   fill: var(--mx-forest);
 }
@@ -1323,7 +1243,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 1.5px solid var(--mx-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 0.9375rem;
   text-decoration: none;
@@ -1360,7 +1280,7 @@
   background: color-mix(in srgb, var(--mx-bone) 24%, transparent);
 }
 .mx-steps::after {
-  background: var(--mx-lime);
+  background: var(--mx-accent);
   transform-origin: top;
 }
 .mx-steps li {
@@ -1376,7 +1296,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--mx-lime);
+  background: var(--mx-accent);
   color: var(--mx-forest);
   font: 650 1.0625rem/1 var(--mx-display);
 }
@@ -1436,11 +1356,7 @@
     transform: scaleY(1);
   }
 }
-@keyframes mx-track-x {
-  to {
-    transform: scaleX(1);
-  }
-}
+
 @keyframes mx-reach {
   from {
     background: var(--mx-forest);
@@ -1473,7 +1389,7 @@
 .mera-marketing .mx-modes h3 {
   margin: 0;
   font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   transition: transform 220ms var(--mx-move);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1502,7 +1418,7 @@
 }
 .mx-features dt {
   font: 650 1.375rem/1.2 var(--mx-display);
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 .mx-features dd {
   margin: 8px 0 0;
@@ -1544,7 +1460,7 @@
   padding: 22px 52px 22px 0;
   list-style: none;
   font: 600 1.25rem/1.3 var(--mx-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mx-faq .mera-disclosure > summary::-webkit-details-marker {
   display: none;
@@ -1577,10 +1493,7 @@
     height: 0;
     overflow: clip;
     opacity: 0;
-    transition:
-      height 260ms var(--mx-enter),
-      opacity 200ms ease,
-      content-visibility 260ms allow-discrete;
+    transition: none;
   }
   .mx-faq .mera-disclosure[open]::details-content {
     height: auto;
@@ -1604,7 +1517,7 @@
   display: inline-flex;
   margin-bottom: 24px;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mx-sage);
   color: var(--mx-forest);
   font-size: 0.875rem;
@@ -1623,7 +1536,7 @@
   gap: 28px;
   margin: 0;
   padding: clamp(24px, 3vw, 40px);
-  border-radius: 28px;
+  border-radius: var(--radius-md);
   background: var(--mx-forest);
   color: var(--mx-bone);
 }
@@ -1632,7 +1545,7 @@
   gap: 4px;
 }
 .mx-concept figcaption span {
-  color: var(--mx-lime);
+  color: var(--mx-accent);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -1665,7 +1578,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--mx-lime);
+  background: var(--mx-accent);
   color: var(--mx-forest);
   font: 650 1rem/1 var(--mx-display);
 }
@@ -1724,7 +1637,7 @@
   width: 44px;
   height: 44px;
   background: var(--mx-forest);
-  color: var(--mx-lime);
+  color: var(--mx-accent);
   animation: none;
 }
 .mx-process h3 {
@@ -1808,7 +1721,7 @@
   gap: 14px;
   padding: clamp(24px, 3vw, 40px);
   border: 1px solid var(--mx-line);
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   background: var(--mx-bone);
 }
 .mx-entry article:first-child {
@@ -1822,7 +1735,7 @@
   color: var(--mx-forest);
 }
 .mx-entry article:first-child > svg {
-  color: var(--mx-lime);
+  color: var(--mx-accent);
 }
 .mx-entry article h2 {
   margin: 0;
@@ -1835,11 +1748,11 @@
   color: color-mix(in srgb, var(--mx-bone) 82%, transparent);
 }
 .mx-entry article:first-child .primary {
-  background: var(--mx-lime);
+  background: var(--mx-accent);
   color: var(--mx-forest);
 }
 .mx-entry article:first-child .mx-link {
-  color: var(--mx-lime);
+  color: var(--mx-accent);
 }
 .mx-operator {
   display: flex;
@@ -1862,7 +1775,7 @@
   display: grid;
   gap: 20px;
   padding: clamp(16px, 2.4vw, 32px);
-  border-radius: 28px;
+  border-radius: var(--radius-md);
   background: var(--mx-sage);
 }
 .mx-demo-bar {
@@ -1887,7 +1800,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 1.5px solid color-mix(in srgb, var(--mx-forest) 28%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--mx-ink);
   font: 600 0.9375rem/1 var(--mx-text);
@@ -1918,7 +1831,7 @@
 .mx-demo-frame {
   overflow: hidden;
   border: 1px solid var(--mx-line);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   background: var(--mx-bone);
 }
 .mx-demo-venue {
@@ -1953,7 +1866,7 @@
 .mx-demo-context {
   margin-left: auto;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mx-sage);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -1962,23 +1875,13 @@
 .mx-demo-scene {
   min-height: 380px;
   padding: clamp(18px, 2.6vw, 32px);
-  animation: mx-scene-forward 280ms var(--mx-enter);
+  animation: none;
 }
 .mx-demo-scene[data-direction="back"] {
   animation-name: mx-scene-back;
 }
-@keyframes mx-scene-forward {
-  from {
-    opacity: 0;
-    transform: translateX(14px);
-  }
-}
-@keyframes mx-scene-back {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-}
+
+
 .mx-demo-heading {
   margin-bottom: 22px;
 }
@@ -2004,7 +1907,7 @@
 }
 .mx-demo-menu li {
   padding-top: 14px;
-  border-top: 3px solid var(--mx-lime);
+  border-top: 3px solid var(--mx-accent);
 }
 .mx-demo-menu li > span {
   font-size: 0.8125rem;
@@ -2014,7 +1917,7 @@
   display: block;
   margin-top: 4px;
   font: 650 1.1875rem/1.2 var(--mx-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mera-marketing .mx-demo-menu p {
   margin: 4px 0 0;
@@ -2053,7 +1956,7 @@
 }
 .mx-demo-status {
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mx-sage);
   color: var(--mx-forest);
   font-size: 0.8125rem;
@@ -2061,7 +1964,7 @@
   transition: background-color 250ms ease;
 }
 .mx-demo-status.is-ready {
-  background: var(--mx-lime);
+  background: var(--mx-accent);
 }
 @media (max-width: 640px) {
   .mx-demo-orders li {
@@ -2087,7 +1990,7 @@
   gap: 2px;
   padding: 16px;
   border: 1.5px solid var(--mx-line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 .mx-demo-table span {
   font-size: 0.8125rem;
@@ -2095,7 +1998,7 @@
 }
 .mx-demo-table strong {
   font: 650 2rem/1 var(--mx-display);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .mx-demo-table b {
   margin-top: 6px;
@@ -2115,7 +2018,7 @@
   margin-top: 18px;
   padding: 16px 18px;
   border: 1.5px dashed color-mix(in srgb, var(--mx-forest) 35%, transparent);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 .mx-demo-reservation > span {
   font-size: 0.8125rem;
@@ -2143,7 +2046,7 @@
   transition: background-color 250ms ease;
 }
 .mx-demo-tickets article[data-ready="true"] {
-  background: var(--mx-lime);
+  background: var(--mx-accent);
 }
 .mx-demo-tickets header {
   display: flex;
@@ -2156,7 +2059,7 @@
 }
 .mx-demo-tickets article > strong {
   font: 650 1.375rem/1.2 var(--mx-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mx-demo-tickets article > span {
   font-size: 0.875rem;
@@ -2178,7 +2081,7 @@
   min-height: 40px;
   padding: 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--mx-forest);
   color: var(--mx-bone);
   font: 600 0.9375rem/1 var(--mx-text);
@@ -2197,7 +2100,7 @@
 }
 .mx-demo-metrics > div {
   padding: 16px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--mx-sage);
 }
 .mx-demo-metrics span {
@@ -2209,13 +2112,13 @@
   display: block;
   margin-top: 6px;
   font: 650 2.5rem/1 var(--mx-display);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .mx-demo-scene h4 {
   margin: 0 0 12px;
   font-size: 1.125rem;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mx-demo-attention {
   margin: 0;
@@ -2249,7 +2152,7 @@
 .mx-demo-caption strong {
   display: block;
   font: 650 1.25rem/1.2 var(--mx-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mera-marketing .mx-demo-caption p {
   margin: 4px 0 0;
@@ -2262,9 +2165,13 @@
 .mx-journey a:focus-visible,
 .mx-entry article:first-child a:focus-visible,
 .mx-slip-wrap[data-tone="live"] a:focus-visible {
-  outline-color: var(--mx-lime);
+  outline-color: var(--mx-accent);
 }
 .mx-phone-screen button:focus-visible,
 .mx-ticket button:focus-visible {
   outline-color: var(--mx-forest);
 }
+
+.mx-nav { opacity: 1; transform: none; }
+
+.mera-marketing h1, .mera-marketing h2 { font-family: var(--mera-serif); font-weight: 400; }

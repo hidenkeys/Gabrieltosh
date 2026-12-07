@@ -294,7 +294,7 @@ function ScopedExports({ base, disabled, save, timeZone, initialDate }: Props) {
                     {job.type === "report_export"
                       ? "Business-day report"
                       : "Branch report"}
-                    {job.date ? " · " + job.date : ""}
+                    {job.date ? ", " + job.date : ""}
                   </h3>
                   <p>
                     {Object.prototype.hasOwnProperty.call(statuses, job.status)

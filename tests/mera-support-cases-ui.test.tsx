@@ -221,12 +221,12 @@ test("organization switch hides old case results even when an earlier GET comple
         save={async () => {}}
       />,
     );
-    await screen.findByText("SUP-B · New organization");
+    await screen.findByText("SUP-B, New organization");
     await act(async () => {
       release!(Response.json({ cases: [caseRow] }));
     });
-    assert.equal(screen.queryByText("SUP-ONE · Scoped request"), null);
-    assert.ok(screen.getByText("SUP-B · New organization"));
+    assert.equal(screen.queryByText("SUP-ONE, Scoped request"), null);
+    assert.ok(screen.getByText("SUP-B, New organization"));
   } finally {
     cleanup();
   }
@@ -249,7 +249,7 @@ for (const status of [401, 403])
           }}
         />,
       );
-      await screen.findByText("SUP-ONE · Scoped request");
+      await screen.findByText("SUP-ONE, Scoped request");
       openDraft();
       fireEvent.click(
         screen.getByRole("button", { name: "Refresh support cases" }),
@@ -286,7 +286,7 @@ for (const status of [401, 403])
           }}
         />,
       );
-      await screen.findByText("SUP-ONE · Scoped request");
+      await screen.findByText("SUP-ONE, Scoped request");
       openDraft();
       fireEvent.click(
         screen.getByRole("button", { name: "Create support case" }),

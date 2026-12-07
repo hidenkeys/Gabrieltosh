@@ -330,7 +330,7 @@ export default function OrganizationWorkspace({
     return id ? `/api/mera/v1${branchBase}/assets/${id}` : image;
   };
   const billingEnabled = (data?.billingEnabled ?? organization?.billingEnabled) === true;
-  const permissionSections = sections.filter(([section, , permission]) =>
+  const permissionSections = sections.filter(([section,, permission]) =>
     section === "organization"
       ? branches.filter((b: any) => b.settings?.role !== "stock_room").length >= 2 && membershipPermissions.includes("organization.overview")
       : section === "transfers"
@@ -3524,7 +3524,7 @@ export default function OrganizationWorkspace({
                           {order.historicalReadOnly && (
                             <div className="mw-note">
                               <strong>
-                                Imported source history · read only
+                                Imported source history, read only
                               </strong>
                               <p>
                                 Original source status:{" "}
@@ -3709,7 +3709,7 @@ export default function OrganizationWorkspace({
                             <strong>
                               {validQuote
                                 ? "Reviewed order total"
-                                : "Quote changed or expired · review again"}
+                                : "Quote changed or expired, review again"}
                             </strong>
                             <div className="mw-row">
                               <span>Items</span>

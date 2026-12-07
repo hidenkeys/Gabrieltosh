@@ -1,10 +1,10 @@
 /* Management pilot: semantic aliases use the verified original Bing Chun palette. */
 .mw-management {
-  --management-ink: #111b2f;
-  --management-blue: #2f7df6;
-  --management-line: #e9e6e2;
+  --management-ink: var(--mera-info);
+  --management-blue: var(--mera-info);
+  --management-line: var(--mera-green-100);
   color: var(--management-ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--mera-sans);
 }
 .mw-management [hidden] {
   display: none !important;
@@ -27,10 +27,10 @@
   line-height: 1.5;
 }
 .mw-management-eyebrow {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .mw-management-switch {
   display: flex;
@@ -44,16 +44,16 @@
   min-height: 44px;
   padding: 10px 16px;
   border: 1px solid var(--management-line);
-  border-radius: 9px;
-  background: #fffefa;
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
   color: var(--management-ink);
   font: inherit;
   cursor: pointer;
 }
 .mw-management-switch button[aria-pressed="true"] {
-  color: #fff;
-  background: #1558c9;
-  border-color: #1558c9;
+  color: var(--mera-surface);
+  background: var(--mera-info);
+  border-color: var(--mera-info);
 }
 .mw-management button:focus-visible,
 .mw-management input:focus-visible,
@@ -63,15 +63,15 @@
 }
 .mw-management-panel {
   border: 1px solid var(--management-line);
-  border-radius: 14px;
-  background: #fffefa;
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
 }
 .mw-management-panel > h2 {
   font-size: 19px;
 }
 .mw-management-panel fieldset {
   border: 1px solid var(--management-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 16px;
   min-width: 0;
 }
@@ -82,9 +82,9 @@
 .mw-management-feedback,
 .mw-management-empty {
   padding: 14px 16px;
-  background: #f8f7f4;
+  background: var(--mera-paper);
   border: 1px solid var(--management-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   line-height: 1.5;
 }
 .mw-management-summary {

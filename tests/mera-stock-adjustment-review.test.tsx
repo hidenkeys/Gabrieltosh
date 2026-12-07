@@ -202,7 +202,7 @@ test("ambiguous count correction cannot be retried or unlocked by changing refre
   assert.equal(
     (
       screen.getByRole("button", {
-        name: "Close Adjust stock · Tea",
+        name: "Close Adjust stock: Tea",
       }) as HTMLButtonElement
     ).disabled,
     true,
@@ -318,7 +318,7 @@ test("reopening after a removed size safely selects an existing counted balance 
   );
   fireEvent.click(screen.getByRole("option", { name: "Small 5 in stock" }));
   fireEvent.click(
-    screen.getByRole("button", { name: "Close Adjust stock · Tea" }),
+    screen.getByRole("button", { name: "Close Adjust stock: Tea" }),
   );
   view.rerender(<StockAdjustment {...props} />);
   open();

@@ -388,7 +388,7 @@ export default function MenuImport({
       {step === "upload" && (
         <>
           <p>
-            Upload your current menu — a photo, PDF, spreadsheet or Word
+            Upload your current menu, a photo, PDF, spreadsheet or Word
             document. We'll turn it into your Mera menu for you to check.
           </p>
           <div
@@ -853,7 +853,7 @@ export default function MenuImport({
       {step === "done" && result && (
         <>
           <h3>
-            Added {result.created} items · {result.withPhotos || 0} with photos
+            Added {result.created} items, {result.withPhotos || 0} with photos
           </h3>
           <p>Items without a photo can get one later from Edit.</p>
           {photoFailures.map((name, i) => (

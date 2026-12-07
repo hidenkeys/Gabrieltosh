@@ -54,33 +54,29 @@
 }
 .mera-signup .eyebrow,
 .mera-signup-badge {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--mera-forest);
 }
 .mera-signup h1 {
   font:
-    700 clamp(36px, 4.4vw, 62px)/1.05 Inter,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.055em;
+    700 clamp(36px, 4.4vw, 62px)/1.05 var(--mera-sans);
+  letter-spacing: 0;
   margin: 21px 0 22px;
   max-width: 10ch;
 }
 .mera-signup h2 {
   font:
-    650 clamp(23px, 2.25vw, 31px)/1.16 Inter,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.035em;
+    650 clamp(23px, 2.25vw, 31px)/1.16 var(--mera-sans);
+  letter-spacing: 0;
   margin: 12px 0;
 }
 .mera-signup p {
   color: var(--mera-muted);
   line-height: 1.65;
-  font-size: 14px;
+  font-size: 15px;
 }
 .mera-signup-introduction > p:not(.eyebrow) {
   max-width: 45ch;
@@ -105,7 +101,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   border-radius: 50%;
 }
@@ -115,14 +111,14 @@
   border-color: var(--mera-forest);
 }
 .mera-account-steps strong {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   display: block;
   line-height: 1.4;
 }
 .mera-account-steps small {
   color: var(--mera-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   display: block;
   margin-top: 3px;
@@ -133,7 +129,7 @@
   align-items: center;
   border-top: 1px solid var(--mera-border);
   padding-top: 22px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mera-signup-service svg {
@@ -148,14 +144,14 @@
   min-width: 0;
   padding: 36px;
   border: 1px solid var(--mera-border);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--mera-white);
-  box-shadow: 0 12px 40px #152b2407;
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--mera-green-900) 2.75%, transparent);
 }
 .mera-signup-card label {
   display: block;
   margin: 21px 0 7px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 .mera-signup-card label input {
@@ -164,9 +160,9 @@
 .mera-signup input {
   width: 100%;
   min-height: 48px;
-  border: 1px solid #b9c4bb;
+  border: 1px solid var(--mera-line);
   padding: 12px 14px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   font: inherit;
   color: var(--mera-ink);
   background: white;
@@ -178,7 +174,7 @@
   border: 0;
 }
 .mera-signup #password-help {
-  font-size: 12px;
+  font-size: 13px;
   margin: 9px 0 22px;
 }
 .mera-password-control {
@@ -208,11 +204,9 @@
   gap: 10px;
   min-height: 46px;
   padding: 12px 18px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   font:
-    650 13px/1.4 Inter,
-    system-ui,
-    sans-serif;
+    650 13px/1.4 var(--mera-sans);
   text-decoration: none;
   margin-top: 14px;
 }
@@ -231,7 +225,7 @@
   margin-top: 0;
 }
 .mera-signup .primary:hover {
-  background: #0f3026;
+  background: var(--mera-green-900);
 }
 .mera-signup button:disabled {
   opacity: 0.55;
@@ -242,12 +236,12 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  background: var(--mera-lime);
-  border-radius: 12px;
+  background: var(--mera-accent);
+  border-radius: var(--radius-md);
   margin-bottom: 25px;
 }
 .mera-signup-readiness {
-  border-left: 3px solid var(--mera-lime);
+  border-left: 3px solid var(--mera-accent);
   padding: 2px 0 2px 16px;
   margin: 24px 0 12px;
 }
@@ -271,10 +265,10 @@
 }
 .mera-signup [role="alert"] {
   padding: 14px;
-  border: 1px solid #d3aaa2;
-  border-radius: 6px;
-  color: #7b3024;
-  background: #fff6f3;
+  border: 1px solid var(--mera-danger);
+  border-radius: var(--radius-sm);
+  color: var(--mera-danger);
+  background: var(--mera-surface);
 }
 .mera-signup > footer {
   display: flex;
@@ -284,7 +278,7 @@
   gap: 18px;
   padding: 24px 0;
   border-top: 1px solid var(--mera-border);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mera-signup > footer span {
@@ -343,7 +337,7 @@
     padding: 0;
   }
   .mera-signup-introduction > p:not(.eyebrow) {
-    font-size: 14px;
+    font-size: 15px;
   }
   .mera-signup .mera-account-steps,
   .mera-signup-service,
@@ -352,7 +346,7 @@
   }
   .mera-signup-card {
     padding: 24px 20px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
   .mera-signup > footer {
     justify-content: flex-start;
@@ -360,7 +354,7 @@
 }
 
 .mera-signup-card {
-  animation: mera-enter var(--mera-enter) var(--mera-ease) both;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .mera-signup-card {

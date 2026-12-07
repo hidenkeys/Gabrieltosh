@@ -63,11 +63,11 @@ export default function PaymentEntry({
                 ? [
                     {
                       value: String((Math.floor(due / step) + 1) * step),
-                      label: `Next ${formatMoney(step)} · ${formatMoney((Math.floor(due / step) + 1) * step)}`,
+                      label: `Next ${formatMoney(step)}, ${formatMoney((Math.floor(due / step) + 1) * step)}`,
                     },
                     {
                       value: String((Math.floor(due / (step * 2)) + 1) * (step * 2)),
-                      label: `Next ${formatMoney(step * 2)} · ${formatMoney((Math.floor(due / (step * 2)) + 1) * (step * 2))}`,
+                      label: `Next ${formatMoney(step * 2)}, ${formatMoney((Math.floor(due / (step * 2)) + 1) * (step * 2))}`,
                     },
                   ]
                 : []),

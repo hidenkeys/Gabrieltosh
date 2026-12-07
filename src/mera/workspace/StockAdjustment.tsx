@@ -184,7 +184,7 @@ export default function StockAdjustment({
       </button>
       <BottomSheet
         open={open}
-        title={`Adjust stock · ${product.name}`}
+        title={`Adjust stock: ${product.name}`}
         onClose={() => setOpen(false)}
         busy={busy || !!pending}
       >

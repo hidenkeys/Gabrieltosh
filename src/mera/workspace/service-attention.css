@@ -1,9 +1,9 @@
 .mw-service-attention {
   padding: 14px 16px;
-  border: 1px solid #e9e6e2;
-  border-left: 3px solid #2f7df6;
-  border-radius: 8px;
-  background: #fffefa;
+  border: 1px solid var(--mera-green-100);
+  border-left: 3px solid var(--mera-info);
+  border-radius: var(--radius-sm);
+  background: var(--mera-surface);
   margin-block: 16px;
   min-width: 0;
 }
@@ -25,7 +25,7 @@
   padding-block: 13px;
   cursor: pointer;
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-service-attention p,
 .mw-service-attention li {
@@ -34,7 +34,7 @@
   overflow-wrap: anywhere;
 }
 .mw-service-attention summary:focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 480px) {
@@ -42,7 +42,7 @@
     gap: 8px;
   }
   .mw-service-attention-summary .mera-action {
-    font-size: 12px;
+    font-size: 13px;
   }
   .mw-service-attention {
     padding: 12px 14px;

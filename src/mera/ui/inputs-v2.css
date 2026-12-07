@@ -1,13 +1,10 @@
 /* Shared controls: inherit the venue accent and existing Mera typography. */
 .mi-control {
-  --mi-accent: var(--brand, var(--mc-primary, var(--mx-forest, #153f32)));
-  --mi-paper: var(--wx-bone, var(--mc-bone, #fcfbf6));
-  --mi-line: var(--wx-line, var(--mc-line, #d8ded6));
+  --mi-accent: var(--brand, var(--mc-primary, var(--mx-forest, var(--mera-green-900))));
+  --mi-paper: var(--wx-bone, var(--mc-bone, var(--mera-surface)));
+  --mi-line: var(--wx-line, var(--mc-line, var(--mera-line)));
   color: inherit;
-  font-family: var(
-    --wx-text,
-    var(--mc-text, "Mera Text", system-ui, sans-serif)
-  );
+  font-family: var(--mera-sans);
   min-width: 0;
 }
 .mi-control :is(button, input, textarea) {
@@ -70,7 +67,7 @@
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--mi-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--mi-paper);
   line-height: 1.3;
   font-size: 0.875rem;
@@ -88,19 +85,19 @@
 }
 .mi-choice-option small {
   padding: 2px 6px;
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--mi-accent) 9%, var(--mi-paper));
   font-variant-numeric: tabular-nums;
 }
 .mi-chips .mi-choice-option > span {
-  border-radius: 24px;
+  border-radius: var(--radius-md);
 }
 .mi-stepper-row {
   display: flex;
   width: max-content;
   max-width: 100%;
   border: 1px solid var(--mi-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--mi-paper);
 }
@@ -121,7 +118,7 @@
   border-right: 1px solid var(--mi-line);
   border-radius: 0;
   text-align: center;
-  font-family: "Mera Display", system-ui, sans-serif;
+  font-family: var(--mera-sans);
   font-variant-numeric: tabular-nums;
   appearance: textfield;
   background: transparent;
@@ -135,7 +132,7 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--mi-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--mi-paper);
 }
 .mi-money-row > span {
@@ -168,8 +165,8 @@
   width: 44px;
   height: 26px;
   flex: none;
-  background: #777e77;
-  border-radius: 20px;
+  background: var(--mera-muted);
+  border-radius: var(--radius-md);
   padding: 3px;
 }
 .mi-switch-track::after {
@@ -219,14 +216,14 @@
   margin: 4px 0;
   padding: 4px;
   border: 1px solid var(--mi-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--mi-paper);
-  box-shadow: 0 12px 30px #152b2420;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--mera-green-900) 12.55%, transparent);
 }
 .mi-combobox li {
   padding: 12px;
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .mi-combobox li strong,
@@ -245,7 +242,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: #152b2470;
+  background: color-mix(in srgb, var(--mera-green-900) 43.92%, transparent);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -258,9 +255,9 @@
   overscroll-behavior: contain;
   background: var(--mi-paper);
   border: 1px solid var(--mi-line);
-  border-radius: 24px 24px 12px 12px;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-md) var(--radius-md);
   padding: 24px;
-  box-shadow: 0 -12px 50px #152b2424;
+  box-shadow: 0 -12px 50px color-mix(in srgb, var(--mera-green-900) 14.12%, transparent);
 }
 .mi-sheet > header {
   display: flex;
@@ -271,7 +268,7 @@
 }
 .mi-sheet h2 {
   margin: 0;
-  font-family: "Mera Display", system-ui, sans-serif;
+  font-family: var(--mera-sans);
 }
 .mi-datetime {
   border: 0;
@@ -334,7 +331,7 @@
   min-height: 44px;
   width: 100%;
   border: 1px solid var(--mi-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   background: var(--mi-paper);
 }
@@ -415,7 +412,7 @@
   align-items: center;
   gap: 10px;
   border: 1px solid var(--mi-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--mi-paper);
 }
 .mi-unit-row input {
@@ -425,11 +422,11 @@
   border: 0;
   padding: 10px 12px;
   background: transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 .mi-unit-row > span {
   padding-right: 12px;
-  color: var(--wx-muted, var(--mc-muted, #5a665f));
+  color: var(--wx-muted, var(--mc-muted, var(--mera-muted)));
   font-size: 13px;
   white-space: nowrap;
 }
@@ -444,10 +441,10 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--mi-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--mi-paper);
   color: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 .mi-unit > button {
   margin-top: 8px;

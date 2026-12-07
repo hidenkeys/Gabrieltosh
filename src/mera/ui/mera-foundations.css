@@ -1,16 +1,10 @@
+@import "./tokens.css";
 /* Mera-owned identity only. Organization/customer themes remain independent. */
 .mera-identity {
-  --mera-ink: #152b24;
-  --mera-muted: #56635c;
-  --mera-forest: #153f32;
-  --mera-paper: #f7f6f0;
-  --mera-white: #ffffff;
-  --mera-lime: #d9eb92;
-  --mera-border: #d8ded6;
   --mera-ease: cubic-bezier(.2,.7,.2,1);
   --mera-fast: 140ms;
   --mera-enter: 220ms;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--mera-sans);
   color: var(--mera-ink);
 }
 .mera-brand {
@@ -38,8 +32,8 @@
   outline-offset: 4px;
 }
 .mera-identity :where(button):active:not(:disabled) { transform: translateY(1px); }
-.mera-identity :where([role="dialog"]) { animation: mera-enter var(--mera-enter) var(--mera-ease); }
-@keyframes mera-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.mera-identity :where([role="dialog"]) { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .mera-identity *, .mera-identity *::before, .mera-identity *::after {
     animation: none !important;
@@ -47,3 +41,6 @@
     scroll-behavior: auto !important;
   }
 }
+
+.mera-marketing h1, .mera-marketing h2 { font-family: var(--mera-serif); font-weight: 400; }
+.mera-marketing h3, .mera-marketing h4 { font-family: var(--mera-sans); }

@@ -23,29 +23,29 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--location-color, #153f32);
+  background: var(--location-color, var(--mera-green-900));
   border: 1px solid currentColor;
 }
 .mw-location-lime {
-  --location-color: #d9eb92;
+  --location-color: var(--mera-green-100);
 }
 .mw-location-clay {
-  --location-color: #b96145;
+  --location-color: var(--mera-danger);
 }
 .mw-location-ocean {
-  --location-color: #236b85;
+  --location-color: var(--mera-info);
 }
 .mw-location-plum {
-  --location-color: #735176;
+  --location-color: var(--mera-info);
 }
 .mw-location-sun {
-  --location-color: #d3a72c;
+  --location-color: var(--mera-warning);
 }
 .mw-location-stone {
-  --location-color: #77796d;
+  --location-color: var(--mera-muted);
 }
 .mw-location-rose {
-  --location-color: #bd6680;
+  --location-color: var(--mera-danger);
 }
 .mera-workspace .mw-location-options {
   position: absolute;
@@ -56,10 +56,10 @@
   max-width: 85vw;
   max-height: 360px;
   overflow: auto;
-  background: var(--wx-paper, #f7f6f0);
-  border: 1px solid var(--wx-line, #d3d8cf);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px #153f3220;
+  background: var(--wx-paper, var(--mera-paper));
+  border: 1px solid var(--wx-line, var(--mera-line));
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--mera-green-900) 12.55%, transparent);
 }
 .mera-workspace .mw-location-options [role="option"] {
   padding: 12px;
@@ -67,7 +67,7 @@
   cursor: pointer;
 }
 .mera-workspace .mw-location-options [aria-selected="true"] {
-  background: #d9eb9240;
+  background: color-mix(in srgb, var(--mera-green-100) 25.10%, transparent);
 }
 .mera-workspace .mw-location-options small {
   display: block;
@@ -78,12 +78,12 @@
   flex-wrap: wrap;
   gap: 24px;
   padding: 20px 0;
-  border-block: 1px solid var(--wx-line, #d3d8cf);
+  border-block: 1px solid var(--wx-line, var(--mera-line));
 }
 .mera-workspace .mw-location-totals dd {
   margin: 6px 0 0;
   font-size: 24px;
-  font-family: "Mera Display", sans-serif;
+  font-family: var(--mera-sans);
 }
 .mera-workspace .mw-all-locations {
   font-variant-numeric: tabular-nums;
@@ -100,21 +100,21 @@
 }
 .mera-workspace .mw-status-chip {
   display: inline-block;
-  border: 1px solid var(--wx-line, #d3d8cf);
-  border-radius: 10px;
+  border: 1px solid var(--wx-line, var(--mera-line));
+  border-radius: var(--radius-md);
   padding: 4px 10px;
 }
 .mera-workspace .mw-stock-transfers article,
 .mera-workspace .mw-door-guest-list article {
   padding-block: 16px;
-  border-bottom: 1px solid var(--wx-line, #d3d8cf);
+  border-bottom: 1px solid var(--wx-line, var(--mera-line));
 }
 .mera-workspace .mw-all-locations button,
 .mera-workspace .mw-location-table button {
   min-height: 44px;
 }
 .mera-workspace .mw-location-switcher :focus-visible {
-  outline: 2px solid var(--brand, #153f32);
+  outline: 2px solid var(--brand, var(--mera-green-900));
   outline-offset: 3px;
 }
 
@@ -130,7 +130,7 @@
 }
 
 .mera-workspace .mw-location-options [data-active="true"] {
-  outline: 2px solid var(--brand, #153f32);
+  outline: 2px solid var(--brand, var(--mera-green-900));
   outline-offset: -3px;
 }
 
@@ -144,8 +144,8 @@
   flex: 1 1 220px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--wx-line, #d3d8cf);
-  border-radius: 14px;
+  border: 1px solid var(--wx-line, var(--mera-line));
+  border-radius: var(--radius-md);
 }
 .mera-workspace .mw-location-totals dd {
   overflow-wrap: anywhere;
@@ -160,19 +160,19 @@
 }
 .mera-workspace .mw-location-table th,
 .mera-workspace .mw-location-table td {
-  border-bottom: 1px solid var(--wx-line, #d3d8cf);
+  border-bottom: 1px solid var(--wx-line, var(--mera-line));
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .mera-workspace .mw-location-table thead {
-  background: var(--wx-paper, #f7f6f0);
+  background: var(--wx-paper, var(--mera-paper));
 }
 .mera-workspace .mw-location-table th:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   text-align: left;
-  background: var(--wx-paper, #f7f6f0);
+  background: var(--wx-paper, var(--mera-paper));
 }
 .mera-workspace .mw-location-table th button {
   background: transparent;
@@ -186,7 +186,7 @@
   text-align: inherit;
 }
 .mera-workspace .mw-location-table button:focus-visible {
-  outline: 2px solid var(--brand, #153f32);
+  outline: 2px solid var(--brand, var(--mera-green-900));
   outline-offset: 2px;
 }
 .mera-workspace .mw-location-stock {
@@ -203,8 +203,8 @@
 .mera-workspace .mw-location-stock-grid article {
   min-width: 0;
   padding: 20px;
-  border: 1px solid var(--wx-line, #d3d8cf);
-  border-radius: 14px;
+  border: 1px solid var(--wx-line, var(--mera-line));
+  border-radius: var(--radius-md);
 }
 .mera-workspace .mw-location-stock-grid h4 {
   margin: 0 0 12px;

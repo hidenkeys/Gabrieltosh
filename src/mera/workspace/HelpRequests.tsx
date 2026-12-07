@@ -474,7 +474,7 @@ function HelpRow({
     <article className="mw-help-request" hidden={hidden}>
       <header>
         <h3>
-          {request.reference || "Reference unavailable"} ·{" "}
+          {request.reference || "Reference unavailable"},{" "}
           {categories[request.category]}
         </h3>
         <span>{states[request.status]}</span>

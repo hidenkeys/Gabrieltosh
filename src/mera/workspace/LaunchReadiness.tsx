@@ -480,7 +480,7 @@ export default function LaunchReadiness({
             <div className="mw-note">
               <p>
                 Public customer contact:{" "}
-                <strong>{contact || "Not set — return to Business"}</strong>
+                <strong>{contact || "Not set, return to Business"}</strong>
               </p>
               <p>
                 Manual methods:{" "}
@@ -493,7 +493,7 @@ export default function LaunchReadiness({
                         external_transfer: "Manually verified transfer",
                       })[method],
                   )
-                  .join(", ") || "Not set — return to Payments"}
+                  .join(", ") || "Not set, return to Payments"}
               </p>
               <p>
                 I reviewed manual payment handling and the public contact for

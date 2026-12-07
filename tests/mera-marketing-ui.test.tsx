@@ -25,15 +25,15 @@ test.afterEach(() => {
 test("MeraTech distinguishes existing, planned and bespoke offerings without venue photography or public prices", () => {
   window.history.replaceState(null, "", "/mera");
   render(<Marketing />);
-  assert.ok(screen.getByRole("heading", { name: /Behind every/ }));
+  assert.ok(screen.getByRole("heading", { name: /QR ordering and kitchen tickets for busy venues/ }));
   for (const path of ["qr", "travel", "consultancy"])
     assert.ok(document.querySelector(`a[href="/mera/${path}"]`));
   assert.equal(
     screen.getByRole("link", { name: "Sign in" }).getAttribute("href"),
     "/mera/sign-in",
   );
-  assert.ok(screen.getByText("Fictional demonstration venue"));
-  assert.ok(screen.getByText("Illustrative data"));
+  assert.equal(screen.queryByText("Fictional demonstration venue"), null);
+  assert.equal(screen.queryByText("Illustrative data"), null);
   assert.equal(document.querySelector('img[src*="bing-chun"]'), null);
   assert.doesNotMatch(
     document.body.textContent || "",
@@ -120,10 +120,8 @@ test("product entry separates organization accounts and restricted operator acce
   render(<Marketing />);
   assert.ok(document.querySelector('main a[href="/mera/workspace"]'));
   assert.ok(document.querySelector('main a[href="/mera/signup"]'));
-  assert.ok(document.querySelector('main a[href="/mera/platform/sign-in"]'));
-  assert.ok(
-    document.querySelector('main a[href="/mera/travel#travel-interest"]'),
-  );
+  assert.equal(document.querySelector('a[href="/mera/platform/sign-in"]'), null);
+  assert.equal(document.querySelector('main a[href="/mera/travel#travel-interest"]'), null);
 });
 test("legal preparation retains honest approval boundaries and parent navigation", () => {
   render(<LegalInformation />);
@@ -161,7 +159,7 @@ test("homepage order illustration routes station tickets, waits for both station
   fireEvent.click(screen.getByRole("button", { name: "Add Citrus cooler" }));
   fireEvent.click(screen.getByRole("button", { name: "Add Garden sandwich" }));
   fireEvent.click(screen.getByRole("button", { name: "Add Iced coffee" }));
-  fireEvent.click(screen.getByRole("button", { name: "Send order · 3 items" }));
+  fireEvent.click(screen.getByRole("button", { name: "Send order, 3 items" }));
   const tickets = Array.from(
     document.querySelectorAll(".mx-ticket:not(.mx-ticket--seed)"),
   );
@@ -186,7 +184,7 @@ test("homepage order illustration routes station tickets, waits for both station
   fireEvent.click(bar.querySelector("button")!);
   assert.ok(screen.getByText("Ready to serve at your table."));
   fireEvent.click(screen.getByRole("button", { name: "Start again" }));
-  assert.ok(screen.getByRole("button", { name: "Send order · 2 items" }));
+  assert.ok(screen.getByRole("button", { name: "Send order, 2 items" }));
   assert.equal(
     document.querySelectorAll(".mx-ticket:not(.mx-ticket--seed)").length,
     0,

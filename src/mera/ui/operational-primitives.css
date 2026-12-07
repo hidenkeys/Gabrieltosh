@@ -5,7 +5,7 @@
   overflow: auto;
 }
 .mera-data-region:focus-visible {
-  outline: 3px solid var(--mera-focus-color, #2f7df6);
+  outline: 3px solid var(--mera-focus-color, var(--mera-info));
   outline-offset: 3px;
 }
 .mera-action {
@@ -13,7 +13,7 @@
   font: inherit;
 }
 .mera-action:focus-visible {
-  outline: 3px solid var(--mera-focus-color, #2f7df6);
+  outline: 3px solid var(--mera-focus-color, var(--mera-info));
   outline-offset: 3px;
 }
 .mera-read-state {
@@ -28,6 +28,6 @@
   cursor: pointer;
 }
 .mera-disclosure > summary:focus-visible {
-  outline: 3px solid var(--mera-focus-color, #2f7df6);
+  outline: 3px solid var(--mera-focus-color, var(--mera-info));
   outline-offset: 3px;
 }

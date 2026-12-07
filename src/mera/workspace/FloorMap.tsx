@@ -121,7 +121,7 @@ function ScopedFloorMap({
         <option value="">Choose table</option>
         {shown.map((table) => (
           <option key={table.id} value={table.id}>
-            {table.name} · {table.zone || "Main floor"}
+            {`${table.name}, ${table.zone || "Main floor"}`}
           </option>
         ))}
       </ChoiceField>
@@ -138,10 +138,10 @@ function ScopedFloorMap({
               position: "relative",
               height: 440,
               minWidth: 420,
-              border: "1px solid #d7d7d1",
+              border: "1px solid var(--mera-line)",
               borderRadius: 16,
-              backgroundColor: "#f5f4ef",
-              backgroundImage: "radial-gradient(#c5c9c7 1px, transparent 1px)",
+              backgroundColor: "var(--mera-paper)",
+              backgroundImage: "radial-gradient(var(--mera-line) 1px, transparent 1px)",
               backgroundSize: "20px 20px",
             }}
           >
@@ -150,11 +150,11 @@ function ScopedFloorMap({
                 y =
                   selected === t.id ? point.y : (t.y ?? Math.floor(i / 4) * 25);
               const colors: Record<string, string> = {
-                available: "#edf5ee",
-                occupied: "#dcecff",
-                cleaning: "#fff0d3",
-                unavailable: "#eee6e5",
-                reserved: "#ede5fa",
+                available: "var(--mera-green-50)",
+                occupied: "color-mix(in srgb, var(--mera-info) 12%, var(--mera-surface))",
+                cleaning: "color-mix(in srgb, var(--mera-warning) 12%, var(--mera-surface))",
+                unavailable: "color-mix(in srgb, var(--mera-danger) 12%, var(--mera-surface))",
+                reserved: "var(--mera-green-100)",
               };
               return (
                 <button
@@ -219,19 +219,19 @@ function ScopedFloorMap({
                     padding: 8,
                     border:
                       selected === t.id
-                        ? "2px solid #183f69"
-                        : "1px solid #aeb8ba",
+                        ? "2px solid var(--mera-info)"
+                        : "1px solid var(--mera-muted)",
                     borderRadius: 12,
-                    color: "#172c3b",
-                    background: colors[t.status] || "#fff",
-                    fontSize: 12,
+                    color: "var(--mera-ink)",
+                    background: colors[t.status] || "var(--mera-surface)",
+                    fontSize: 13,
                     overflowWrap: "anywhere",
-                    boxShadow: "0 3px 8px #1222330c",
+                    boxShadow: "0 3px 8px color-mix(in srgb, var(--mera-ink) 5%, transparent)",
                   }}
                 >
                   <strong style={{ display: "block" }}>{t.name}</strong>
                   <span>
-                    {t.capacity} seats · {t.status}
+                    {t.capacity} seats, {t.status}
                   </span>
                 </button>
               );
@@ -256,7 +256,7 @@ function ScopedFloorMap({
           }}
         >
           <fieldset disabled={disabled} style={{ marginTop: 16 }}>
-            <legend>Position · {current?.name || "Choose a table"}</legend>
+            <legend>Position, {current?.name || "Choose a table"}</legend>
             <p>
               Use the sliders or the arrow keys on the selected table. Hold
               Shift for larger steps. Save to share the layout with other staff.

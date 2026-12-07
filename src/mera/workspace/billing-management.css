@@ -1,5 +1,5 @@
 .mw-billing-management {
-  color: #111b2f;
+  color: var(--mera-info);
   display: grid;
   gap: 24px;
   min-width: 0;
@@ -15,20 +15,20 @@
 .mw-billing-heading p {
   max-width: 74ch;
   font-size: 13px;
-  color: #526175;
+  color: var(--mera-info);
   line-height: 1.6;
   margin: 0;
 }
 .mw-billing-current {
-  border: 1px solid #e9e6e2;
-  border-radius: 11px;
-  background: #fffefa;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
   padding: 20px;
 }
 .mw-billing-services {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
 }
 .mw-billing-current dl {
   display: grid;
@@ -37,8 +37,8 @@
   margin: 0;
 }
 .mw-billing-current dt {
-  font-size: 12px;
-  color: #526175;
+  font-size: 13px;
+  color: var(--mera-info);
   line-height: 1.5;
 }
 .mw-billing-current dd {
@@ -48,16 +48,16 @@
 }
 .mw-billing-unavailable {
   padding: 16px;
-  border: 1px solid #e9e6e2;
-  background: #f8f7f4;
-  border-radius: 9px;
+  border: 1px solid var(--mera-green-100);
+  background: var(--mera-paper);
+  border-radius: var(--radius-md);
   line-height: 1.6;
 }
 .mw-billing-disclosure {
   margin-top: 12px;
-  border: 1px solid #e9e6e2;
-  border-radius: 11px;
-  background: #fffefa;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
 }
 .mw-billing-disclosure > summary {
   min-height: 64px;
@@ -74,23 +74,23 @@
 }
 .mw-billing-disclosure > summary strong {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .mw-billing-disclosure > summary strong + span {
   display: block;
   margin-top: 5px;
-  font-size: 12px;
-  color: #526175;
+  font-size: 13px;
+  color: var(--mera-info);
   line-height: 1.5;
 }
 .mw-billing-expand {
-  color: #1558c9;
+  color: var(--mera-info);
   font-size: 23px;
   flex-shrink: 0;
 }
 .mw-billing-disclosure[open] > summary {
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
 }
 .mw-billing-disclosure[open] > summary .mw-billing-expand {
   transform: rotate(45deg);
@@ -111,7 +111,7 @@
 .mw-billing-management input:focus-visible,
 .mw-billing-management select:focus-visible,
 .mw-billing-management summary:focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 640px) {
@@ -133,7 +133,7 @@
 }
 .mw-invoice-create {
   margin-top: 20px;
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
   padding-top: 6px;
 }
 .mw-invoice-create > summary {
@@ -155,7 +155,7 @@
   align-self: end;
 }
 .mw-invoice-create summary:focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 

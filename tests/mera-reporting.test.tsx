@@ -74,7 +74,7 @@ function submitDate(value = "2026-11-17") {
 test("day report leads with real totals, aggregates recorded product snapshots and keeps accounting mounted but closed", () => {
   render(<ReportDetails report={report} />);
   assert(
-    screen.getByRole("heading", { name: "Trading day detail · 17 Nov 2026" }),
+    screen.getByRole("heading", { name: "Trading day detail, 17 Nov 2026" }),
   );
   const metrics = document.querySelector(".mw-report-metrics")!;
   assert.equal(metrics.children.length, 5);
@@ -232,7 +232,7 @@ test("native form reads actual named date value rather than a stale React date a
     screen.getByRole("button", { name: "Load date report" }).closest("form")!,
   );
   await screen.findByRole("heading", {
-    name: "Trading day detail · 17 Nov 2026",
+    name: "Trading day detail, 17 Nov 2026",
   });
   assert(paths[0].endsWith("/workspace?date=2026-11-17"));
   assert.equal(input.value, "2026-11-17");
@@ -286,7 +286,7 @@ test("wrong report day has no export and deliberate read retry recovers without 
   );
   fireEvent.click(screen.getByRole("button", { name: "Retry selected date" }));
   await screen.findByRole("heading", {
-    name: "Trading day detail · 17 Nov 2026",
+    name: "Trading day detail, 17 Nov 2026",
   });
   assert.equal(reads, 2);
 });
@@ -307,14 +307,14 @@ test("branch switch immediately hides previous report and ignores its delayed re
   );
   submitDate();
   await screen.findByRole("heading", {
-    name: "Trading day detail · 17 Nov 2026",
+    name: "Trading day detail, 17 Nov 2026",
   });
   submitDate();
   view.rerender(
     <ReportExplorer base="/organizations/org/branches/new" disabled={false} />,
   );
   assert.equal(
-    screen.queryByRole("heading", { name: "Trading day detail · 17 Nov 2026" }),
+    screen.queryByRole("heading", { name: "Trading day detail, 17 Nov 2026" }),
     null,
   );
   await act(async () =>
@@ -334,13 +334,13 @@ for (const status of [401, 403, 404])
     render(<ReportExplorer base={base} disabled={false} />);
     submitDate();
     await screen.findByRole("heading", {
-      name: "Trading day detail · 17 Nov 2026",
+      name: "Trading day detail, 17 Nov 2026",
     });
     submitDate();
     await screen.findByRole("alert");
     assert.equal(
       screen.queryByRole("heading", {
-        name: "Trading day detail · 17 Nov 2026",
+        name: "Trading day detail, 17 Nov 2026",
       }),
       null,
     );

@@ -101,7 +101,7 @@ export function ComboChoices({
             disabled={disabled}
           >
             <legend>
-              {g.name} · choose {g.min}–{g.max}
+              {g.name}, choose {g.min}–{g.max}
             </legend>
             <p aria-live="polite">{count} selected</p>
             {g.options.map((o: any) => {
@@ -135,7 +135,7 @@ export function ComboChoices({
                       {o.priceDelta
                         ? `+${money(o.priceDelta)}`
                         : "No extra charge"}
-                      {unavailable ? " · Unavailable" : ""}
+                      {unavailable ? ", Unavailable" : ""}
                     </small>
                   </span>
                 </label>

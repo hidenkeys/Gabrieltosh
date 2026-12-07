@@ -4,20 +4,20 @@
  * leaves layout alone. The organization's own colour (--brand) stays the accent.
  */
 .mera-workspace {
-  --wx-paper: #f7f6f0;
-  --wx-bone: #fcfbf6;
-  --wx-ink: #16211c;
-  --wx-muted: #5a665f;
-  --wx-line: #e2e5dc;
-  --wx-display: "Mera Display", "Instrument Sans", system-ui, sans-serif;
-  --wx-text: "Mera Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wx-paper: var(--mera-paper);
+  --wx-bone: var(--mera-surface);
+  --wx-ink: var(--mera-green-900);
+  --wx-muted: var(--mera-muted);
+  --wx-line: var(--mera-green-100);
+  --wx-display: var(--mera-sans);
+  --wx-text: var(--mera-sans);
   --wx-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --wx-move: cubic-bezier(0.25, 1, 0.5, 1);
-  --wx-accent: var(--brand, #2f7df6);
+  --wx-accent: var(--brand, var(--mera-info));
   --wx-tint: color-mix(in srgb, var(--wx-accent) 10%, var(--wx-bone));
   background: var(--wx-paper);
   color: var(--wx-ink);
-  font-family: var(--wx-text);
+  font-family: var(--mera-sans);
   -webkit-font-smoothing: antialiased;
 }
 .mera-workspace button,
@@ -29,10 +29,10 @@
 
 /* ---- Type ---- */
 .mera-workspace .mw-heading h1 {
-  font-family: var(--wx-display);
+  font-family: var(--mera-sans);
   font-size: clamp(2rem, 4vw, 2.875rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   line-height: 1;
 }
 .mera-workspace .mw-heading p {
@@ -42,15 +42,15 @@
 }
 .mera-workspace .mw-card h2,
 .mera-workspace .mw-overview-section-heading h2 {
-  font-family: var(--wx-display);
+  font-family: var(--mera-sans);
   font-size: 1.1875rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .mera-workspace .mw-card h3 {
-  font-family: var(--wx-display);
+  font-family: var(--mera-sans);
   font-weight: 650;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .mera-workspace .mw-card p,
 .mera-workspace .mw-card small {
@@ -67,7 +67,7 @@
 .mera-workspace .mw-pill {
   text-transform: none;
   letter-spacing: 0;
-  font-size: 0.75rem;
+  font-size: 13px;
   font-weight: 650;
   padding: 5px 11px;
 }
@@ -78,7 +78,7 @@
 }
 .mera-workspace .mw-header select,
 .mera-workspace .mw-header .secondary {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 /* ---- Side navigation: the active place is marked, and the mark moves with you ---- */
@@ -87,7 +87,7 @@
   border-right-color: var(--wx-line);
 }
 .mera-workspace .mw-side-links .nav-label {
-  font-size: 0.75rem;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0;
   text-transform: none;
@@ -95,7 +95,7 @@
 }
 .mera-workspace .mw-side-links .nav-item {
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--wx-ink);
   font-size: 0.9375rem;
   transition:
@@ -120,7 +120,7 @@
   width: 4px;
   border-radius: 0 4px 4px 0;
   background: var(--wx-accent);
-  animation: wx-mark 360ms var(--wx-enter);
+  animation: none;
 }
 .mera-workspace .mw-side-links .nav-item:active {
   transform: scale(0.98);
@@ -138,7 +138,7 @@
 .mera-workspace .mw-card {
   background: var(--wx-bone);
   border-color: var(--wx-line);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
 }
 /* Figures are the thing people read at a glance. */
 .mera-workspace .mw-stat {
@@ -147,10 +147,10 @@
 }
 .mera-workspace .mw-stat strong,
 .mera-workspace .metric-grid strong {
-  font-family: var(--wx-display);
+  font-family: var(--mera-sans);
   font-size: 2.25rem;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   margin: 12px 0 10px;
@@ -161,7 +161,7 @@
   line-height: 1.5;
 }
 .mera-workspace .mw-note {
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--wx-tint);
   border-color: color-mix(in srgb, var(--wx-accent) 22%, var(--wx-line));
 }
@@ -199,7 +199,7 @@
 }
 .mera-workspace .primary,
 .mera-workspace .secondary {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-weight: 650;
 }
 .mera-workspace .secondary {
@@ -219,7 +219,7 @@
 .mera-workspace input,
 .mera-workspace select,
 .mera-workspace textarea {
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   transition:
     border-color 180ms ease,
     box-shadow 220ms var(--wx-move);
@@ -237,27 +237,17 @@
 
 /* ---- Moving between places: the heading and first row settle in once ---- */
 .mera-workspace .mw-heading {
-  animation: wx-rise 420ms var(--wx-enter) backwards;
+  animation: none;
 }
 .mera-workspace .mw-heading + * {
-  animation: wx-rise 480ms var(--wx-enter) 60ms backwards;
+  animation: none;
 }
 .mera-workspace [role="dialog"],
 .mera-workspace .mw-account-panel {
-  animation: wx-rise 260ms var(--wx-enter);
+  animation: none;
 }
-@keyframes wx-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@keyframes wx-mark {
-  from {
-    transform: scaleY(0.2);
-    opacity: 0;
-  }
-}
+
+
 @media (prefers-reduced-motion: reduce) {
   .mera-workspace *,
   .mera-workspace *::before,
@@ -296,10 +286,10 @@
 }
 
 .mera-palette-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
-.mera-palette-presets button { min-height: 64px; padding: 8px 12px; border: 1px solid var(--line, #d8ded6); border-radius: 12px; }
+.mera-palette-presets button { min-height: 64px; padding: 8px 12px; border: 1px solid var(--line, var(--mera-line)); border-radius: var(--radius-md); }
 .mera-palette-presets button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
 .mera-palette-presets span { display: flex; margin-bottom: 5px; }
-.mera-palette-presets i { width: 18px; height: 18px; border: 1px solid #8885; }
+.mera-palette-presets i { width: 18px; height: 18px; border: 1px solid color-mix(in srgb, var(--mera-muted) 33.33%, transparent); }
 .mera-palette-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .mera-onboarding-brand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 370px); gap: 24px; align-items: start; }
 .mera-brand-studio > .mera-guest-preview { grid-column: 2; grid-row: 1 / span 8; }
@@ -315,8 +305,8 @@
   .mw-form.mera-brand-studio { grid-template-columns: minmax(0, 1fr); }
 }
 /* Workspace typography must not recolour the venue's phone preview. */
-.mera-workspace .mera-guest-preview .mc-hero h2 { font-family: var(--mc-display); font-size: 24px; color: var(--mc-ink); margin: 0; }
-.mera-workspace .mera-guest-preview .mc-product h3 { font-family: var(--mc-display); color: var(--mc-surface-ink, var(--mc-ink)); }
+.mera-workspace .mera-guest-preview .mc-hero h2 { font-family: var(--mera-sans); font-size: 24px; color: var(--mc-ink); margin: 0; }
+.mera-workspace .mera-guest-preview .mc-product h3 { font-family: var(--mera-sans); color: var(--mc-surface-ink, var(--mc-ink)); }
 .mera-workspace .mera-guest-preview .mc-hero p { color: var(--mc-muted); }
 .mera-workspace .mera-guest-preview .mc-product :is(p, small) { color: var(--mc-surface-muted, var(--mc-muted)); }
 
@@ -333,7 +323,7 @@
   .mw-operational header.mw-header { display: flex; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; min-height: 60px; }
   .mw-operational header.mw-header > .mw-brand { display: none; }
   .mw-phone-location { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .mw-phone-location span { font-size: 12px; }
+  .mw-phone-location span { font-size: 13px; }
   .mw-operational .mw-header .mw-context { display: contents; }
   .mw-operational .mw-header .mw-context > :not(.mw-account) { display: none; }
   .mw-header .mw-account-name { display: none; }
@@ -341,7 +331,7 @@
   .mw-account-panel { position: absolute; right: 8px; max-width: calc(100vw - 24px); }
   .mw-operational .mw-mobile-nav-toggle { display: none; }
   .mw-bottom-nav { display: flex; position: fixed; z-index: 45; inset: auto 0 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--wx-bone); border-top: 1px solid var(--wx-line); }
-  .mw-bottom-nav button { flex: 1; min-width: 0; min-height: 56px; padding: 6px 3px; font-size: 12px; background: transparent; color: var(--wx-ink); border: 0; border-radius: 10px; }
+  .mw-bottom-nav button { flex: 1; min-width: 0; min-height: 56px; padding: 6px 3px; font-size: 13px; background: transparent; color: var(--wx-ink); border: 0; border-radius: var(--radius-md); }
   .mw-bottom-nav button[aria-current="page"] { background: var(--wx-tint); color: var(--wx-accent); font-weight: 700; }
   .mw-operational .mw-side-nav.is-open { inset: auto 0 calc(74px + env(safe-area-inset-bottom)); width: 100%; height: auto; max-height: 75dvh; border-radius: 18px 18px 0 0; z-index: 50; }
   .mw-operational .mw-side-nav.is-open .mw-side-links { overflow-y: auto; }
@@ -361,5 +351,7 @@
   .mw-account-switchers { display: grid; gap: 12px; min-width: 0; }
   .mw-operational > .mw-heading > .mw-pill { display: none; }
 }
-.mw-menu-feedback { position: fixed; z-index: 55; right: 16px; bottom: 16px; max-width: min(480px, calc(100vw - 32px)); max-height: 35dvh; overflow-y: auto; background: var(--wx-bone); border: 1px solid var(--wx-line); box-shadow: 0 8px 24px #111b2f12; }
+.mw-menu-feedback { position: fixed; z-index: 55; right: 16px; bottom: 16px; max-width: min(480px, calc(100vw - 32px)); max-height: 35dvh; overflow-y: auto; background: var(--wx-bone); border: 1px solid var(--wx-line); box-shadow: 0 8px 24px color-mix(in srgb, var(--mera-info) 7.06%, transparent); }
 @media (max-width: 767px) { .mw-menu-feedback { bottom: calc(84px + env(safe-area-inset-bottom)); left: 16px; } }
+
+.mw-side-nav { opacity: 1; transform: none; }

@@ -191,7 +191,7 @@ export default function ProviderSignup({
   if (verificationToken && !recoveryMode)
     return (
       <div className="mera-provider-signup">
-        <p className="mera-signup-badge">Mera QR owner account</p>
+
         <h2>{verified ? "Your email is verified." : "Confirm your email"}</h2>
         {verified ? (
           <>
@@ -247,7 +247,7 @@ export default function ProviderSignup({
   if (recoveryMode && !key)
     return (
       <div className="mera-provider-signup">
-        <p className="mera-signup-badge">Mera QR owner account</p>
+
         <h2>Find your verification request</h2>
         <p>
           Enter your owner account email and password. Checking your account
@@ -290,7 +290,7 @@ export default function ProviderSignup({
   if (key)
     return (
       <div className="mera-provider-signup">
-        <p className="mera-signup-badge">Mera QR owner account</p>
+
         <h2>
           {ack?.emailDelivery === "accepted"
             ? "Check your email"
@@ -384,7 +384,7 @@ export default function ProviderSignup({
     );
   return (
     <div className="mera-provider-signup">
-      <p className="mera-signup-badge">Mera QR owner account</p>
+
       <h2>Create your owner account</h2>
       <p>
         We’ll send a verification link before your account can sign in.
@@ -448,8 +448,7 @@ export default function ProviderSignup({
           {visible ? "Hide password" : "Show password"}
         </button>
         <p>
-          Use at least 12 characters. This tab keeps only a recovery reference
-          if the connection fails.
+          Use at least 12 characters.
         </p>
         <button type="submit" className="primary" disabled={busy}>
           Create owner account

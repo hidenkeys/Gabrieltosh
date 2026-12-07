@@ -11,22 +11,22 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 14px;
+  font-size: 15px;
 }
 .mw-financial-records th {
-  font-size: 12px;
-  color: var(--muted, #51647d);
-  background: #f8f7f4;
+  font-size: 13px;
+  color: var(--muted, var(--mera-info));
+  background: var(--mera-paper);
 }
 .mw-financial-records th,
 .mw-financial-records td {
   padding: 14px 12px;
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
   overflow-wrap: anywhere;
 }
 .mw-finance-tools {
   margin-top: 24px;
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
   padding-top: 18px;
 }
 .mw-finance-tools > .mw-form {
@@ -34,8 +34,8 @@
 }
 .mw-shift-record {
   padding: 20px;
-  border: 1px solid #e9e6e2;
-  border-radius: 10px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
   margin-block: 18px;
   min-width: 0;
 }
@@ -50,7 +50,7 @@
 }
 .mw-shift-record header p {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-shift-facts {
   display: grid;
@@ -60,7 +60,7 @@
 }
 .mw-shift-facts dt {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-shift-facts dd {
   margin: 5px 0 0;
@@ -69,7 +69,7 @@
 }
 .mw-shift-open {
   margin-top: 22px;
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
   padding-top: 20px;
 }
 @media (max-width: 640px) {
@@ -91,8 +91,8 @@
     clip-path: inset(50%);
   }
   .mw-financial-records tr {
-    border: 1px solid #e9e6e2;
-    border-radius: 8px;
+    border: 1px solid var(--mera-green-100);
+    border-radius: var(--radius-sm);
     margin-bottom: 12px;
     padding: 8px;
   }
@@ -103,8 +103,8 @@
   .mw-financial-records td::before {
     content: attr(data-label);
     display: block;
-    font-size: 12px;
-    color: #51647d;
+    font-size: 13px;
+    color: var(--mera-info);
     margin-bottom: 4px;
   }
 }

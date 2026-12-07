@@ -112,7 +112,7 @@ test("C1 browse is immediate, compact, and does not create a guest or write an o
   );
   assert.match(
     document.querySelector(".mera-customer")?.getAttribute("style") || "",
-    /Mera Text/,
+    /var\(--mera-sans\)/,
   );
   cleanup();
 });
@@ -473,7 +473,7 @@ test("C1/C5 required customization focuses the invalid group and isolates the di
   assert.equal(screen.queryByRole("main"), null);
   assert.equal(document.body.style.overflow, "hidden");
   fireEvent.click(screen.getByRole("button", { name: "Add to basket" }));
-  const group = screen.getByRole("group", { name: "Sweetness · choose 1" });
+  const group = screen.getByRole("group", { name: "Sweetness, choose 1" });
   assert.equal(document.activeElement, group);
   assert.equal(group.getAttribute("aria-invalid"), "true");
   assert.match(
@@ -918,7 +918,7 @@ test('USD menu currency reaches product prices, customization and basket', async
   await screen.findByText('Brown Sugar Boba');
   await screen.findByRole('heading', {name:'Your basket'});
   fireEvent.click(screen.getByRole('button', {name:'Choose: Brown Sugar Boba'}));
-  assert(screen.getByRole('radio', {name:'Regular · $12.99'}));
+  assert(screen.getByRole('radio', {name:'Regular, $12.99'}));
   fireEvent.click(screen.getByRole('checkbox', {name:'Less sugar',exact:true}));
   fireEvent.click(screen.getByRole('button', {name:/Add to basket/}));
   assert(screen.getByRole('button', {name:'View basket, 1 item, $12.99'}));

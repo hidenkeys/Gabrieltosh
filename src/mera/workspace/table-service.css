@@ -17,13 +17,13 @@
 .mw-table-heading p,
 .mw-table-guidance {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
   line-height: 1.6;
 }
 .mw-table-heading label {
   display: grid;
   gap: 7px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   min-width: 170px;
 }
@@ -38,8 +38,8 @@
 .mw-table-card,
 .mw-party-card {
   min-width: 0;
-  border: 1px solid #e9e6e2;
-  border-radius: 10px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
   padding: 16px;
   overflow-wrap: anywhere;
 }
@@ -60,12 +60,12 @@
 .mw-table-card > p,
 .mw-party-card header p {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
   margin: 8px 0;
   line-height: 1.6;
 }
 .mw-table-card .mw-table-party {
-  color: #111b2f;
+  color: var(--mera-info);
   font-weight: 600;
 }
 .mw-table-card summary {
@@ -86,7 +86,7 @@
   align-items: start;
 }
 .mw-table-open {
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
   padding-top: 8px;
   margin-top: 20px;
 }
@@ -96,7 +96,7 @@
   padding-block: 12px;
   cursor: pointer;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
 }
 .mw-table-open > form {
   margin-top: 16px;
@@ -105,7 +105,7 @@
   margin-top: 20px;
 }
 .mw-table-service :is(summary, select, button):focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 1000px) {

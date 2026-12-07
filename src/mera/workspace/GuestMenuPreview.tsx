@@ -29,7 +29,7 @@ export default function GuestMenuPreview({
   return (
     <section
       className="mera-customer mera-guest-preview"
-      style={brandingStyle(branding)}
+      style={{ ...brandingStyle(branding), fontFamily: "var(--mera-sans)" }}
       aria-label="Guest menu preview"
     >
       <div className="mgp-browser">
@@ -78,7 +78,7 @@ export default function GuestMenuPreview({
         ))}
       </div>
       <div className="mgp-cart">
-        1 item <strong>View basket →</strong>
+        1 item <strong>View basket</strong>
       </div>
     </section>
   );

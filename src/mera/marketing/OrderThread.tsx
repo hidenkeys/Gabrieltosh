@@ -144,10 +144,9 @@ export function OrderThread() {
           One order, from table to team
         </h2>
         <p>
-          Send the order, then move its tickets along. Nothing here is real:
-          Juniper House is a fictional venue.
+          Send the order, then move its tickets along.
         </p>
-        <span>Illustrative data</span>
+
       </div>
       <div className="mx-stage-grid">
         <div className="mx-column">
@@ -156,7 +155,7 @@ export function OrderThread() {
             <div className="mx-phone-screen">
               <div className="mx-venue">
                 <strong>Juniper House</strong>
-                <span>Fictional demonstration venue</span>
+
               </div>
               <ul className="mx-menu">
                 {menu.map((item) => {
@@ -225,7 +224,7 @@ export function OrderThread() {
                   onClick={send}
                 >
                   {total
-                    ? `Send order · ${total} ${total === 1 ? "item" : "items"}`
+                    ? `Send order, ${total} ${total === 1 ? "item" : "items"}`
                     : "Add an item to send"}
                 </button>
               )}

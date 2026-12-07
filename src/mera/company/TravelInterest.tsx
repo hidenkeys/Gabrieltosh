@@ -62,7 +62,7 @@ export default function TravelInterest() {
   return (
     <div className="mera-company-form mera-company-travel mera-identity">
       <aside className="mera-company-guide">
-        <p className="mera-company-eyebrow">Stay close to what’s next</p>
+
         <h2>Help shape the next journey.</h2>
         <p>
           MeraTravel Suite is planned. Tell us what matters to your travel
@@ -96,7 +96,7 @@ export default function TravelInterest() {
         }}
       >
         <header>
-          <p className="mera-company-eyebrow">MERATRAVEL SUITE · PLANNED</p>
+
           <h3>Register your interest</h3>
           <p>Leave a contact and, if you like, a little context.</p>
         </header>

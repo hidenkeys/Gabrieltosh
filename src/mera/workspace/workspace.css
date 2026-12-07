@@ -1,6 +1,6 @@
 .mera-workspace {
-  color: #29262b;
-  background: #f8f7f4;
+  color: var(--mera-ink);
+  background: var(--mera-paper);
   min-height: 100vh;
   padding: 28px clamp(16px, 4vw, 52px);
   font-family: inherit;
@@ -14,22 +14,22 @@
   gap: 20px;
   align-items: center;
   padding-bottom: 24px;
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
 }
 .mw-brand {
   font-size: 28px;
   font-weight: 650;
-  letter-spacing: -1.5px;
+  letter-spacing: 0;
 }
 .mw-brand span {
-  color: #2f7df6;
+  color: var(--mera-info);
 }
 .mw-eyebrow {
-  font-size: 10px;
-  letter-spacing: 1.6px;
+  font-size: 13px;
+  letter-spacing: 0;
   font-weight: 650;
-  color: #6f7276;
-  text-transform: uppercase;
+  color: var(--mera-muted);
+  text-transform: none;
   margin-bottom: 8px;
 }
 .mw-context {
@@ -42,18 +42,18 @@
 .mw-form label {
   display: grid;
   gap: 6px;
-  font-size: 12px;
-  color: #5a5860;
+  font-size: 13px;
+  color: var(--mera-muted);
   font-weight: 550;
 }
 .mera-workspace input,
 .mera-workspace select,
 .mera-workspace textarea {
-  border: 1px solid #dedbd6;
+  border: 1px solid var(--mera-line);
   background: white;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   padding: 10px;
-  color: #29262b;
+  color: var(--mera-ink);
   min-width: 0;
   max-width: 100%;
 }
@@ -66,11 +66,11 @@
 }
 .mw-heading h1 {
   font-size: clamp(26px, 4vw, 38px);
-  letter-spacing: -1.3px;
+  letter-spacing: 0;
   font-weight: 550;
 }
 .mw-heading p {
-  color: #77717a;
+  color: var(--mera-muted);
   font-size: 13px;
   margin-top: 8px;
   line-height: 1.6;
@@ -85,35 +85,35 @@
 .mw-tabs button {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
   white-space: nowrap;
-  color: #6b626b;
+  color: var(--mera-muted);
 }
 .mw-tabs button[aria-selected="true"] {
-  background: #29262b;
-  color: #fff;
+  background: var(--mera-ink);
+  color: var(--mera-surface);
 }
 .mw-card {
-  background: #fffefa;
-  border: 1px solid #e9e6e2;
-  border-radius: 13px;
+  background: var(--mera-surface);
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
   padding: 22px;
   margin-bottom: 16px;
 }
 .mw-card h2 {
   font-size: 19px;
-  letter-spacing: -0.5px;
+  letter-spacing: 0;
   margin-bottom: 14px;
   font-weight: 550;
 }
 .mw-card h3 {
-  font-size: 14px;
+  font-size: 15px;
   margin-bottom: 10px;
 }
 .mw-card p {
   font-size: 13px;
-  color: #756c74;
+  color: var(--mera-muted);
   line-height: 1.7;
 }
 .mw-grid {
@@ -124,26 +124,26 @@
 .mw-stat strong {
   display: block;
   font-size: 30px;
-  letter-spacing: -1px;
+  letter-spacing: 0;
   margin: 10px 0;
 }
 .mw-stat small {
-  color: #77717a;
+  color: var(--mera-muted);
 }
 .mw-note {
   padding: 13px 16px;
-  background: #e9faff;
-  border: 1px solid #cce6ef;
-  border-radius: 9px;
-  font-size: 12px;
+  background: var(--mera-green-50);
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
+  font-size: 13px;
   line-height: 1.7;
-  color: #31536b;
+  color: var(--mera-info);
   margin: 14px 0;
 }
 .mw-error {
-  background: #fff1ef;
-  border-color: #ecc3bc;
-  color: #94352b;
+  background: var(--mera-paper);
+  border-color: var(--mera-line);
+  color: var(--mera-danger);
 }
 .mw-actions {
   display: flex;
@@ -170,45 +170,45 @@
   gap: 16px;
   align-items: center;
   padding: 13px 0;
-  border-bottom: 1px solid #eeebe6;
+  border-bottom: 1px solid var(--mera-green-50);
 }
 .mw-row:last-child {
   border: 0;
 }
 .mw-row small {
   display: block;
-  color: #7f7580;
+  color: var(--mera-muted);
   margin-top: 5px;
 }
 .mw-pill {
   display: inline-flex;
-  border-radius: 20px;
-  background: #edf3ef;
-  color: #416c57;
-  font-size: 10px;
-  letter-spacing: 0.4px;
+  border-radius: var(--radius-md);
+  background: var(--mera-green-50);
+  color: var(--mera-green-600);
+  font-size: 13px;
+  letter-spacing: 0;
   padding: 6px 9px;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
 }
 .mw-pill.blocked {
-  background: #fff1e5;
-  color: #8c582a;
+  background: var(--mera-paper);
+  color: var(--mera-warning);
 }
 .mw-table-wrap {
   overflow: auto;
 }
 .mera-workspace table {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mw-muted {
-  color: #7e7580;
-  font-size: 12px;
+  color: var(--mera-muted);
+  font-size: 13px;
 }
 .mw-empty {
   text-align: center;
   padding: 38px 12px;
-  color: #7e7580;
+  color: var(--mera-muted);
 }
 .mw-steps {
   counter-reset: steps;
@@ -218,7 +218,7 @@
 .mw-steps li {
   counter-increment: steps;
   padding: 13px 0;
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
   display: flex;
   gap: 12px;
   font-size: 13px;
@@ -229,24 +229,24 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 1px solid #dedbd6;
+  border: 1px solid var(--mera-line);
   border-radius: 50%;
   flex-shrink: 0;
 }
 .mw-steps li.done::before {
-  background: #e9f5ef;
-  color: #416c57;
+  background: var(--mera-green-50);
+  color: var(--mera-green-600);
 }
 .mw-footer {
   margin: 24px 0;
-  font-size: 11px;
-  color: #867a85;
+  font-size: 13px;
+  color: var(--mera-muted);
 }
 .mw-preview {
-  background: #e9faff;
-  border-radius: 12px;
+  background: var(--mera-green-50);
+  border-radius: var(--radius-md);
   padding: 24px;
-  color: #174897;
+  color: var(--mera-info);
 }
 .mw-preview h2 {
   font-size: 28px;
@@ -286,8 +286,8 @@
 .mw-nav-tools label {
   display: grid;
   gap: 6px;
-  font-size: 11px;
-  color: #756c74;
+  font-size: 13px;
+  color: var(--mera-muted);
   max-width: 340px;
   flex: 1;
 }
@@ -302,7 +302,7 @@
 .mw-navigation .mw-tabs {
   margin: 0;
   padding-bottom: 10px;
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
   scrollbar-width: thin;
 }
 .mera-workspace button,
@@ -312,7 +312,7 @@
 }
 .mera-workspace :is(button, a, input, select, textarea, summary):focus-visible,
 .mera-workspace .mw-heading h1:focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 .mera-workspace .mw-row label,
@@ -328,7 +328,7 @@
 .mera-workspace th,
 .mera-workspace td {
   padding: 12px 10px;
-  border-bottom: 1px solid #eeebe6;
+  border-bottom: 1px solid var(--mera-green-50);
 }
 @media (max-width: 680px) {
   .mw-card {
@@ -361,15 +361,15 @@
   gap: 6px;
   min-height: 44px;
   padding: 6px 10px;
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
 }
 .mw-staff-profile {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  color: #625d65;
+  font-size: 13px;
+  color: var(--mera-muted);
 }
 .mw-staff-avatar {
   width: 36px;
@@ -377,14 +377,14 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #e8effb;
-  color: #2459b5;
+  background: var(--mera-green-50);
+  color: var(--mera-info);
   font-weight: 650;
 }
 .mw-dialog-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(25, 23, 30, 0.4);
+  background: color-mix(in srgb, var(--mera-info) 40.00%, transparent);
   z-index: 100;
   display: grid;
   place-items: center;
@@ -392,7 +392,7 @@
 }
 .mw-dialog-backdrop > .mw-card {
   width: min(100%, 540px);
-  box-shadow: 0 16px 80px #29262b25;
+  box-shadow: 0 16px 80px color-mix(in srgb, var(--mera-ink) 14.51%, transparent);
 }
 
 /* Overview/POS pilot: reuse the original sidebar, catalog and basket language. */
@@ -413,7 +413,7 @@
   align-items: center;
 }
 .mw-operational .mw-context label {
-  font-size: 11px;
+  font-size: 13px;
 }
 .mw-operational .mw-staff-profile > span:last-child {
   max-width: 160px;
@@ -436,7 +436,7 @@
 }
 .mw-operational .mw-heading p {
   margin-top: 5px;
-  color: #63738a;
+  color: var(--mera-info);
 }
 .mw-operational > .mw-note {
   padding: 10px 14px;
@@ -454,7 +454,7 @@
   position: fixed;
   inset: 0 auto 0 0;
   width: 232px;
-  background: #fffefa;
+  background: var(--mera-surface);
   border-right: 1px solid var(--line);
   padding: 24px 18px 12px;
   z-index: 30;
@@ -490,8 +490,8 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  color: #63738a;
-  font-size: 11px;
+  color: var(--mera-info);
+  font-size: 13px;
 }
 .mw-mobile-nav-toggle,
 .mw-close-nav,
@@ -506,7 +506,7 @@
   margin-bottom: 20px;
 }
 .mw-overview-toolbar > p {
-  color: #63738a;
+  color: var(--mera-info);
   font-size: 13px;
 }
 .mw-overview-toolbar .mw-actions {
@@ -525,8 +525,8 @@
   padding: 20px;
 }
 .mw-overview-metrics .mw-stat > div {
-  color: #63738a;
-  font-size: 12px;
+  color: var(--mera-info);
+  font-size: 13px;
 }
 .mw-overview-metrics .mw-stat strong {
   font-size: 28px;
@@ -544,8 +544,8 @@
   gap: 12px;
 }
 .mw-overview-section-heading > span {
-  font-size: 12px;
-  color: #63738a;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-flow {
   display: grid;
@@ -564,11 +564,11 @@
   font-weight: 550;
 }
 .mw-flow span {
-  color: #63738a;
-  font-size: 12px;
+  color: var(--mera-info);
+  font-size: 13px;
 }
 .mw-overview > details > summary {
-  font-size: 14px;
+  font-size: 15px;
   cursor: pointer;
   min-height: 32px;
   display: list-item;
@@ -594,7 +594,7 @@
 }
 .mw-pos .product-art {
   height: 150px;
-  background: #eeeddd;
+  background: var(--mera-green-50);
 }
 .mw-pos .product-card {
   min-width: 0;
@@ -608,22 +608,22 @@
   line-height: 1.45;
 }
 .mw-pos .product-info > p {
-  font-size: 10px;
-  color: #63738a;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 13px;
+  color: var(--mera-info);
+  text-transform: none;
+  letter-spacing: 0;
   margin-bottom: 6px;
 }
 .mw-pos .product-bottom strong {
-  font-size: 14px;
+  font-size: 15px;
 }
 .mw-pos .product-bottom > span {
-  font-size: 11px;
+  font-size: 13px;
 }
 .mw-pos .product-info > small {
   display: block;
   margin-top: 8px;
-  color: #63738a;
+  color: var(--mera-info);
 }
 .mw-pos .search-field input {
   font-size: 13px;
@@ -633,15 +633,15 @@
   gap: 12px;
   align-items: center;
   margin: 16px 0 0;
-  font-size: 12px;
-  color: #63738a;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-pos-categories {
   flex-wrap: wrap;
   overflow: visible;
 }
 .mw-pos-categories button {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mw-pos-category select {
   flex: 1;
@@ -651,7 +651,7 @@
   margin: 20px 0 16px;
 }
 .mw-pos .section-title span {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mw-pos .mw-pos-basket {
   position: sticky;
@@ -662,7 +662,7 @@
   padding: 20px;
 }
 .mw-pos-basket .basket-staff {
-  font-size: 11px;
+  font-size: 13px;
 }
 .mw-pos-basket-body {
   padding: 16px 20px 24px;
@@ -684,7 +684,7 @@
   padding: 10px 0;
   background: transparent;
   border: 0;
-  font-size: 12px;
+  font-size: 13px;
   margin: 8px 0;
 }
 .mw-pos-checkout .summary-total {
@@ -694,7 +694,7 @@
   font-size: 22px;
 }
 .mw-pos-basket-body label {
-  font-size: 12px;
+  font-size: 13px;
   display: grid;
   gap: 6px;
   margin-bottom: 12px;
@@ -705,14 +705,14 @@
 }
 .mw-pos-basket-body .mw-row {
   display: flex;
-  font-size: 12px;
+  font-size: 13px;
 }
 .mw-pos-basket-body .mw-row input[type="number"] {
   width: 70px !important;
   flex-shrink: 0;
 }
 .mw-pos-basket-body .mw-note {
-  font-size: 12px;
+  font-size: 13px;
   margin: 12px 0;
 }
 .mw-pos-basket-body > .primary,
@@ -794,7 +794,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: #211b2255;
+    background: color-mix(in srgb, var(--mera-ink) 33.33%, transparent);
     z-index: 29;
   }
   .mw-operational .mw-context {
@@ -847,7 +847,7 @@
     font-size: 23px;
   }
   .mw-overview-metrics small {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.45;
     display: block;
   }
@@ -861,10 +861,10 @@
   }
   .mw-pos-mobile-switch button {
     padding: 10px;
-    border-radius: 8px;
-    background: #fffefa;
+    border-radius: var(--radius-sm);
+    background: var(--mera-surface);
     border: 1px solid var(--line);
-    font-size: 12px;
+    font-size: 13px;
   }
   .mw-pos-mobile-switch button[aria-pressed="true"] {
     background: var(--brand);
@@ -910,7 +910,7 @@
   cursor: pointer;
   min-height: 44px;
   padding: 4px 8px;
-  border-radius: 11px;
+  border-radius: var(--radius-md);
   list-style: none;
 }
 .mw-operational .mw-account summary::-webkit-details-marker {
@@ -935,14 +935,14 @@
   gap: 10px;
   width: min(280px, 85vw);
   padding: 16px;
-  background: #fffefa;
+  background: var(--mera-surface);
   border: 1px solid var(--line);
-  border-radius: 11px;
-  box-shadow: 0 8px 24px #111b2f12;
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--mera-info) 7.06%, transparent);
   overflow-wrap: anywhere;
 }
 .mw-operational .mw-account-panel > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .mw-operational .mw-account-panel button {
@@ -971,12 +971,12 @@
 }
 .mw-attention-grid h3 {
   margin: 12px 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 .mw-attention-grid p,
 .mw-attention-grid li span {
-  font-size: 12px;
-  color: #63738a;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-attention-grid ul {
   list-style: none;
@@ -990,7 +990,7 @@
   overflow-wrap: anywhere;
 }
 .mw-attention-grid li strong {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 .mw-attention-grid button {
@@ -1047,7 +1047,7 @@
 }
 .mw-overview-activity .mw-row p {
   margin: 5px 0 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .mw-overview .text-button {
   min-height: 44px;
@@ -1109,12 +1109,12 @@
 }
 .mw-organization-brand strong {
   font-size: 19px;
-  letter-spacing: -0.7px;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 .mw-organization-brand small {
-  font-size: 8px;
-  letter-spacing: 2px;
+  font-size: 13px;
+  letter-spacing: 0;
   margin-top: 4px;
 }
 .mw-side-links .nav-item {
@@ -1124,11 +1124,11 @@
   flex-shrink: 0;
 }
 .mw-side-bottom .mw-connection-offline {
-  background: #a14a3a;
+  background: var(--mera-danger);
 }
 .mw-side-bottom .mw-connection-connecting,
 .mw-side-bottom .mw-connection-unknown {
-  background: #8a8589;
+  background: var(--mera-muted);
 }
 
 /* Context controls must not inherit long-form label margins. */
@@ -1137,10 +1137,10 @@
   margin: 0;
 }
 .mw-operational .mw-account-alert {
-  color: #936817;
+  color: var(--mera-warning);
 }
 .mw-operational .mw-account-panel p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   margin: 0;
 }
@@ -1150,7 +1150,7 @@
 .mw-pos .filter-tabs button.active,
 .mw-pos-mobile-switch button[aria-pressed="true"] {
   background: var(--brand-dark);
-  color: #fff;
+  color: var(--mera-surface);
 }
 
 .mw-pos-context-service {
@@ -1176,7 +1176,7 @@
 .mw-pos-context-extra > summary {
   min-height: 44px;
   padding: 10px 0;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 .mw-pos-context-extra > summary:focus-visible {
@@ -1185,8 +1185,8 @@
 }
 .mw-pos-context-summary {
   display: block;
-  color: #63738a;
-  font-size: 11px;
+  color: var(--mera-info);
+  font-size: 13px;
   margin-top: 5px;
   overflow-wrap: anywhere;
 }
@@ -1194,18 +1194,18 @@
   padding: 10px 0;
 }
 .mw-pos-context-empty {
-  color: #63738a;
-  font-size: 12px;
+  color: var(--mera-info);
+  font-size: 13px;
 }
 /* Operational overview: readable bounded service rows, original Bing Chun controls. */
-.mw-overview .mera-data-region table{font-size:13px}
+.mw-overview .mera-data-region table{font-size: 13px}
 .mw-overview .mera-data-region td{vertical-align:top}
 .mw-overview .mera-data-region td:last-child button{white-space:normal;overflow-wrap:anywhere}
 .mw-overview-scroll-hint{display:none}
-@media(max-width:800px){.mw-overview-scroll-hint{display:block;font-size:13px;color:#626570}}
+@media(max-width:800px){.mw-overview-scroll-hint{display:block;font-size: 13px;color:var(--mera-muted)}}
 .mw-overview .mera-data-region table{min-width:960px;table-layout:auto}
 .mw-overview .mera-data-region td:first-child{min-width:145px}
 .mw-overview .mera-data-region td:nth-child(5){min-width:180px}
 .mw-overview .mera-data-region td:last-child{min-width:180px}
 .mw-overview-metrics .text-button{display:block;margin-top:8px}
-@media(max-width:1200px){.mw-overview-scroll-hint{display:block;font-size:13px;color:#626570}}
+@media(max-width:1200px){.mw-overview-scroll-hint{display:block;font-size: 13px;color:var(--mera-muted)}}

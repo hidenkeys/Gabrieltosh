@@ -1,12 +1,12 @@
 .mw-visit-tool {
   min-width: 0;
   padding-block: 8px;
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
   margin-top: 12px;
   overflow-wrap: anywhere;
 }
 .mw-visit-tool > summary {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   min-height: 44px;
   padding-block: 12px;
@@ -16,7 +16,7 @@
 .mw-visit-private-panel > header p {
   font-size: 13px;
   line-height: 1.65;
-  color: #51647d;
+  color: var(--mera-info);
   max-width: 80ch;
 }
 .mw-visit-tool-fieldset {
@@ -51,8 +51,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
   padding: 12px;
   min-height: 60px;
 }
@@ -68,9 +68,9 @@
   display: block;
 }
 .mw-visit-table-choices small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
-  color: #51647d;
+  color: var(--mera-info);
   margin-top: 4px;
 }
 .mw-visit-tool-form {
@@ -83,21 +83,21 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   padding: 16px;
-  background: #f8f7f4;
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
+  background: var(--mera-paper);
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
 }
 .mw-visit-tool-facts dt {
-  font-size: 12px;
-  color: #51647d;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-visit-tool-facts dd {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   margin: 5px 0 0;
 }
 .mw-visit-tool-total {
-  font-size: 14px;
+  font-size: 15px;
 }
 .mw-visit-tool-fieldset .mw-visit-tool-confirm {
   display: flex;
@@ -112,8 +112,8 @@
   margin-block: 12px;
 }
 .mw-visit-tool-error {
-  border-left: 3px solid #a63e36;
-  background: #fff5f3;
+  border-left: 3px solid var(--mera-danger);
+  background: var(--mera-paper);
   padding: 12px 14px;
   line-height: 1.6;
   font-size: 13px;
@@ -121,9 +121,9 @@
 }
 .mw-visit-tool-pending {
   padding: 14px;
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
-  background: #f8f7f4;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
+  background: var(--mera-paper);
   font-size: 13px;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -144,26 +144,26 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
   padding: 16px;
   margin-block: 16px;
 }
 .mw-visit-private-code span {
   display: block;
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-visit-private-code strong {
   display: block;
   font-size: 24px;
-  letter-spacing: 4px;
+  letter-spacing: 0;
   user-select: all;
   margin-top: 8px;
 }
 :is(.mw-visit-tool, .mw-visit-private-panel)
   :is(summary, button, input, select):focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 640px) {

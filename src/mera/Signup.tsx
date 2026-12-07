@@ -258,11 +258,8 @@ export default function Signup() {
           className="mera-signup-introduction"
           aria-labelledby="owner-start-title"
         >
-          <p className="eyebrow">MERA QR · YOUR BUSINESS, CONNECTED</p>
-          <h1 id="owner-start-title">
-            Make room for <br />
-            better service.
-          </h1>
+
+          <h1 id="owner-start-title">Create your Mera account</h1>
           <p>
             One place for your menu, your people and every step of service.
             Start with your account. Build the rest at your pace.
@@ -296,9 +293,7 @@ export default function Signup() {
             <Users size={20} aria-hidden="true" />
             <span>From the first counter to the last table.</span>
           </div>
-          <a className="mera-signup-price-link" href="/mera/qr#commercial">
-            Discuss plans and terms <ArrowRight size={15} aria-hidden="true" />
-          </a>
+
         </section>
         <section
           className="mera-signup-card"
@@ -405,7 +400,7 @@ export default function Signup() {
             !locked && (
               <>
                 <p className="mera-signup-badge">
-                  Demonstration · Account 1 of 2
+                  Demonstration: Account 1 of 2
                 </p>
                 <h2 tabIndex={-1}>Explore owner onboarding</h2>
                 <p>
@@ -480,7 +475,7 @@ export default function Signup() {
           {registration && !locked && (
             <>
               <p className="mera-signup-badge">
-                Demonstration · Verification 2 of 2
+                Demonstration: Verification 2 of 2
               </p>
               <h2 tabIndex={-1}>Try the verification step</h2>
               <p>
@@ -504,7 +499,7 @@ export default function Signup() {
                 activate billing.
               </p>
               <a className="primary" href="/mera/workspace?setup=1">
-                Continue to organization setup →
+                Continue to organization setup
               </a>
             </>
           )}

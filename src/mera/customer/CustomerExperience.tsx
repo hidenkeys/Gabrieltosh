@@ -1616,13 +1616,7 @@ export default function CustomerExperience({
       className={"mera-customer" + (tab === "menu" ? " mc-menu-view" : "")}
       style={{
         ...brandingStyle(menu?.organization?.branding),
-        ...(!menu?.organization?.branding?.font ||
-        menu.organization.branding.font === "system"
-          ? {
-              fontFamily:
-                '"Mera Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-            }
-          : {}),
+        fontFamily: "var(--mera-sans)",
       }}
     >
       {previewToken && (
@@ -1654,13 +1648,13 @@ export default function CustomerExperience({
             <span>
               {menu?.organization?.name || "Mera"}
               <small
-                style={{ display: "block", fontWeight: 500, color: "#51647d" }}
+                style={{ display: "block", fontWeight: 500, color: "var(--mera-muted)" }}
               >
                 {menu?.branch?.name || "Customer menu"}
               </small>
             </span>
           </div>
-          <a href="/mera">Hospitality, made simpler · Mera</a>
+
           {branches.length > 1 && (
             <div className="mc-branch-selector">
               <Combobox
@@ -2152,7 +2146,7 @@ export default function CustomerExperience({
                       {[
                         "Less ice",
                         "No sugar",
-                        "Allergy — please ask me",
+                        "Allergy, please ask me",
                         "Extra napkins",
                       ].map((preset) => (
                         <button
@@ -3014,7 +3008,7 @@ export default function CustomerExperience({
               onClick={openBasket}
             >
               <span>
-                {basketQuantity} {basketQuantity === 1 ? "item" : "items"} · {money(currentQuote?.total ?? total)} — View basket
+                {basketQuantity} {basketQuantity === 1 ? "item" : "items"}, {money(currentQuote?.total ?? total)}, View basket
               </span>
 
             </button>
@@ -3028,8 +3022,9 @@ export default function CustomerExperience({
       >
         <div className="mc-wrap">
           {menu?.organization?.name || "Mera"} ·{" "}
-          {menu?.branch?.name || "Customer experience"} · Track your order here
+          {menu?.branch?.name || "Customer experience"}. Track your order here
           after submitting.
+          <p className="mc-powered"><a href="/mera">Powered by Mera</a></p>
         </div>
       </footer>
       {selected && (
@@ -3085,7 +3080,7 @@ export default function CustomerExperience({
           fallbackFocus={() => searchRef.current?.focus()}
         />
       )}
-    </div></CurrencyContext.Provider>
+</div></CurrencyContext.Provider>
   );
 }
 function Feedback({

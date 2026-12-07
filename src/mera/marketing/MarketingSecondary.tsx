@@ -1,61 +1,6 @@
 import { usePublicNavigation } from "./publicNavigation";
 import { MeraBrand } from "../ui/MeraBrand";
-import { ArrowRight } from "lucide-react";
 
-/** Commercial terms remain unpublished until an approved policy exists. */
-export function PricingAndSupport() {
-  return (
-    <section id="pricing" className="mt-commercial-section">
-      <div className="mt-container mt-split">
-        <div>
-          <p className="eyebrow">Before you begin</p>
-          <h2>
-            Review your setup.
-            <br />
-            Understand the terms.
-          </h2>
-          <p>
-            Review the subscription and branch terms that apply to your business
-            before launch. Choose a setup that fits your operation.
-          </p>
-          <a className="primary" href="/mera/signup">
-            Explore Mera QR setup <ArrowRight aria-hidden="true" />
-          </a>
-        </div>
-        <div className="mt-readiness-list">
-          <article>
-            <div>
-              <h3>Organization readiness</h3>
-              <p>
-                Configure the menu, team and service policies your business
-                needs.
-              </p>
-            </div>
-          </article>
-          <article>
-            <div>
-              <h3>Payment readiness</h3>
-              <p>
-                Manual payment records are distinct from integrated collections.
-                Provider approval and approved commercial policies are required
-                before live financial services.
-              </p>
-            </div>
-          </article>
-          <article>
-            <div>
-              <h3>Review before launch</h3>
-              <p>
-                Confirm the applicable subscription, fees and launch
-                requirements. Exploring setup does not activate billing.
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-  );
-}
 const policySections = [
   "mera-policy-main",
   "privacy",
@@ -94,7 +39,7 @@ export function LegalInformationPage() {
       </header>
       <main id="mera-policy-main" className="mera-legal-main">
         <div className="mera-legal-heading">
-          <p className="eyebrow">POLICY INFORMATION</p>
+
           <h1>
             Privacy & terms <br />
             preparation

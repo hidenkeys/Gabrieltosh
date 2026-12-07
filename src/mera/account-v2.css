@@ -5,29 +5,29 @@
  */
 .mera-signup,
 .mera-signin {
-  --ax-display: "Mera Display", "Instrument Sans", system-ui, sans-serif;
-  --ax-text: "Mera Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ax-display: var(--mera-sans);
+  --ax-text: var(--mera-sans);
   --ax-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ax-move: cubic-bezier(0.25, 1, 0.5, 1);
-  font-family: var(--ax-text);
+  font-family: var(--mera-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 /* Headings carry the personality. */
 .mera-signup h1,
 .mera-signin h1 {
-  font-family: var(--ax-display);
+  font-family: var(--mera-sans);
   font-weight: 700;
   font-size: clamp(2.5rem, 5.2vw, 4.5rem);
   line-height: 0.98;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   max-width: 11ch;
 }
 .mera-signup h2,
 .mera-signin h2 {
-  font-family: var(--ax-display);
+  font-family: var(--mera-sans);
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   line-height: 1.1;
 }
 /* Programmatic focus lands on the heading; it is not a control, so no box. */
@@ -85,17 +85,17 @@
   position: relative;
   z-index: 1;
   background: var(--mera-paper);
-  font-family: var(--ax-display);
+  font-family: var(--mera-sans);
   font-size: 0.8125rem;
 }
 .mera-account-steps li[aria-current] > span {
   background: var(--mera-forest);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--mera-lime) 70%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--mera-accent) 70%, transparent);
 }
 .mera-account-steps strong {
-  font-family: var(--ax-display);
+  font-family: var(--mera-sans);
   font-size: 1rem;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .mera-account-steps small {
   font-size: 0.875rem;
@@ -105,12 +105,12 @@
 .mera-signup-card,
 .mera-signin-panel {
   position: relative;
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   box-shadow: 0 30px 50px -36px
     color-mix(in srgb, var(--mera-ink) 45%, transparent);
 }
 .mera-signup-state-icon {
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 .mera-signup-demo-entry {
   position: relative;
@@ -140,13 +140,13 @@
 }
 .mera-signup-demo-entry strong,
 .mera-signup-readiness strong {
-  font-family: var(--ax-display);
+  font-family: var(--mera-sans);
   font-size: 1rem;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .mera-signup-readiness {
   border-left-width: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 }
 
 /* Controls */
@@ -158,8 +158,8 @@
 .mera-signup input,
 .mera-signin input {
   min-height: 50px;
-  border: 1.5px solid #c3ccc4;
-  border-radius: 12px;
+  border: 1.5px solid var(--mera-line);
+  border-radius: var(--radius-md);
   font-size: 1rem;
   transition:
     border-color 180ms ease,
@@ -175,8 +175,8 @@
 .mera-signup .secondary,
 .mera-signin-submit {
   min-height: 50px;
-  border-radius: 999px;
-  font-family: var(--ax-text);
+  border-radius: var(--radius-pill);
+  font-family: var(--mera-sans);
   font-size: 0.9375rem;
   font-weight: 650;
   transition:
@@ -202,13 +202,13 @@
 }
 .mera-signup [role="alert"],
 .mera-signin-error {
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 
 /* One load moment: the introduction and the card rise in. */
 .mera-signup-introduction > *,
 .mera-signin-intro > * {
-  animation: ax-rise 640ms var(--ax-enter) backwards;
+  animation: none;
 }
 .mera-signup-introduction > :nth-child(2),
 .mera-signin-intro > :nth-child(2) {
@@ -220,14 +220,9 @@
 }
 .mera-signup-card,
 .mera-signin-panel {
-  animation: ax-rise 720ms var(--ax-enter) 120ms backwards;
+  animation: none;
 }
-@keyframes ax-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
+
 
 @media (max-width: 1000px) {
   .mera-signup-demo-entry::before {

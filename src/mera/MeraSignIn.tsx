@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { api, type User } from "../api";
 import { MeraBrand } from "./ui/MeraBrand";
 
@@ -66,44 +66,24 @@ export default function MeraSignIn({
           className="mera-signin-intro"
           aria-labelledby="mera-signin-title"
         >
-          <p className="eyebrow">
-            {operator ? "MERA PLATFORM OPERATIONS" : "YOUR BUSINESS WORKSPACE"}
-          </p>
+
           <h1 id="mera-signin-title">
             {operator ? (
               <>
-                The right access.
-                <br />
-                Every action accountable.
+                Sign in as a Mera operator
               </>
             ) : (
               <>
-                Ready for your
-                <br />
-                next service.
+                Sign in to your workspace
               </>
             )}
           </h1>
           <p>
             {operator
               ? "A restricted workspace for authorized Mera operators. Organization accounts do not grant platform access."
-              : "Sign in to pick up where your team left off. Your organization, branch and role determine what you can access."}
+              : "Sign in with your email and password."}
           </p>
-          <div className="mera-signin-context">
-            <ShieldCheck aria-hidden="true" />
-            <div>
-              <strong>
-                {operator
-                  ? "Two steps to operator access"
-                  : "One account. Your assigned workspace."}
-              </strong>
-              <p>
-                {operator
-                  ? "Enter your platform credentials, then verify a fresh authenticator code. Sensitive actions remain permission-controlled and audited."
-                  : "Owners and staff use their existing account. Creating a new business is a separate setup journey."}
-              </p>
-            </div>
-          </div>
+
           <a href={operator ? "/mera/workspace" : "/mera/signup"}>
             {operator
               ? "Looking for your organization workspace?"
@@ -115,16 +95,9 @@ export default function MeraSignIn({
           className="mera-signin-panel"
           aria-labelledby="mera-signin-form-title"
         >
-          <div className="mera-signin-form-label">
-            <KeyRound aria-hidden="true" />
-            <span>
-              {operator
-                ? "RESTRICTED OPERATOR SIGN-IN"
-                : "OWNER & STAFF SIGN-IN"}
-            </span>
-          </div>
+
           <h2 id="mera-signin-form-title">
-            {operator ? "Sign in as an operator" : "Sign in to your workspace"}
+            {operator ? "Sign in as an operator" : "Account details"}
           </h2>
           <p>
             {operator
@@ -133,7 +106,7 @@ export default function MeraSignIn({
           </p>
           <form onSubmit={signIn} aria-busy={busy}>
             <label htmlFor="mera-signin-username">
-              Username
+              Email
               <input
                 id="mera-signin-username"
                 name="username"
@@ -213,21 +186,14 @@ export default function MeraSignIn({
               ? "Need operator access or an authenticator reset? Contact your authorized platform administrator."
               : "Need access or help with your account? Contact your organization administrator."}
           </p>
-          {!operator && (
-            <a
-              className="mera-signin-operator-link"
-              href="/mera/platform/sign-in"
-            >
-              Mera platform operator sign-in
-            </a>
-          )}
+
         </section>
       </main>
       <footer>
         <span>
           {operator
             ? "Mera platform administration"
-            : "Mera · Hospitality, connected"}
+            : "Mera"}
         </span>
         <a href="/mera/legal">Privacy & terms preparation</a>
       </footer>

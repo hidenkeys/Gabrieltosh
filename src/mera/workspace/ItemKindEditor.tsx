@@ -39,7 +39,7 @@ export function itemOptions(products: any[], exclude?: string) {
       p.variants?.length
         ? p.variants.map((v: any) => ({
             value: JSON.stringify([p.id, v.id]),
-            label: `${p.name} · ${v.name}`,
+            label: `${p.name}, ${v.name}`,
             description: p.code,
           }))
         : [

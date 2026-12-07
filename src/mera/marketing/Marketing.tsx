@@ -4,13 +4,12 @@ import {
   Layers,
   MessageSquare,
   QrCode,
-  ShieldCheck,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import MarketingShell from "./MarketingShell";
 import { ProductDemonstration, TravelConcept } from "./ProductDemonstrations";
 import { OrderThread } from "./OrderThread";
-import { PricingAndSupport, LegalInformationPage } from "./MarketingSecondary";
+import { LegalInformationPage } from "./MarketingSecondary";
 import { Disclosure } from "../ui/OperationalPrimitives";
 import ProjectBrief from "../company/ProjectBrief";
 import TravelInterest from "../company/TravelInterest";
@@ -69,7 +68,7 @@ function OfferingRail() {
           <article className="mx-slip">
             <header>
               <h3>{item.title}</h3>
-              <span className="mx-slip-status">{item.status}</span>
+
             </header>
             <p className="mx-slip-kind">{item.kind}</p>
             <p>{item.text}</p>
@@ -92,17 +91,7 @@ function Home() {
     <MarketingShell>
       <section className="mx-hero mt-container">
         <div className="mx-hero-top">
-          <h1 className="mx-hero-title">
-            <span className="mx-line">
-              <span>Behind every</span>
-            </span>{" "}
-            <span className="mx-line">
-              <span>great experience,</span>
-            </span>{" "}
-            <span className="mx-line">
-              <span>better systems.</span>
-            </span>
-          </h1>
+          <h1 className="mx-hero-title">QR ordering and kitchen tickets for busy venues.</h1>
           <div className="mx-hero-aside">
             <p>
               We build products and bespoke software for the businesses that
@@ -122,7 +111,7 @@ function Home() {
       </section>
       <section id="products" className="mx-section mt-container">
         <div className="mx-heading">
-          <h2>Built for the work behind the scenes.</h2>
+          <h2>Products and services</h2>
           <p>
             A hospitality platform you can explore today. A travel product
             we’re planning. A consultancy for the work that needs a different
@@ -133,11 +122,7 @@ function Home() {
       </section>
       <section className="mx-principles">
         <div className="mt-container">
-          <h2>
-            Useful by design.
-            <br />
-            Grounded in your business.
-          </h2>
+          <h2>How we work</h2>
           <dl>
             <div>
               <dt>Start with the work</dt>
@@ -163,19 +148,6 @@ function Home() {
           </dl>
         </div>
       </section>
-      <section id="pricing" className="mx-note mt-container">
-        <ShieldCheck aria-hidden="true" />
-        <div>
-          <h2>A considered start, not a hidden commitment.</h2>
-          <p>
-            Product terms and readiness are reviewed before launch. Exploring
-            MeraTech does not activate a subscription or live payments.
-          </p>
-        </div>
-        <a className="mx-link" href="/mera/qr#commercial">
-          Mera QR setup details
-        </a>
-      </section>
       <FinalAction />
     </MarketingShell>
   );
@@ -184,13 +156,7 @@ function Products() {
   return (
     <MarketingShell active="products">
       <PageIntro
-        title={
-          <>
-            The right technology.
-            <br />
-            For your next chapter.
-          </>
-        }
+        title="Products and services"
         text="Explore what exists, see what’s planned, or start a conversation about a solution built for you."
       />
       <section className="mx-section mx-section-tight mt-container">
@@ -198,13 +164,7 @@ function Products() {
       </section>
       <section className="mx-contrast">
         <div className="mt-container mx-split">
-          <h2>
-            Working product.
-            <br />
-            Planned product.
-            <br />
-            Bespoke service.
-          </h2>
+          <h2>Choose a product or service</h2>
           <div>
             <p>
               Mera QR is the existing hospitality platform. Its readiness checks
@@ -274,11 +234,7 @@ function QRProduct() {
     <MarketingShell active="products">
       <section className="mx-qr-hero mt-container">
         <div>
-          <h1>
-            From first scan.
-            <br />
-            To final handoff.
-          </h1>
+          <h1>Guests order from the table. The kitchen gets the ticket.</h1>
           <p>
             Your menu, guests and team, connected through one service. Built for
             counters, restaurants, lounges and clubs.
@@ -292,28 +248,22 @@ function QRProduct() {
               <ArrowUpRight aria-hidden="true" />
             </a>
           </div>
-          <p className="mt-small-note">
-            The working demo uses Bing Chun, our explicit test business. The
-            illustrations below use fictional data.
-          </p>
+          <p className="mt-small-note">Demo with sample data.</p>
         </div>
         <TableTent />
       </section>
       <nav className="mx-jump mt-container" aria-label="Mera QR page sections">
         <a href="#experience">Walkthrough</a>
         <a href="#modes">Service modes</a>
-        <a href="#commercial">Readiness</a>
+
         <a href="#questions">Questions</a>
       </nav>
       <section id="experience" className="mx-section mx-section-tight mt-container">
         <div className="mx-heading">
-          <h2>
-            Every role.
-            <br />A clearer view.
-          </h2>
+          <h2>What your waiters, kitchen and managers each see</h2>
           <p>
             Switch between illustrations to explore how the workflow fits
-            together. This demonstration doesn’t submit orders or move money.
+            together.
           </p>
         </div>
         <ProductDemonstration />
@@ -321,11 +271,7 @@ function QRProduct() {
       <section className="mx-journey">
         <div className="mt-container">
           <div className="mx-heading">
-            <h2>
-              Good service flows.
-              <br />
-              Keep it connected.
-            </h2>
+            <h2>How one order moves</h2>
             <p>
               Give guests a simple way in.
               <br />
@@ -362,11 +308,7 @@ function QRProduct() {
       </section>
       <section id="modes" className="mx-section mt-container">
         <div className="mx-heading">
-          <h2>
-            One platform.
-            <br />
-            Different rhythms.
-          </h2>
+          <h2>Cafés, restaurants, lounges, clubs and hotels</h2>
           <p>
             Combine the service modes your venue needs. Keep roles, branch
             access and readiness explicit.
@@ -397,10 +339,7 @@ function QRProduct() {
       <section id="reporting" className="mx-features">
         <div className="mt-container mx-split">
           <div>
-            <h2>
-              More than a<br />
-              digital menu.
-            </h2>
+            <h2>Also in Mera QR</h2>
             <p>
               Bring the details around service into the same working picture.
             </p>
@@ -432,11 +371,9 @@ function QRProduct() {
           </dl>
         </div>
       </section>
-      <section id="commercial">
-        <PricingAndSupport />
-      </section>
+
       <section className="mx-faq mt-container" id="questions">
-        <h2>A few useful answers.</h2>
+        <h2>Questions</h2>
         <div>
           {[
             [
@@ -471,12 +408,7 @@ function Travel() {
     <MarketingShell active="products">
       <section className="mx-travel mt-container">
         <div>
-          <span className="mx-status">Planned, coming soon</span>
-          <h1>
-            A better business journey.
-            <br />
-            Worth shaping together.
-          </h1>
+          <h1>Software for travel businesses</h1>
           <p>
             We’re exploring software for travel businesses: a clearer way to
             present services, organize enquiries and follow customer
@@ -493,6 +425,7 @@ function Travel() {
           </p>
         </div>
         <TravelConcept />
+        <p className="mx-status">Planned, coming soon</p>
       </section>
       <section className="mx-travel-intent mt-container">
         <div>
@@ -521,17 +454,12 @@ function Consultancy() {
   return (
     <MarketingShell active="consultancy">
       <PageIntro
-        title={
-          <>
-            Your business challenge.
-            <br />A considered solution.
-          </>
-        }
+        title="Software for your business"
         text="When your needs don’t fit a ready-made product, start with the problem. We help shape bespoke software around your users, systems and goals."
       />
       <section className="mx-process mt-container">
         <div>
-          <h2>Clarity before complexity.</h2>
+          <h2>How we plan your project</h2>
           <p>
             A project brief starts a review. It is not a quotation, an accepted
             project or a delivery promise.
@@ -579,22 +507,12 @@ function About() {
   return (
     <MarketingShell active="about">
       <PageIntro
-        title={
-          <>
-            Technology should
-            <br />
-            understand the work.
-          </>
-        }
+        title="About MeraTech"
         text="MeraTech brings product thinking and software development to hospitality, travel and the business needs around them."
       />
       <section className="mx-about">
         <div className="mt-container">
-          <h2>
-            Better experiences begin
-            <br />
-            behind the scenes.
-          </h2>
+          <h2>Why we build Mera</h2>
           <p>
             The customer sees an order, a visit or an enquiry. Behind it sit
             people, decisions and handoffs. We build technology that helps those
@@ -604,11 +522,7 @@ function About() {
       </section>
       <section className="mx-section mt-container">
         <div className="mx-heading">
-          <h2>
-            A clear purpose
-            <br />
-            for each offering.
-          </h2>
+          <h2>Our products and services</h2>
           <p>
             We distinguish working software, future direction and bespoke
             project work so you can choose the right next step.
@@ -624,13 +538,7 @@ function Contact() {
   return (
     <MarketingShell active="contact">
       <PageIntro
-        title={
-          <>
-            Start the right
-            <br />
-            conversation.
-          </>
-        }
+        title="Contact MeraTech"
         text="Choose what you need and share the details that will make the next conversation useful."
       />
       <ul className="mx-choices mt-container">
@@ -683,22 +591,15 @@ function SignInRouting() {
   return (
     <MarketingShell>
       <PageIntro
-        title={
-          <>
-            The right workspace.
-            <br />
-            The right access.
-          </>
-        }
-        text="Choose your existing workspace. New business registration and platform operator access are separate journeys."
+        title="Sign in"
+        text="Use your existing Mera QR account."
       />
       <section className="mx-entry mt-container">
         <article>
           <QrCode aria-hidden="true" />
           <h2>Mera QR owner & staff workspace</h2>
           <p>
-            Sign in with your existing account. Access follows your
-            organization, branch and assigned role.
+            Sign in with your existing account.
           </p>
           <div className="mt-actions">
             <a className="primary" href="/mera/workspace">
@@ -709,28 +610,7 @@ function SignInRouting() {
             </a>
           </div>
         </article>
-        <article>
-          <Compass aria-hidden="true" />
-          <h2>MeraTravel Suite is planned, not launched.</h2>
-          <p>
-            There is no Travel application account to sign into yet. You can
-            register interest in the planned product.
-          </p>
-          <div className="mt-actions">
-            <a className="mx-link" href="/mera/travel#travel-interest">
-              Register product interest
-            </a>
-          </div>
-        </article>
       </section>
-      <div className="mx-operator mt-container">
-        <ShieldCheck aria-hidden="true" />
-        <p>Authorized Mera operator?</p>
-        <a className="mx-link" href="/mera/platform/sign-in">
-          Open platform sign-in
-          <ArrowUpRight aria-hidden="true" />
-        </a>
-      </div>
     </MarketingShell>
   );
 }
@@ -746,11 +626,7 @@ function FinalAction({ product = false }: { product?: boolean }) {
   return (
     <section className="mx-cta">
       <div className="mt-container">
-        <h2>
-          {product
-            ? "Bring your service together."
-            : "A product. A possibility. A project."}
-        </h2>
+        <h2>Start with Mera QR</h2>
         <a
           className="primary"
           href={product ? "/mera/signup" : "/mera/contact"}

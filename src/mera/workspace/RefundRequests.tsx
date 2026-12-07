@@ -232,7 +232,7 @@ export default function RefundRequests({
                         );
                       }}
                     />
-                    {line.quantity} × {line.name} · {formatMoney(line.total)}
+                    {line.quantity} × {line.name}, {formatMoney(line.total)}
                   </label>
                 ))}
               </fieldset>
@@ -286,7 +286,7 @@ function Request({ request, base, canReview, disabled, send }: any) {
   return (
     <article className="mw-card">
       <h3>
-        {request.requestedByName || "Staff"} · {formatMoney(request.amount)}
+        {request.requestedByName || "Staff"}, {formatMoney(request.amount)}
       </h3>
       <p>
         {request.status} · {request.reason}

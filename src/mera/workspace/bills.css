@@ -2,7 +2,7 @@
   min-width: 0;
 }
 .mw-bills > p {
-  color: #51647d;
+  color: var(--mera-info);
   font-size: 13px;
   line-height: 1.6;
   max-width: 80ch;
@@ -10,12 +10,12 @@
 .mw-bill-records {
   max-height: 60vh;
   margin: 20px 0;
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
 }
 .mw-bill-record {
   padding: 18px;
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
 }
 .mw-bill-record:last-child {
   border-bottom: 0;
@@ -33,7 +33,7 @@
 }
 .mw-bill-record p {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
   margin: 0;
 }
 .mw-bill-record dl,
@@ -44,8 +44,8 @@
   margin: 18px 0 0;
 }
 .mw-bills dt {
-  font-size: 12px;
-  color: #51647d;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-bills dd {
   font-size: 15px;
@@ -62,7 +62,7 @@
 }
 .mw-bill-detail,
 .mw-bill-tool {
-  border-top: 1px solid #e9e6e2;
+  border-top: 1px solid var(--mera-green-100);
   padding: 8px 0;
   margin-top: 12px;
 }
@@ -71,7 +71,7 @@
   min-height: 44px;
   padding: 12px 0;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .mw-bill-tool form {
@@ -82,17 +82,17 @@
   justify-content: space-between;
   gap: 14px;
   padding: 12px 0;
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
   line-height: 1.6;
   font-size: 13px;
   overflow-wrap: anywhere;
 }
 .mw-bill-pending {
   padding: 16px;
-  background: #f8f7f4;
-  border: 1px solid #e9e6e2;
-  border-left: 3px solid #2f7df6;
-  border-radius: 8px;
+  background: var(--mera-paper);
+  border: 1px solid var(--mera-green-100);
+  border-left: 3px solid var(--mera-info);
+  border-radius: var(--radius-sm);
   margin-block: 18px;
   line-height: 1.6;
 }
@@ -110,7 +110,7 @@
   min-height: 44px;
 }
 .mw-bills :is(button, select, input, summary):focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 520px) {

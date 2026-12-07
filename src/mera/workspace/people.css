@@ -22,7 +22,7 @@
   margin-block: 20px 12px;
 }
 .mw-member-count {
-  color: #626570;
+  color: var(--mera-muted);
   font-size: 13px;
 }
 .mw-member-access table {
@@ -36,24 +36,24 @@
   text-align: left;
   vertical-align: top;
   padding: 14px 12px;
-  border-bottom: 1px solid var(--line, #e9e6e2);
+  border-bottom: 1px solid var(--line, var(--mera-green-100));
 }
 .mw-member-access th small {
   display: block;
   margin-top: 6px;
   font-weight: 400;
-  color: #626570;
+  color: var(--mera-muted);
 }
 .mw-member-access thead th {
-  font-size: 12px;
-  color: #626570;
+  font-size: 13px;
+  color: var(--mera-muted);
 }
 .mw-member-review {
   padding: 20px;
   margin-top: 20px;
-  border: 1px solid var(--line, #e9e6e2);
-  border-radius: 11px;
-  background: #f8f7f4;
+  border: 1px solid var(--line, var(--mera-green-100));
+  border-radius: var(--radius-md);
+  background: var(--mera-paper);
 }
 .mw-member-review > p {
   max-width: 75ch;
@@ -101,8 +101,8 @@
   min-width: 0;
 }
 .mw-member-access tbody th {
-  color: #111b2f;
-  background: #fffefa;
+  color: var(--mera-info);
+  background: var(--mera-surface);
 }
 .mw-member-scroll-hint {
   display: none;
@@ -111,6 +111,6 @@
   .mw-member-scroll-hint {
     display: block;
     font-size: 13px;
-    color: #626570;
+    color: var(--mera-muted);
   }
 }

@@ -237,7 +237,7 @@ function amount(value: unknown) {
       <header className="mw-report-heading">
         <h2>
           Trading day detail
-          {report.date ? " · " + businessDateLabel(report.date) : ""}
+          {report.date ? ", " + businessDateLabel(report.date) : ""}
         </h2>
         <p>
           For ordinary orders, recognized sales follow the recorded collection
@@ -278,7 +278,7 @@ function amount(value: unknown) {
                   : "an unreported recognition basis",
               )
               .join(", ")}
-            , rather than assuming a new collection occurred on this date.
+           , rather than assuming a new collection occurred on this date.
             {report.historicalTaxStatus
               ? " Source tax details are not available; totals that depend on tax cannot be shown."
               : ""}

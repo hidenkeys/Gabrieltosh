@@ -128,7 +128,7 @@ export default function CatalogOperations({
                   {shown.map((product) => (
                     <label className="mw-row" key={product.id}>
                       <span>
-                        {product.name} ·{" "}
+                        {product.name},{" "}
                         {product.available ? "available" : "unavailable"}
                       </span>
                       <input

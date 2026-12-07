@@ -16,39 +16,22 @@ Object.defineProperty(globalThis, "navigator", {
 const React = await import("react");
 const { render, screen, fireEvent, cleanup, waitFor } =
   await import("@testing-library/react");
-const { PricingAndSupport, LegalInformationPage } =
+const { LegalInformationPage } =
   await import("../src/mera/marketing/MarketingSecondary");
 const { default: Signup } = await import("../src/mera/Signup");
 
-test("commercial information offers readiness review without unapproved prices or payment writes", () => {
+test("QR page omits commercial copy while billing is off", async () => {
+  const { default: Marketing } = await import("../src/mera/marketing/Marketing");
   let reads = 0;
-  globalThis.fetch = (async () => {
-    reads++;
-    throw Error("Marketing must not submit");
-  }) as any;
+  globalThis.fetch = (async () => { reads++; throw Error("Marketing must not submit"); }) as any;
   try {
-    render(<PricingAndSupport />);
-    assert.ok(screen.getByRole("heading", { name: "Payment readiness" }));
-    assert.ok(
-      screen.getByText(
-        /Manual payment records are distinct from integrated collections/,
-      ),
-    );
-    assert.ok(screen.getByText(/Exploring setup does not activate billing/));
-    assert.doesNotMatch(
-      document.body.textContent || "",
-      /₦|13,500|unlimited branches/,
-    );
-    assert.equal(
-      screen
-        .getByRole("link", { name: "Explore Mera QR setup" })
-        .getAttribute("href"),
-      "/mera/signup",
-    );
+    window.history.replaceState({}, "", "/mera/qr");
+    render(<Marketing />);
+    assert.equal(document.getElementById("commercial"), null);
+    assert.equal(screen.queryByRole("link", { name: "Explore Mera QR setup" }), null);
+    assert.doesNotMatch(document.body.textContent || "", /subscription and branch terms|₦|13,500|unlimited branches/);
     assert.equal(reads, 0);
-  } finally {
-    cleanup();
-  }
+  } finally { cleanup(); window.history.replaceState({}, "", "/mera/signup"); }
 });
 test("M2 legal contents navigate to actual sections without asserting final consent", () => {
   try {
@@ -73,7 +56,7 @@ test("M2 legal contents navigate to actual sections without asserting final cons
     cleanup();
   }
 });
-test("M2 blocked signup offers proposed pricing and existing workspace without collecting credentials", async () => {
+test("M2 blocked signup offers existing workspace without commercial copy or credentials", async () => {
   const calls: string[] = [];
   globalThis.fetch = (async (input: any) => {
     calls.push(String(input));
@@ -84,12 +67,7 @@ test("M2 blocked signup offers proposed pricing and existing workspace without c
     await screen.findByRole("heading", {
       name: "Registration is awaiting verification setup",
     });
-    assert.equal(
-      screen
-        .getByRole("link", { name: "Discuss plans and terms" })
-        .getAttribute("href"),
-      "/mera/qr#commercial",
-    );
+    assert.equal(screen.queryByRole("link", { name: "Discuss plans and terms" }), null);
     assert.equal(
       screen
         .getByRole("link", { name: "Open existing workspace" })
@@ -104,7 +82,7 @@ test("M2 blocked signup offers proposed pricing and existing workspace without c
   }
 });
 
-test("M2 a pricing fragment from another page reaches its section after the lazy page mounts", async () => {
+test("M2 a removed commercial fragment does not focus missing content", async () => {
   const { default: Marketing } =
     await import("../src/mera/marketing/Marketing");
   const previous = HTMLElement.prototype.scrollIntoView;
@@ -115,7 +93,7 @@ test("M2 a pricing fragment from another page reaches its section after the lazy
   try {
     window.history.replaceState({}, "", "/mera/qr#commercial");
     const view = render(<Marketing />);
-    assert.deepEqual(reached, ["commercial"]);
+    assert.deepEqual(reached, []);
     view.unmount();
     reached.length = 0;
     window.history.replaceState({}, "", "/mera#unrecognized");

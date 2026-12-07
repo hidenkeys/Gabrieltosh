@@ -11,7 +11,7 @@
 }
 .mw-care-heading p,
 .mw-care-timezone {
-  color: #51647d;
+  color: var(--mera-info);
   line-height: 1.5;
 }
 .mw-care-toolbar {
@@ -19,7 +19,7 @@
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 14px;
-  border-block: 1px solid var(--line, #e9e6e2);
+  border-block: 1px solid var(--line, var(--mera-green-100));
   padding-block: 16px;
   margin-bottom: 20px;
 }
@@ -33,7 +33,7 @@
 }
 .mw-care-toolbar p {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-care-layout {
   display: grid;
@@ -54,24 +54,24 @@
   gap: 9px;
   text-align: left;
   white-space: normal;
-  background: var(--panel, #fffefa);
-  border: 1px solid var(--line, #e9e6e2);
-  border-radius: 8px;
+  background: var(--panel, var(--mera-surface));
+  border: 1px solid var(--line, var(--mera-green-100));
+  border-radius: var(--radius-sm);
   padding: 14px;
-  color: var(--brand-ink, #111b2f);
+  color: var(--brand-ink, var(--mera-info));
   min-height: 44px;
   font: inherit;
 }
 .mw-care-list button[aria-pressed="true"] {
-  border-color: var(--brand, #2f7df6);
-  box-shadow: inset 3px 0 var(--brand, #2f7df6);
+  border-color: var(--brand, var(--mera-info));
+  box-shadow: inset 3px 0 var(--brand, var(--mera-info));
 }
 .mw-care-list button > span:nth-child(2) {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
 }
 .mw-care-row-heading {
@@ -83,15 +83,15 @@
 }
 .mw-care-row-heading > span,
 .mw-care-list small {
-  font-size: 12px;
-  color: #51647d;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-care-record {
   min-width: 0;
-  border: 1px solid var(--line, #e9e6e2);
+  border: 1px solid var(--line, var(--mera-green-100));
   padding: 20px;
-  border-radius: 10px;
-  background: var(--panel, #fffefa);
+  border-radius: var(--radius-md);
+  background: var(--panel, var(--mera-surface));
 }
 .mw-care-record h3 {
   margin-top: 0;
@@ -110,22 +110,22 @@
   min-width: 0;
 }
 .mw-care-metadata dt {
-  color: #51647d;
-  font-size: 12px;
+  color: var(--mera-info);
+  font-size: 13px;
 }
 .mw-care-metadata dd {
   margin: 5px 0 0;
   font-size: 13px;
 }
 .mw-care-timezone {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mw-care-record fieldset {
   display: grid;
   gap: 14px;
   min-width: 0;
   border: 0;
-  border-top: 1px solid var(--line, #e9e6e2);
+  border-top: 1px solid var(--line, var(--mera-green-100));
   padding: 16px 0 0;
   margin: 20px 0 0;
 }
@@ -136,7 +136,7 @@
 .mw-care-record fieldset > p {
   font-size: 13px;
   line-height: 1.5;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-care-record label {
   display: grid;
@@ -157,16 +157,16 @@
 .mw-customer-care input:focus-visible,
 .mw-customer-care textarea:focus-visible,
 .mw-customer-care select:focus-visible {
-  outline: 3px solid var(--brand, #2f7df6);
+  outline: 3px solid var(--brand, var(--mera-info));
   outline-offset: 3px;
 }
 .mw-care-empty,
 .mw-care-uncertain,
 .mw-care-notice {
   padding: 18px;
-  border: 1px solid var(--line, #e9e6e2);
-  border-radius: 9px;
-  background: #f8f7f4;
+  border: 1px solid var(--line, var(--mera-green-100));
+  border-radius: var(--radius-md);
+  background: var(--mera-paper);
   line-height: 1.6;
 }
 .mw-care-empty h3,
@@ -182,9 +182,9 @@
 }
 .mw-care-error {
   padding: 12px 14px;
-  border-left: 3px solid #a63e36;
-  color: #76302a;
-  background: #fff5f3;
+  border-left: 3px solid var(--mera-danger);
+  color: var(--mera-danger);
+  background: var(--mera-paper);
   line-height: 1.5;
 }
 @media (max-width: 1000px) {

@@ -116,7 +116,7 @@ test("sample preview is marker-free; uncertain template globally locks reprints 
   assert.equal(readPrintStudioMarker(actorId, base), null);
   assert.match(
     screen.getByTitle("Receipt sample preview").getAttribute("srcdoc") || "",
-    /SAMPLE — NOT A SALE/,
+    /SAMPLE, NOT A SALE/,
   );
   const form = await edit();
   fireEvent.submit(form);

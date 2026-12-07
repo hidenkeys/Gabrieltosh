@@ -171,7 +171,7 @@ export default function StaffPos({
           aria-pressed={mobileView === "basket"}
           onClick={() => setMobileView("basket")}
         >
-          Current order ({count}) · {estimateLabel}
+          Current order ({count}), {estimateLabel}
         </button>
       </div>
       <section
@@ -224,7 +224,7 @@ export default function StaffPos({
         <div className="section-title">
           <div>
             <h2>{category || "The whole collection"}</h2>
-            <span>{shown.length} items · select to add</span>
+            <span>{shown.length} items, select to add</span>
           </div>
         </div>
         <div className="product-grid">
@@ -258,7 +258,7 @@ export default function StaffPos({
                 <h3>{p.name}</h3>
                 {p.kind === "package" && (
                   <small>
-                    Package{p.serves ? ` · Serves ${p.serves}` : ""}
+                    Package{p.serves ? `, Serves ${p.serves}` : ""}
                   </small>
                 )}
                 {p.kind === "combo" && <small>Combo</small>}

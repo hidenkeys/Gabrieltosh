@@ -602,7 +602,7 @@ function ScopedPrintStudio({
       currency,
       branch: { timezone: timeZone || null },
       context: { fulfillment: "counter_pickup", tableName: null },
-      customerName: "SAMPLE — NOT A SALE",
+      customerName: "SAMPLE, NOT A SALE",
       staffName: "Sample staff",
       note: "Layout preview only. No payment recorded.",
     };
@@ -996,7 +996,7 @@ function ScopedPrintStudio({
                     ref={frame}
                     srcDoc={sample.replace(
                       "</head>",
-                      `<style>@media screen { html { background: transparent; } body { max-width: calc(100% - 18px); font-family: "Courier New", monospace; } }</style></head>`,
+                      `<style>@media screen { html { background: transparent; } body { max-width: calc(100% - 18px); font-family: "Mera Sans", Arial, sans-serif; } }</style></head>`,
                     )}
                     sandbox="allow-same-origin allow-modals"
                   />
@@ -1111,8 +1111,7 @@ function ScopedPrintStudio({
                             ? "Sticker"
                             : job.kind === "receipt"
                               ? "Receipt"
-                              : "Document"}{" "}
-                          ·{" "}
+                              : "Document"}, {" "}
                           {job.documentSnapshot?.reference ||
                             "Order reference unavailable"}
                         </h3>

@@ -304,7 +304,7 @@ test("skip link moves focus to main heading without submitting or resetting reco
     fireEvent.click(screen.getByRole("link", { name: "Skip to owner setup" }));
     assert.equal(
       document.activeElement,
-      screen.getByRole("heading", { name: "Make room for better service." }),
+      screen.getByRole("heading", { name: "Create your Mera account" }),
     );
     assert.equal(window.location.hash, "#mera-signup-main");
   } finally {

@@ -8,8 +8,7 @@
 }
 .mera-workspace .mw-stock-sheet strong {
   font:
-    700 1.5rem "Mera Display",
-    sans-serif;
+    700 1.5rem var(--mera-sans);
 }
 .mera-workspace .mw-stock-sheet > button {
   width: 100%;

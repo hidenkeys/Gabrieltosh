@@ -7,7 +7,7 @@
   min-height: 44px;
   padding-block: 12px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .mw-shift-operation fieldset {
@@ -43,12 +43,12 @@
 .mw-shift-operation p {
   font-size: 13px;
   line-height: 1.65;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-shift-operation fieldset button {
   justify-self: start;
 }
 .mw-shift-operation :is(summary, input, button):focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }

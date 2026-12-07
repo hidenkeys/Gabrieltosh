@@ -389,7 +389,7 @@ test("O7 unknown reprint never resends on queue refresh and queue previews use s
         }}
       />,
     );
-    await screen.findByRole("heading", { name: "Receipt · A1" });
+    await screen.findByRole("heading", { name: "Receipt, A1" });
     assert(screen.getByRole("region", { name: "Recent print jobs" }));
     assert.equal(screen.queryByText("raw-order-private"), null);
     fillPresetDetails("Reason for reprint", "Receipt damaged");
@@ -398,7 +398,7 @@ test("O7 unknown reprint never resends on queue refresh and queue previews use s
     );
     await screen.findByText("Duplicate request unconfirmed");
     fireEvent.click(screen.getByRole("button", { name: "Refresh print jobs" }));
-    await screen.findByRole("heading", { name: "Receipt · A1" });
+    await screen.findByRole("heading", { name: "Receipt, A1" });
     assert.equal(writes.length, 1);
     assert.equal(typeof writes[0][2].requestKey, "string");
     assert.deepEqual(

@@ -701,12 +701,12 @@ function ScopedOrderHistory({
             detail && (
               <>
                 <h3>
-                  {detail.reference || "Reference unavailable"} ·{" "}
+                  {detail.reference || "Reference unavailable"},{" "}
                   {detail.displayName}
                 </h3>
                 {detail.historicalReadOnly && (
                   <div className="mw-note oh-history-warning">
-                    <strong>Imported source history · read only</strong>
+                    <strong>Imported source history, read only</strong>
                     <p>
                       Source status:{" "}
                       {human(detail.legacyStatus || detail.status)} ·

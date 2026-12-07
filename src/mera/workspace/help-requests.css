@@ -25,7 +25,7 @@
 .mera-workspace .mw-help-time,
 .mera-workspace .mw-help-request small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .mera-workspace .mw-help-fields {
   border: 0;
@@ -51,7 +51,7 @@
 .mera-workspace .mw-help-recovery {
   border: 1px solid var(--line);
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin: 16px 0;
 }
 .mera-workspace .mw-help-recovery button {

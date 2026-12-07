@@ -203,7 +203,7 @@ function ScopedVisitTables({
                           {Number.isInteger(table.capacity)
                             ? `${table.capacity} seats`
                             : "Capacity unavailable"}{" "}
-                          ·{" "}
+                         ,{" "}
                           {current.includes(table.id)
                             ? "This party"
                             : heldElsewhere.has(table.id)

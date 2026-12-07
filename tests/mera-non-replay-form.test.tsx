@@ -224,7 +224,7 @@ test("floor keeps names/zones and bounded coordinate callback while an unknown s
     />,
   );
   fireEvent.focus(screen.getByRole("combobox", { name: "Map table" }));
-  assert(screen.getByRole("option", { name: "Window · Main floor" }));
+  assert(screen.getByRole("option", { name: "Window, Main floor" }));
   assert.equal(
     document.body.textContent?.includes("private-table-alpha"),
     false,

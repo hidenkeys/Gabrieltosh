@@ -223,7 +223,7 @@ function ScopedGuestActivity({
           {activity.reservations?.map((reservation: any) => (
             <article key={reservation.id}>
               <h4>
-                {reservationDateLabel(reservation.startsAt, timeZone)} ·{" "}
+                {reservationDateLabel(reservation.startsAt, timeZone)},{" "}
                 {reservation.partySize} guests
               </h4>
               <p className="mc-reservation-status">
@@ -310,7 +310,7 @@ function ScopedGuestActivity({
           {activity.feedback?.map((feedback: any) => (
             <article key={feedback.id}>
               <h4>
-                {feedback.category} · {feedback.rating} / 5
+                {feedback.category}, {feedback.rating} / 5
               </h4>
               <p>{feedback.text}</p>
               <p>

@@ -1,5 +1,5 @@
 .mw-staff-management {
-  color: #111b2f;
+  color: var(--mera-info);
   min-width: 0;
 }
 .mw-staff-management > h2 {
@@ -8,13 +8,13 @@
 }
 .mw-staff-management > p {
   max-width: 75ch;
-  color: #526175;
+  color: var(--mera-info);
   font-size: 13px;
   line-height: 1.6;
 }
 .mw-staff-invite {
   padding: 18px 0;
-  border-bottom: 1px solid #e9e6e2;
+  border-bottom: 1px solid var(--mera-green-100);
 }
 .mw-staff-invite > h3,
 .mw-staff-section-title {
@@ -31,16 +31,16 @@
   min-width: 0;
 }
 .mw-staff-role-editor {
-  border: 1px solid #e9e6e2;
-  border-radius: 11px;
-  background: #fffefa;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
   margin-top: 18px;
 }
 .mw-staff-role-editor > summary {
   min-height: 48px;
   padding: 15px 18px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .mw-staff-role-editor > h3 {
@@ -56,8 +56,8 @@
 .mw-staff-role-editor fieldset fieldset {
   margin: 18px 0;
   padding: 14px;
-  border: 1px solid #e9e6e2;
-  border-radius: 9px;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
 }
 .mw-staff-management .mw-row {
   gap: 14px;
@@ -67,9 +67,9 @@
   overflow-wrap: anywhere;
 }
 .mw-staff-management .mw-row p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
-  color: #526175;
+  color: var(--mera-info);
 }
 .mw-staff-management button,
 .mw-staff-management input:not([type="checkbox"]),
@@ -83,7 +83,7 @@
 .mw-staff-management input:focus-visible,
 .mw-staff-management select:focus-visible,
 .mw-staff-management summary:focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 640px) {

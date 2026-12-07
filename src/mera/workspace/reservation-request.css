@@ -7,7 +7,7 @@
   min-height: 44px;
   padding-block: 12px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .mw-reservation-request fieldset {
@@ -45,14 +45,14 @@
 .mw-reservation-request p {
   font-size: 13px;
   line-height: 1.65;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mw-reservation-request .mw-note {
   grid-column: 1/-1;
 }
 .mw-reservation-request
   :is(input, select, textarea, button, summary):focus-visible {
-  outline: 3px solid #2f7df6;
+  outline: 3px solid var(--mera-info);
   outline-offset: 3px;
 }
 @media (max-width: 640px) {

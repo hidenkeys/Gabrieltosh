@@ -200,10 +200,9 @@ export default function ProjectBrief() {
   return (
     <div className="mera-company-form mera-identity">
       <aside className="mera-company-guide">
-        <p className="mera-company-eyebrow">START A CONVERSATION</p>
+
         <h2>
-          A clear brief.
-          <br />A considered next step.
+          Tell us about your project
         </h2>
         <p>
           Tell us what your business needs. We’ll keep the details together for
@@ -253,7 +252,7 @@ export default function ProjectBrief() {
         }}
       >
         <header>
-          <p className="mera-company-eyebrow">Step {step + 1} of 3</p>
+
           <h3 ref={heading} tabIndex={-1}>
             {titles[step]}
           </h3>

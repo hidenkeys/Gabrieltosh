@@ -1,10 +1,4 @@
-@font-face {
-  font-family: "Mera Editorial";
-  src: url("/fonts/mera/LibreCaslonDisplay-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+
 .mera-marketing {
   --mera-public-ink: var(--mera-ink);
   --mera-public-muted: var(--mera-muted);
@@ -17,7 +11,7 @@
   min-height: 100vh;
   background: var(--mera-paper);
   color: var(--mera-ink);
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--mera-sans);
 }
 .mera-marketing *,
 .mera-marketing *::before,
@@ -36,26 +30,26 @@
 .mera-marketing h2,
 .mera-marketing h3,
 .mera-marketing h4 {
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--mera-sans);
   color: inherit;
 }
 .mera-marketing h1 {
   font-size: clamp(42px, 5.15vw, 72px);
-  letter-spacing: -0.06em;
+  letter-spacing: 0;
   line-height: 1.05;
   font-weight: 600;
   margin: 0;
 }
 .mera-marketing h2 {
   font-size: clamp(30px, 3.5vw, 48px);
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
   line-height: 1.1;
   font-weight: 600;
   margin: 0 0 22px;
 }
 .mera-marketing h3 {
   font-size: 22px;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   line-height: 1.25;
   font-weight: 600;
   margin: 0 0 14px;
@@ -65,9 +59,9 @@
   color: var(--mera-muted);
 }
 .mera-marketing .eyebrow {
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
-  letter-spacing: 0.13em;
+  letter-spacing: 0;
   font-weight: 700;
   margin: 0 0 24px;
   color: var(--mera-forest);
@@ -91,13 +85,11 @@
   padding: 15px 20px;
   min-height: 48px;
   border: 1px solid var(--mera-forest);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: var(--mera-forest);
   color: white;
   font:
-    600 13px/1.35 Inter,
-    Arial,
-    sans-serif;
+    600 13px/1.35 var(--mera-sans);
   text-decoration: none;
   white-space: normal;
   transition:
@@ -159,7 +151,7 @@
 .mt-company-brand > span:last-child {
   padding-left: 18px;
   border-left: 1px solid var(--mera-border);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .mt-header {
@@ -188,7 +180,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   gap: 8px;
@@ -231,20 +223,20 @@
   padding-top: 28px;
   margin-top: 28px;
   border-top: 1px solid var(--mera-border);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 .mt-home-offerings small {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--mera-muted);
   font-weight: 400;
   margin-left: 3px;
 }
 .mt-home-demonstration {
-  background: #e6ebde;
+  background: var(--mera-green-100);
   padding: 24px;
-  border-radius: 9px;
-  border: 1px solid #d4ddcc;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--mera-line);
 }
 .mt-featured-product {
   display: flex;
@@ -254,14 +246,14 @@
   margin-bottom: 20px;
 }
 .mt-featured-product > span {
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0;
   font-weight: 700;
 }
 .mt-featured-product a {
   display: inline-flex;
   gap: 6px;
-  font-size: 10px;
+  font-size: 13px;
   align-items: center;
   text-underline-offset: 3px;
 }
@@ -281,14 +273,14 @@
 }
 .mt-company-statement .eyebrow {
   grid-column: 1/-1;
-  color: var(--mera-lime);
+  color: var(--mera-accent);
   margin-bottom: 20px;
 }
 .mt-company-statement h2 {
   margin-bottom: 0;
 }
 .mt-company-statement p:last-child {
-  color: #d5e0d8;
+  color: var(--mera-line);
   font-size: 16px;
   align-self: end;
   max-width: 440px;
@@ -320,13 +312,13 @@
   align-items: start;
 }
 .mt-offering-index {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   padding-top: 5px;
   color: var(--mera-muted);
 }
 .mt-offering-name .eyebrow {
-  font-size: 9px;
+  font-size: 13px;
   margin-bottom: 10px;
 }
 .mt-offering-name h3 {
@@ -335,19 +327,19 @@
 }
 .mt-status {
   display: inline-block;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.4;
   padding: 6px 8px;
-  background: #e7ecdf;
-  border-radius: 3px;
+  background: var(--mera-green-100);
+  border-radius: var(--radius-sm);
   color: var(--mera-forest);
 }
 .mt-status.is-planned {
-  background: #eee4d5;
-  color: #785527;
+  background: var(--mera-green-100);
+  color: var(--mera-warning);
 }
 .mt-offering-rows article > div:last-child p {
-  font-size: 14px;
+  font-size: 15px;
   max-width: 470px;
 }
 .mt-offering-rows .mt-text-link {
@@ -396,21 +388,21 @@
 }
 .mt-commercial-note h2 {
   font-size: 16px;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   margin: 0 0 7px;
 }
 .mt-commercial-note p {
-  font-size: 12px;
+  font-size: 13px;
   max-width: 650px;
 }
 .mt-commercial-note .mt-text-link {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 13px;
   flex-shrink: 0;
 }
 .mt-final-action {
   padding: 48px 0;
-  background: var(--mera-lime);
+  background: var(--mera-accent);
 }
 .mt-final-action > div {
   display: flex;
@@ -429,7 +421,7 @@
   margin-bottom: 16px;
 }
 .mt-footer {
-  background: #102f25;
+  background: var(--mera-green-900);
   color: white;
   padding: 44px max(var(--mt-gutter), calc((100vw - var(--mt-content)) / 2)) 0;
 }
@@ -440,10 +432,10 @@
   padding-bottom: 38px;
 }
 .mt-footer .mt-company-brand > span:last-child {
-  border-color: #ffffff40;
+  border-color: color-mix(in srgb, var(--mera-surface) 25.10%, transparent);
 }
 .mt-footer-top > div > p {
-  color: #c9d6ce;
+  color: var(--mera-line);
   font-size: 13px;
   margin-top: 24px;
 }
@@ -454,14 +446,14 @@
   gap: 2px;
 }
 .mt-footer nav > span {
-  color: #bfd0c3;
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  color: var(--mera-line);
+  font-size: 13px;
+  letter-spacing: 0;
   font-weight: 600;
   margin-bottom: 12px;
 }
 .mt-footer nav a {
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: none;
   padding: 9px 0;
 }
@@ -474,10 +466,10 @@
   flex-wrap: wrap;
   gap: 16px 28px;
   justify-content: space-between;
-  border-top: 1px solid #ffffff24;
+  border-top: 1px solid color-mix(in srgb, var(--mera-surface) 14.12%, transparent);
   padding: 22px 0;
-  font-size: 10px;
-  color: #c9d6ce;
+  font-size: 13px;
+  color: var(--mera-line);
 }
 .mt-page-intro {
   padding-block: 64px;
@@ -500,7 +492,7 @@
   max-width: 490px;
 }
 .mt-contrast-section {
-  background: #e9edde;
+  background: var(--mera-green-100);
   padding-block: 64px;
 }
 .mt-product-hero {
@@ -516,7 +508,7 @@
   margin-top: 24px;
 }
 .mera-marketing .mt-small-note {
-  font-size: 11px;
+  font-size: 13px;
   max-width: 550px;
   margin-top: 18px;
 }
@@ -524,28 +516,28 @@
   background: var(--mera-forest);
   color: white;
   padding: 28px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 .mt-product-summary > svg {
   width: 30px;
   height: 30px;
-  color: var(--mera-lime);
+  color: var(--mera-accent);
   margin-bottom: 28px;
 }
 .mt-product-summary > span {
   display: block;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
 }
 .mt-product-summary ol {
   padding-left: 20px;
   margin: 18px 0 0;
 }
 .mt-product-summary li {
-  font-size: 12px;
+  font-size: 13px;
   padding: 9px 0;
-  color: #dce5de;
+  color: var(--mera-green-100);
 }
 .mt-qr-journey {
   background: var(--mera-forest);
@@ -553,10 +545,10 @@
   padding-block: 66px;
 }
 .mt-qr-journey .eyebrow {
-  color: var(--mera-lime);
+  color: var(--mera-accent);
 }
 .mt-qr-journey p {
-  color: #d5e0d8;
+  color: var(--mera-line);
 }
 .mt-qr-journey ol {
   display: grid;
@@ -567,13 +559,13 @@
   margin: 38px 0 0;
 }
 .mt-qr-journey li {
-  border-top: 1px solid #ffffff40;
+  border-top: 1px solid color-mix(in srgb, var(--mera-surface) 25.10%, transparent);
   padding-top: 22px;
 }
 .mt-qr-journey li > span {
   display: block;
-  font-size: 11px;
-  color: var(--mera-lime);
+  font-size: 13px;
+  color: var(--mera-accent);
   margin-bottom: 26px;
 }
 .mt-qr-journey li h3 {
@@ -594,21 +586,21 @@
 .mt-service-modes article > span {
   display: block;
   margin-bottom: 26px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mt-service-modes h3 {
   font-size: 20px;
 }
 .mt-service-modes p {
-  font-size: 14px;
+  font-size: 15px;
 }
 .mt-feature-list > div {
-  border-top: 1px solid #cbd5c5;
+  border-top: 1px solid var(--mera-line);
   padding: 20px 0;
 }
 .mt-feature-list dt {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   margin-bottom: 10px;
 }
@@ -633,7 +625,7 @@
 .mt-faq summary {
   min-height: 54px;
   padding: 20px 20px 20px 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   cursor: pointer;
@@ -663,35 +655,35 @@
 .mt-travel-concept {
   margin: 0;
   padding: 22px;
-  background: #e7e4da;
-  border-radius: 7px;
-  border: 1px solid #d8d4c7;
+  background: var(--mera-green-100);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--mera-line);
 }
 .mt-travel-concept figcaption {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding-bottom: 20px;
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0;
 }
 .mt-travel-concept figcaption strong {
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0;
-  color: #755325;
+  color: var(--mera-warning);
   font-weight: 500;
 }
 .mt-travel-concept-body {
-  background: #fffdf8;
-  border: 1px solid #d8d4c7;
+  background: var(--mera-surface);
+  border: 1px solid var(--mera-line);
   padding: 28px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 .mt-concept-label {
   color: var(--mera-muted);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
 }
 .mt-travel-concept h3 {
   font-size: 28px;
@@ -705,19 +697,19 @@
 .mt-travel-concept li {
   display: flex;
   gap: 16px;
-  border-top: 1px solid #deddd5;
+  border-top: 1px solid var(--mera-line);
   padding: 18px 0;
 }
 .mt-travel-concept li > span {
-  font-size: 10px;
-  color: #785527;
+  font-size: 13px;
+  color: var(--mera-warning);
   padding-top: 2px;
 }
 .mt-travel-concept strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mt-travel-concept li p {
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 6px;
 }
 .mt-travel-intent {
@@ -728,7 +720,7 @@
   align-items: start;
 }
 .mt-travel-intent > div > p:not(.eyebrow) {
-  font-size: 14px;
+  font-size: 15px;
   margin: 18px 0;
 }
 .mt-consultancy-process {
@@ -738,7 +730,7 @@
   padding-block: 0 68px;
 }
 .mt-consultancy-process > div > p:last-child {
-  font-size: 14px;
+  font-size: 15px;
   max-width: 390px;
 }
 .mt-consultancy-process ol {
@@ -753,7 +745,7 @@
   padding: 22px 0;
 }
 .mt-consultancy-process li > span {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--mera-muted);
   padding-top: 4px;
 }
@@ -766,7 +758,7 @@
 }
 .mt-project-brief-section {
   padding-block: 66px;
-  background: #e9edde;
+  background: var(--mera-green-100);
 }
 .mt-about-principle {
   padding-block: 60px;
@@ -774,7 +766,7 @@
   color: white;
 }
 .mt-about-principle .eyebrow {
-  color: var(--mera-lime);
+  color: var(--mera-accent);
 }
 .mt-about-principle .mt-container {
   display: grid;
@@ -785,7 +777,7 @@
   grid-column: 1/-1;
 }
 .mt-about-principle p:last-child {
-  color: #d5e0d8;
+  color: var(--mera-line);
   font-size: 16px;
   align-self: end;
   margin-bottom: 22px;
@@ -814,7 +806,7 @@
   margin-bottom: 14px;
 }
 .mt-contact-choices p {
-  font-size: 14px;
+  font-size: 15px;
 }
 .mt-contact-choices .mt-text-link {
   margin-top: 14px;
@@ -829,7 +821,7 @@
   background: var(--mera-white);
   border: 1px solid var(--mera-border);
   padding: 30px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .mt-entry-choices article > svg {
   width: 25px;
@@ -844,7 +836,7 @@
   font-size: 25px;
 }
 .mt-entry-choices p:not(.eyebrow) {
-  font-size: 14px;
+  font-size: 15px;
   max-width: 420px;
 }
 .mt-entry-choices .primary {
@@ -871,7 +863,7 @@
 }
 .mt-operator-entry p,
 .mt-operator-entry a {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mt-operator-entry a {
   margin-left: auto;
@@ -888,20 +880,20 @@
 .mt-demo {
   padding: 24px;
   border: 1px solid var(--mera-border);
-  border-radius: 8px;
-  background: #eef1e8;
+  border-radius: var(--radius-sm);
+  background: var(--mera-green-50);
 }
 .mt-demo-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  font-size: 9px;
+  font-size: 13px;
   color: var(--mera-muted);
   margin-bottom: 18px;
 }
 .mt-demo-label span:first-child {
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
   font-weight: 600;
   color: var(--mera-forest);
 }
@@ -916,13 +908,11 @@
   align-items: center;
   gap: 7px;
   border: 1px solid var(--mera-border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   min-height: 42px;
   font:
-    500 12px Inter,
-    Arial,
-    sans-serif;
+    500 12px var(--mera-sans);
   color: var(--mera-muted);
   background: var(--mera-white);
 }
@@ -936,20 +926,20 @@
   border-color: var(--mera-forest);
 }
 .mt-demo-controls button:hover:not([aria-pressed="true"]) {
-  background: #e2eadb;
+  background: var(--mera-green-100);
 }
 .mt-demo-window {
   background: white;
-  border: 1px solid #cbd6c5;
-  border-radius: 6px;
+  border: 1px solid var(--mera-line);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  box-shadow: 0 12px 28px #152b2408;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--mera-green-900) 3.14%, transparent);
 }
 .mt-demo-venue {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #e4e9df;
+  border-bottom: 1px solid var(--mera-green-100);
   padding: 18px 22px;
 }
 .mt-demo-venue-symbol {
@@ -957,7 +947,7 @@
   place-items: center;
   width: 35px;
   height: 35px;
-  border: 1px solid #cdd7c7;
+  border: 1px solid var(--mera-line);
   border-radius: 50%;
   color: var(--mera-forest);
   flex-shrink: 0;
@@ -971,38 +961,29 @@
 }
 .mt-demo-venue strong {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .mt-demo-venue > div > span {
   display: block;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mt-demo-context {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mt-demo-scene {
   padding: 24px;
   min-height: 390px;
-  animation: mt-scene-enter var(--mera-enter) var(--mera-ease);
+  animation: none;
 }
-@keyframes mt-scene-enter {
-  from {
-    opacity: 0.65;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+
 .mt-demo-menu-title > span {
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0;
   font-weight: 600;
   color: var(--mera-forest);
 }
@@ -1011,7 +992,7 @@
   font-size: 26px;
 }
 .mt-demo-menu-title p {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mt-demo-menu-items {
   display: grid;
@@ -1020,14 +1001,14 @@
   margin-top: 28px;
 }
 .mt-demo-menu-items article {
-  border-top: 2px solid #c5d1b9;
+  border-top: 2px solid var(--mera-line);
   padding-top: 16px;
 }
 .mt-demo-menu-items article > span {
   display: block;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--mera-muted);
   margin-bottom: 22px;
 }
@@ -1037,11 +1018,11 @@
   font-weight: 600;
 }
 .mt-demo-menu-items p {
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 8px;
 }
 .mera-marketing .mt-demo-footnote {
-  font-size: 10px;
+  font-size: 13px;
   margin-top: 26px;
   color: var(--mera-muted);
 }
@@ -1057,7 +1038,7 @@
   margin: 0;
 }
 .mt-demo-title > span {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mt-demo-order-list {
@@ -1071,7 +1052,7 @@
   gap: 20px;
   align-items: center;
   padding: 19px 0;
-  border-top: 1px solid #e4e9df;
+  border-top: 1px solid var(--mera-green-100);
 }
 .mt-demo-order-list li > div > strong {
   display: block;
@@ -1079,24 +1060,24 @@
 }
 .mt-demo-order-list li > div > span {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 5px;
   color: var(--mera-muted);
 }
 .mt-demo-order-list p {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mt-demo-status {
   display: inline-block;
-  background: #f4edda;
-  color: #775722;
-  border-radius: 4px;
+  background: var(--mera-green-50);
+  color: var(--mera-warning);
+  border-radius: var(--radius-sm);
   padding: 7px 9px;
-  font-size: 10px;
+  font-size: 13px;
 }
 .mt-demo-status.is-ready {
-  background: #e5efdf;
-  color: #30563b;
+  background: var(--mera-green-100);
+  color: var(--mera-success);
 }
 .mt-demo-floor {
   display: grid;
@@ -1109,17 +1090,17 @@
   text-align: center;
   align-items: center;
   padding: 18px;
-  border: 1px solid #cdd7c7;
-  border-radius: 6px;
-  background: #f6f8f2;
+  border: 1px solid var(--mera-line);
+  border-radius: var(--radius-sm);
+  background: var(--mera-paper);
 }
 .mt-demo-table.is-occupied {
-  background: #e6edde;
-  border-color: #b5c4a8;
+  background: var(--mera-green-100);
+  border-color: var(--mera-line);
 }
 .mt-demo-table > span:first-child {
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0;
 }
 .mt-demo-table strong {
   font-size: 26px;
@@ -1127,23 +1108,23 @@
   font-weight: 600;
 }
 .mt-demo-table > span:nth-of-type(2) {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mt-demo-table b {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
   margin-top: 14px;
 }
 .mt-demo-reservation {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #e4e9df;
+  border-top: 1px solid var(--mera-green-100);
 }
 .mt-demo-reservation > span {
   display: block;
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0;
   color: var(--mera-muted);
 }
 .mt-demo-reservation strong {
@@ -1152,7 +1133,7 @@
   margin-top: 9px;
 }
 .mt-demo-reservation p {
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 8px;
 }
 .mt-demo-tickets {
@@ -1161,17 +1142,17 @@
   gap: 18px;
 }
 .mt-demo-tickets article {
-  border: 1px solid #d5ddcf;
+  border: 1px solid var(--mera-line);
   border-top: 3px solid var(--mera-forest);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 18px;
 }
 .mt-demo-tickets header {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--mera-muted);
   margin-bottom: 20px;
 }
@@ -1184,37 +1165,37 @@
 }
 .mt-demo-tickets article > span {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 6px;
   color: var(--mera-muted);
 }
 .mt-demo-tickets ul {
   padding-left: 17px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.8;
   margin: 20px 0;
 }
 .mt-demo-tickets article > p {
-  font-size: 10px;
-  border-top: 1px solid #e4e9df;
+  font-size: 13px;
+  border-top: 1px solid var(--mera-green-100);
   padding-top: 12px;
 }
 .mt-demo-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-block: 1px solid #e4e9df;
+  border-block: 1px solid var(--mera-green-100);
   margin-bottom: 24px;
 }
 .mt-demo-metrics > div {
   padding: 18px;
-  border-right: 1px solid #e4e9df;
+  border-right: 1px solid var(--mera-green-100);
 }
 .mt-demo-metrics > div:last-child {
   border-right: 0;
 }
 .mt-demo-metrics span {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mera-muted);
 }
 .mt-demo-metrics strong {
@@ -1224,7 +1205,7 @@
   margin-top: 10px;
 }
 .mt-demo-scene h4 {
-  font-size: 12px;
+  font-size: 13px;
   margin: 18px 0;
 }
 .mt-demo-attention {
@@ -1245,11 +1226,11 @@
 }
 .mt-demo-attention strong {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
 }
 .mt-demo-attention span {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 5px;
   color: var(--mera-muted);
 }
@@ -1261,7 +1242,7 @@
   font-weight: 600;
 }
 .mt-demo-caption p {
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 6px;
 }
 .mt-demo-compact {
@@ -1274,7 +1255,7 @@
 }
 .mt-demo-compact .mt-demo-controls button {
   padding: 8px;
-  font-size: 10px;
+  font-size: 13px;
   min-height: 38px;
 }
 .mt-demo-compact .mt-demo-controls button svg {
@@ -1300,18 +1281,18 @@
   display: grid;
   grid-template-columns: 55px minmax(0, 1fr);
   gap: 12px;
-  border-top: 1px solid #e4e9df;
+  border-top: 1px solid var(--mera-green-100);
   padding: 14px 0;
 }
 .mt-demo-compact .mt-demo-menu-items article > span {
-  font-size: 8px;
+  font-size: 13px;
   margin: 2px 0 0;
 }
 .mt-demo-compact .mt-demo-menu-items strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mt-demo-compact .mt-demo-menu-items p {
-  font-size: 10px;
+  font-size: 13px;
   margin-top: 4px;
 }
 .mt-demo-compact .mt-demo-title {
@@ -1329,7 +1310,7 @@
 .mt-demo-compact .mt-demo-order-list p {
   grid-row: 2;
   grid-column: 1/-1;
-  font-size: 11px;
+  font-size: 13px;
 }
 .mt-demo-compact .mt-demo-status {
   grid-column: 2;
@@ -1429,7 +1410,7 @@
     gap: 10px;
   }
   .mt-demo-compact .mt-demo-controls button {
-    font-size: 9px;
+    font-size: 13px;
   }
   .mt-demo-compact .mt-demo-controls button svg {
     display: none;
@@ -1449,11 +1430,9 @@
     background: transparent;
     color: var(--mera-ink);
     border: 1px solid var(--mera-border);
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     font:
-      500 12px Inter,
-      Arial,
-      sans-serif;
+      500 12px var(--mera-sans);
   }
   .mt-mobile-toggle svg {
     width: 18px;
@@ -1475,7 +1454,7 @@
     background: var(--mera-paper);
     border: 1px solid var(--mera-border);
     z-index: 10;
-    box-shadow: 0 16px 30px #152b2412;
+    box-shadow: 0 16px 30px color-mix(in srgb, var(--mera-green-900) 7.06%, transparent);
   }
   .mt-header nav > div {
     flex-direction: column;
@@ -1502,7 +1481,7 @@
     justify-self: center;
   }
   .mt-demo-compact .mt-demo-controls button {
-    font-size: 11px;
+    font-size: 13px;
     padding: 10px;
   }
   .mt-demo-compact .mt-demo-controls button svg {
@@ -1544,11 +1523,11 @@
     font-size: 32px;
   }
   .mera-marketing .eyebrow {
-    font-size: 9px;
+    font-size: 13px;
     margin-bottom: 18px;
   }
   .mt-company-brand > span:last-child {
-    font-size: 11px;
+    font-size: 13px;
   }
   .mt-company-brand .mera-brand {
     width: 88px;
@@ -1563,7 +1542,7 @@
     margin-top: 22px;
     padding-top: 20px;
     gap: 12px;
-    font-size: 9px;
+    font-size: 13px;
   }
   .mt-home-hero {
     padding-block: 36px 44px;
@@ -1585,7 +1564,7 @@
     margin-bottom: 0;
   }
   .mt-company-statement p:last-child {
-    font-size: 14px;
+    font-size: 15px;
   }
   .mt-section {
     padding-block: 48px;
@@ -1600,7 +1579,7 @@
   }
   .mt-heading-row > p {
     justify-self: start;
-    font-size: 14px;
+    font-size: 15px;
   }
   .mt-offering-rows article {
     grid-template-columns: 26px minmax(0, 1fr);
@@ -1705,7 +1684,7 @@
     font-size: 16px;
   }
   .mt-qr-journey li p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .mt-service-modes {
     grid-template-columns: 1fr;
@@ -1759,7 +1738,7 @@
     gap: 0;
   }
   .mt-about-principle p:last-child {
-    font-size: 14px;
+    font-size: 15px;
     margin: 0;
   }
   .mt-contact-choices {
@@ -1795,7 +1774,7 @@
   }
   .mt-demo-controls button,
   .mt-demo-compact .mt-demo-controls button {
-    font-size: 10px;
+    font-size: 13px;
     padding: 10px;
   }
   .mt-demo-controls button svg {
@@ -1826,18 +1805,18 @@
     display: grid;
     grid-template-columns: 55px minmax(0, 1fr);
     gap: 10px;
-    border-top: 1px solid #e4e9df;
+    border-top: 1px solid var(--mera-green-100);
     padding: 15px 0;
   }
   .mt-demo-menu-items article > span {
-    font-size: 8px;
+    font-size: 13px;
     margin: 2px 0 0;
   }
   .mt-demo-menu-items strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .mt-demo-menu-items p {
-    font-size: 10px;
+    font-size: 13px;
     margin-top: 5px;
   }
   .mt-demo-title {
@@ -1884,7 +1863,7 @@
     padding: 12px 8px;
   }
   .mt-demo-metrics span {
-    font-size: 9px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1910,14 +1889,14 @@
   border-block: 1px solid var(--mera-border);
 }
 .mt-product-jump a {
-  font-size: 12px;
+  font-size: 13px;
   min-height: 44px;
   display: flex;
   align-items: center;
 }
 .mt-commercial-section {
   padding-block: 64px;
-  background: #edf0e7;
+  background: var(--mera-green-50);
 }
 .mt-commercial-section h2 {
   margin-bottom: 20px;
@@ -1925,7 +1904,7 @@
 .mt-commercial-section p {
   line-height: 1.8;
   color: var(--mera-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 .mt-commercial-section .primary {
   margin-top: 20px;
@@ -1937,7 +1916,7 @@
   border-bottom: 1px solid var(--mera-border);
 }
 .mt-readiness-list article > span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mera-muted);
   padding-top: 3px;
 }
@@ -1955,6 +1934,6 @@
   .mera-marketing .mt-commercial-note h2 {
     font-size: 20px;
     line-height: 1.25;
-    letter-spacing: -0.025em;
+    letter-spacing: 0;
   }
 }

@@ -62,10 +62,10 @@ const proof = (status = "not_found", extra = {}) => {
     ...extra,
   };
 };
-const ready = () => screen.findByRole("heading", { name: "H-1 · Service" });
+const ready = () => screen.findByRole("heading", { name: "H-1, Service" });
 const firstForm = () =>
   screen
-    .getByRole("heading", { name: "H-1 · Service" })
+    .getByRole("heading", { name: "H-1, Service" })
     .closest("article")!
     .querySelector("form")!;
 test.afterEach(() => {

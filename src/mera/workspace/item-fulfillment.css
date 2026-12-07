@@ -27,7 +27,7 @@
 .mw-item-handoff-counts {
   padding: 0;
   list-style: none;
-  border-block: 1px solid var(--line, #e9e6e2);
+  border-block: 1px solid var(--line, var(--mera-green-100));
   margin-block: 16px;
 }
 .mw-item-handoff-counts li {
@@ -37,7 +37,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding-block: 12px;
-  border-bottom: 1px solid var(--line, #e9e6e2);
+  border-bottom: 1px solid var(--line, var(--mera-green-100));
 }
 .mw-item-handoff-counts li:last-child {
   border-bottom: 0;
@@ -45,14 +45,14 @@
 .mw-item-handoff-counts span,
 .mw-item-handoff-hint {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
   line-height: 1.5;
 }
 .mw-item-handoff-pending {
   padding: 14px;
-  border: 1px solid var(--line, #e9e6e2);
-  border-radius: 8px;
-  background: #f8f7f4;
+  border: 1px solid var(--line, var(--mera-green-100));
+  border-radius: var(--radius-sm);
+  background: var(--mera-paper);
   margin-block: 14px;
 }
 .mw-item-handoff-pending dl {
@@ -61,8 +61,8 @@
   gap: 12px;
 }
 .mw-item-handoff-pending dt {
-  font-size: 12px;
-  color: #51647d;
+  font-size: 13px;
+  color: var(--mera-info);
 }
 .mw-item-handoff-pending dd {
   margin: 5px 0 0;
@@ -70,12 +70,12 @@
 }
 .mw-item-handoff-error {
   padding: 12px;
-  border-left: 3px solid #a63e36;
-  color: #76302a;
-  background: #fff5f3;
+  border-left: 3px solid var(--mera-danger);
+  color: var(--mera-danger);
+  background: var(--mera-paper);
 }
 .mw-item-handoff :is(button, input, select, summary):focus-visible {
-  outline: 3px solid var(--brand, #2f7df6);
+  outline: 3px solid var(--brand, var(--mera-info));
   outline-offset: 3px;
 }
 @media (max-width: 600px) {

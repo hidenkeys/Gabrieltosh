@@ -76,7 +76,7 @@ test("local dirty format survives saved-format refresh and permission changes; s
     const view = render(<PrintStudio {...props} branchName="Surulere" />);
     await edit();
     const frame = screen.getByTitle("Receipt sample preview");
-    assert.match(frame.getAttribute("srcdoc") || "", /SAMPLE — NOT A SALE/);
+    assert.match(frame.getAttribute("srcdoc") || "", /SAMPLE, NOT A SALE/);
     assert.match(frame.getAttribute("srcdoc") || "", /Surulere/);
     fireEvent.click(
       screen.getByRole("button", { name: "Read latest saved format" }),
@@ -154,7 +154,7 @@ for (const status of [401, 403, 404])
           : Response.json({ error: "Denied" }, { status });
     try {
       render(<PrintStudio {...props} timeZone="Africa/Lagos" />);
-      await screen.findByText("Receipt · Order reference unavailable");
+      await screen.findByText("Receipt, Order reference unavailable");
       assert.ok(screen.getByText("19 Nov 2026, 11:00 · Africa/Lagos"));
       fireEvent.click(
         screen.getByRole("button", { name: "Refresh print jobs" }),

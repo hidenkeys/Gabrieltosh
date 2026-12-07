@@ -7,19 +7,19 @@
  * motion. The basket is the "order ticket" from the marketing site.
  */
 .mera-customer {
-  --mc-paper: #f7f6f0;
-  --mc-bone: #fcfbf6;
-  --mc-ink: #16211c;
-  --mc-muted: #56635c;
-  --mc-line: #e0e4db;
-  --mc-tint: color-mix(in srgb, var(--mc-accent, #83ddf7) 14%, #f7f6f0);
-  --mc-display: "Mera Display", "Instrument Sans", system-ui, sans-serif;
-  --mc-text: "Mera Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mc-paper: var(--mera-paper);
+  --mc-bone: var(--mera-surface);
+  --mc-ink: var(--mera-green-900);
+  --mc-muted: var(--mera-muted);
+  --mc-line: var(--mera-green-100);
+  --mc-tint: color-mix(in srgb, var(--mc-accent, var(--mera-line)) 14%, var(--mera-paper));
+  --mc-display: var(--mera-sans);
+  --mc-text: var(--mera-sans);
   --mc-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --mc-move: cubic-bezier(0.25, 1, 0.5, 1);
   background: var(--mc-paper);
   color: var(--mc-ink);
-  font-family: var(--mc-text);
+  font-family: var(--mera-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -51,21 +51,21 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--mc-bone) 88%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
+  background: var(--mc-bone);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border-bottom: 1px solid var(--mc-line);
 }
 .mera-customer .mc-brand {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .mera-customer .mc-brand small {
   display: block;
-  font-family: var(--mc-text);
+  font-family: var(--mera-sans);
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0;
   color: var(--mc-muted);
 }
@@ -82,10 +82,10 @@
   border-bottom: 1px solid var(--mc-line);
 }
 .mera-customer .mc-hero h1 {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: clamp(2.5rem, 6vw, 4.25rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   line-height: 0.98;
   margin: 0 0 10px;
   color: var(--mc-ink);
@@ -103,7 +103,7 @@
   width: 132px;
   height: 96px;
   flex-basis: 132px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
 }
 
 /* ---- Service tabs: one segmented control, the active segment in the venue's colour ---- */
@@ -112,7 +112,7 @@
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--mc-ink) 6%, var(--mc-paper));
   margin-bottom: 20px;
   max-width: 100%;
@@ -120,7 +120,7 @@
 .mera-customer nav.mc-tabs button {
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--mc-ink);
   font-size: 0.9375rem;
@@ -128,7 +128,7 @@
 }
 .mera-customer nav.mc-tabs button[aria-pressed="true"] {
   background: var(--mc-primary, var(--mc-ink));
-  color: var(--mc-primary-foreground, #fff);
+  color: var(--mc-primary-foreground, var(--mera-surface));
   box-shadow: 0 2px 10px
     color-mix(in srgb, var(--mc-primary, var(--mc-ink)) 28%, transparent);
 }
@@ -142,7 +142,7 @@
 .mera-customer .mc-search {
   min-height: 48px;
   border: 1.5px solid var(--mc-line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--mc-bone);
   font-size: 1rem;
   transition:
@@ -150,9 +150,9 @@
     box-shadow 220ms var(--mc-move);
 }
 .mera-customer .mc-search:focus {
-  border-color: var(--mc-link, var(--mc-primary, #1558c9));
+  border-color: var(--mc-link, var(--mc-primary, var(--mera-info)));
   box-shadow: 0 0 0 4px
-    color-mix(in srgb, var(--mc-link, #1558c9) 14%, transparent);
+    color-mix(in srgb, var(--mc-link, var(--mera-info)) 14%, transparent);
   outline: none;
 }
 .mera-customer .mc-search:focus-visible {
@@ -161,7 +161,7 @@
 .mera-customer .mc-categories button {
   min-height: 40px;
   border: 1.5px solid var(--mc-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mc-bone);
   font-size: 0.875rem;
   font-weight: 600;
@@ -184,7 +184,7 @@
 }
 .mera-customer .mc-product {
   border: 1px solid var(--mc-line);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   background: var(--mc-bone);
   box-shadow: none;
   transition:
@@ -200,25 +200,25 @@
   isolation: isolate;
 }
 .mera-customer .mc-product h3 {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: 1rem;
   font-weight: 650;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   line-height: 1.25;
 }
 .mera-customer .mc-product p {
   color: var(--mc-muted);
 }
 .mera-customer .mc-product .mc-price {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: 1.0625rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: var(--mc-ink);
   font-variant-numeric: tabular-nums;
 }
 .mera-customer .mc-product button {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-weight: 650;
   min-height: 46px;
 }
@@ -244,7 +244,7 @@
 /* ---- The basket is the guest's order ticket ---- */
 .mera-customer .mc-cart {
   border: 1px solid var(--mc-line);
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   background: var(--mc-bone);
   padding: 22px 22px 24px;
   box-shadow: 0 24px 40px -30px
@@ -263,10 +263,10 @@
   margin-bottom: 4px;
 }
 .mera-customer .mc-basket-heading h2 {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 /* Perforation between the ticket's header and its contents. */
 .mera-customer .mc-basket-heading::after {
@@ -302,7 +302,7 @@
   display: inline-block;
   min-width: 2.2ch;
   padding: 4px 11px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mc-tint);
   color: var(--mc-ink);
   font-size: 0.8125rem;
@@ -311,10 +311,10 @@
   animation: mc-bump 380ms var(--mc-enter);
 }
 .mera-customer .mc-cart h3 {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: 1rem;
   font-weight: 650;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .mera-customer .mc-checkout-items,
 .mera-customer .mc-checkout-review {
@@ -324,7 +324,7 @@
   margin: 8px 0 0;
   padding: 16px;
   border: 1.5px dashed var(--mc-line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   color: var(--mc-muted);
   font-size: 0.9375rem;
   text-align: center;
@@ -332,7 +332,7 @@
 .mera-customer .mc-line {
   border-bottom: 1px dashed var(--mc-line);
   padding: 14px 0;
-  animation: mc-line-in 320ms var(--mc-enter);
+  animation: none;
 }
 .mera-customer .mc-line strong {
   font-size: 0.9375rem;
@@ -342,7 +342,7 @@
   gap: 4px;
 }
 .mera-customer .mc-line-controls button {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--mc-ink) 7%, var(--mc-paper));
   font-size: 1.125rem;
   font-weight: 600;
@@ -354,7 +354,7 @@
   font-variant-numeric: tabular-nums;
 }
 .mera-customer .mc-line-controls b {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
@@ -367,17 +367,17 @@
 }
 .mera-customer .mc-checkout-details legend,
 .mera-customer .mc-panel legend {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-weight: 650;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .mera-customer .mc-panel input,
 .mera-customer .mc-panel select,
 .mera-customer .mc-panel textarea {
   min-height: 46px;
   border: 1.5px solid var(--mc-line);
-  border-radius: 12px;
-  background: #fff;
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
   font-size: 1rem;
   transition:
     border-color 180ms ease,
@@ -389,9 +389,9 @@
 .mera-customer .mc-panel input:focus,
 .mera-customer .mc-panel select:focus,
 .mera-customer .mc-panel textarea:focus {
-  border-color: var(--mc-link, var(--mc-primary, #1558c9));
+  border-color: var(--mc-link, var(--mc-primary, var(--mera-info)));
   box-shadow: 0 0 0 4px
-    color-mix(in srgb, var(--mc-link, #1558c9) 14%, transparent);
+    color-mix(in srgb, var(--mc-link, var(--mera-info)) 14%, transparent);
   outline: none;
 }
 .mera-customer .mc-panel label {
@@ -401,9 +401,9 @@
 }
 .mera-customer .mc-total {
   align-items: baseline;
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: 1.5rem;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .mera-customer .mc-total span:last-child {
@@ -412,10 +412,10 @@
 .mera-customer .mc-cart .mc-primary,
 .mera-customer .mc-primary {
   min-height: 52px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 1rem;
   font-weight: 650;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
 }
 .mera-customer .mc-primary:disabled {
   background: color-mix(in srgb, var(--mc-ink) 12%, var(--mc-paper));
@@ -430,7 +430,7 @@
   }
 }
 .mera-customer .mc-secondary {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border-color: var(--mc-line) !important;
   background: var(--mc-bone);
   min-height: 44px;
@@ -440,13 +440,13 @@
 /* ---- Panels on the other tabs (orders, reservations, help) ---- */
 .mera-customer .mc-panel {
   border: 1px solid var(--mc-line);
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   background: var(--mc-bone);
 }
 .mera-customer .mc-panel h2 {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .mera-customer .mc-state {
   background: var(--mc-tint);
@@ -454,7 +454,7 @@
   font-weight: 650;
 }
 .mera-customer .mc-alert {
-  border-radius: 16px;
+  border-radius: var(--radius-md);
 }
 .mera-customer .mc-footer {
   color: var(--mc-muted);
@@ -472,11 +472,11 @@
 .mera-customer .mc-tracking-panel > p > b {
   padding: 6px 14px;
   border: 1.5px dashed var(--mc-ink);
-  border-radius: 10px;
-  font-family: var(--mc-display);
+  border-radius: var(--radius-md);
+  font-family: var(--mera-sans);
   font-size: 1.375rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--mc-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -495,26 +495,26 @@
   border-radius: 50%;
   background: var(--mc-primary, var(--mc-ink));
   box-shadow: 0 0 0 0
-    color-mix(in srgb, var(--mc-primary, #1558c9) 55%, transparent);
+    color-mix(in srgb, var(--mc-primary, var(--mera-info)) 55%, transparent);
   animation: mc-live 2.4s ease-out infinite;
 }
 .mera-customer .mc-receipt {
   margin: 16px 0;
   padding: 20px;
   border: 1px solid var(--mc-line);
-  border-radius: 16px;
-  background: #fff;
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
 }
 .mera-customer .mc-receipt h3 {
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin: 0 0 6px;
 }
 .mera-customer .mc-receipt .mc-line {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 12px;
   border-bottom: 1px dashed var(--mc-line);
 }
@@ -529,7 +529,7 @@
   grid-row: 1 / span 2;
   align-self: center;
   margin: 0;
-  font-family: var(--mc-display);
+  font-family: var(--mera-sans);
   font-weight: 650;
   color: var(--mc-ink);
   font-variant-numeric: tabular-nums;
@@ -588,16 +588,16 @@
   background: color-mix(in srgb, var(--mc-ink) 52%, transparent);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
-  animation: mc-fade 200ms ease-out;
+  animation: none;
 }
 .mera-customer .mc-modal {
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   background: var(--mc-bone);
-  animation: mc-rise 340ms var(--mc-enter);
+  animation: none;
 }
 .mera-customer .mc-modal h2 {
-  font-family: var(--mc-display);
-  letter-spacing: -0.03em;
+  font-family: var(--mera-sans);
+  letter-spacing: 0;
 }
 
 /* ---- Mobile: a floating basket pill replaces the fixed bar ---- */
@@ -610,10 +610,10 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     width: 100%;
-    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, var(--mera-ink) 88%, transparent);
+    mask-image: linear-gradient(90deg, var(--mera-ink) 88%, transparent);
   }
   .mera-customer nav.mc-tabs::-webkit-scrollbar {
     display: none;
@@ -640,25 +640,25 @@
     background: transparent;
     border: 0;
     box-shadow: none;
-    animation: mc-rise 420ms var(--mc-enter) 200ms backwards;
+    animation: none;
   }
   .mera-customer .mc-mobile-basket button {
     min-height: 56px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 0 22px;
     background: var(--mc-primary, var(--mc-ink));
-    color: var(--mc-primary-foreground, #fff);
+    color: var(--mc-primary-foreground, var(--mera-surface));
     box-shadow:
       0 18px 30px -12px
         color-mix(in srgb, var(--mc-primary, var(--mc-ink)) 60%, transparent),
       0 2px 6px color-mix(in srgb, var(--mc-ink) 20%, transparent);
-    font-family: var(--mc-display);
+    font-family: var(--mera-sans);
     font-weight: 650;
   }
   .mera-customer .mc-mobile-basket small {
     color: inherit;
     opacity: 0.78;
-    font-family: var(--mc-text);
+    font-family: var(--mera-sans);
   }
   .mera-customer .mc-mobile-basket strong {
     animation: mc-bump 380ms var(--mc-enter);
@@ -670,7 +670,7 @@
 
 /* ---- The one page-load moment: the venue's name and tagline rise in ---- */
 .mera-customer .mc-hero > div > * {
-  animation: mc-rise 640ms var(--mc-enter) backwards;
+  animation: none;
 }
 .mera-customer .mc-hero > div > :nth-child(2) {
   animation-delay: 70ms;
@@ -679,28 +679,14 @@
   animation-delay: 130ms;
 }
 
-@keyframes mc-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-@keyframes mc-fade {
-  from {
-    opacity: 0;
-  }
-}
+
+
 @keyframes mc-bump {
   40% {
     transform: scale(1.18);
   }
 }
-@keyframes mc-line-in {
-  from {
-    opacity: 0;
-    transform: translateX(-8px);
-  }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .mera-customer *,
@@ -762,7 +748,7 @@
   min-height: 112px;
   text-align: left;
   border: 1px solid var(--mc-line);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--mc-bone);
   color: var(--mc-ink);
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -788,13 +774,13 @@
   min-height: 44px;
   padding: 8px 13px;
   border: 1px solid var(--mc-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mc-bone);
   color: var(--mc-ink);
 }
 .mera-customer .mc-note-presets button[aria-pressed="true"] {
   background: var(--mc-primary);
-  color: var(--mc-primary-foreground, #fff);
+  color: var(--mc-primary-foreground, var(--mera-surface));
   border-color: var(--mc-primary);
 }
 .mera-customer .mc-feedback-stars {
@@ -813,7 +799,7 @@
   place-items: center;
   width: 48px;
   min-height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 .mera-customer .mc-feedback-stars input {
@@ -846,7 +832,7 @@
   margin: 5px 7px 5px 0;
   padding: 10px 15px;
   border: 1px solid var(--mc-line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--mc-bone);
   cursor: pointer;
   max-width: 100%;
@@ -860,7 +846,7 @@
 .mera-customer .mc-option-chips .mc-modifier:has(input:checked) {
   background: var(--mc-primary);
   border-color: var(--mc-primary);
-  color: var(--mc-primary-foreground, #fff);
+  color: var(--mc-primary-foreground, var(--mera-surface));
 }
 .mera-customer .mc-option-chips .mc-modifier:has(input:checked) small {
   color: inherit;
@@ -882,7 +868,7 @@
   flex: 1;
 }
 .mera-customer .mc-line-controls .mi-stepper > label {
-  font-size: 0.75rem;
+  font-size: 13px;
   color: var(--mc-muted);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -944,7 +930,7 @@
   margin-bottom: 8px;
 }
 
-.mc-kind-badge { display: inline-block; font-size: .8rem; margin: 4px 8px 4px 0; padding: 3px 8px; border: 1px solid var(--mc-line); border-radius: 10px; background: var(--mc-tint); color: var(--mc-ink); font-weight: 650; }
+.mc-kind-badge { display: inline-block; font-size: 13px; margin: 4px 8px 4px 0; padding: 3px 8px; border: 1px solid var(--mc-line); border-radius: var(--radius-md); background: var(--mc-tint); color: var(--mc-ink); font-weight: 650; }
 .mc-item-contents { padding-left: 20px; font-size: .9rem; }
 .mc-preview-bar { position: sticky; top: 0; z-index: 20; padding: 12px; text-align: center; background: var(--mc-paper); color: var(--mc-primary); border-bottom: 1px solid var(--mc-line); font-weight: 650; }
 
@@ -968,19 +954,19 @@
 .mera-customer[style*="--mc-surface-ink"] .mc-primary { background: var(--mc-primary); color: var(--mc-primary-foreground); }
 .mera-customer[style*="--mc-surface-ink"] .mc-photo-placeholder { background: var(--mc-tint); color: var(--mc-ink); }
 .mera-customer[style*="--mc-surface-ink"] a { color: var(--mc-link); }
-.mera-guest-preview { box-sizing: border-box; width: 100%; max-width: 370px; min-height: 0; padding: 16px; border: 7px solid var(--mc-ink); border-radius: 36px; overflow: hidden; margin-inline: auto; }
-.mera-guest-preview .mgp-browser { text-align: center; overflow-wrap: anywhere; font-size: 12px; padding: 8px; background: var(--mc-bone); color: var(--mc-surface-ink, var(--mc-ink)); border-radius: 20px; }
-.mera-guest-preview .mgp-cover { width: 100%; height: 100px; object-fit: cover; margin-top: 12px; border-radius: 14px; }
+.mera-guest-preview { box-sizing: border-box; width: 100%; max-width: 370px; min-height: 0; padding: 16px; border: 7px solid var(--mc-ink); border-radius: var(--radius-md); overflow: hidden; margin-inline: auto; }
+.mera-guest-preview .mgp-browser { text-align: center; overflow-wrap: anywhere; font-size: 13px; padding: 8px; background: var(--mc-bone); color: var(--mc-surface-ink, var(--mc-ink)); border-radius: var(--radius-md); }
+.mera-guest-preview .mgp-cover { width: 100%; height: 100px; object-fit: cover; margin-top: 12px; border-radius: var(--radius-md); }
 .mera-guest-preview .mgp-logo { max-width: 60px; max-height: 50px; object-fit: contain; }
 .mera-guest-preview .mc-hero { margin: 16px 0; padding-bottom: 12px; }
 .mera-guest-preview .mc-hero h2 { color: var(--mc-ink); font-size: 24px; margin: 0; }
-.mera-guest-preview .mc-hero p { font-size: 14px; }
+.mera-guest-preview .mc-hero p { font-size: 15px; }
 .mera-guest-preview .mc-categories { display: flex; gap: 8px; }
 .mera-guest-preview .mgp-items { display: grid; gap: 10px; margin-block: 14px; }
 .mera-guest-preview .mc-product { display: flex; align-items: center; justify-content: space-between; padding: 12px; }
 .mera-guest-preview .mc-product h3 { margin: 0 0 6px; }
 .mera-guest-preview .mc-product button { min-width: 44px; min-height: 44px; }
-.mera-guest-preview .mgp-cart { display: flex; justify-content: space-between; gap: 10px; padding: 16px; border-radius: 18px; background: var(--mc-primary); color: var(--mc-primary-foreground); font-size: 14px; }
+.mera-guest-preview .mgp-cart { display: flex; justify-content: space-between; gap: 10px; padding: 16px; border-radius: var(--radius-md); background: var(--mc-primary); color: var(--mc-primary-foreground); font-size: 15px; }
 
 .mera-customer[style*="--mc-surface-ink"] .mc-product p { color: var(--mc-surface-muted, var(--mc-muted)); }
 .mera-customer[style*="--mc-surface-ink"] :is(.mc-menu-empty, .mc-modal-actions, .mc-receipt, .mc-customization-dialog, .mc-session, .mc-consent, .mc-help article) { background: var(--mc-bone); color: var(--mc-surface-ink, var(--mc-ink)); border-color: var(--mc-line); }
@@ -1036,7 +1022,7 @@
   height: 76px;
   flex: 0 0 76px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 .mera-customer .mc-compact-product h3 {
   margin: 0 0 4px;
@@ -1187,7 +1173,7 @@
   margin: 0;
 }
 .mera-customer .mc-compact-product > div > button.mc-primary {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 14px;
   font-size: 1.25rem;
 }
@@ -1197,3 +1183,5 @@
   justify-self: start;
   min-height: 36px;
 }
+
+.mc-powered { padding: 24px; text-align: center; font-size: 13px; }

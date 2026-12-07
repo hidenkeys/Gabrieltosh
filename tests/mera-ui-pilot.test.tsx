@@ -305,7 +305,7 @@ test("date reports reject a different business date and recover without relabeli
     assert.match(error.textContent || "", /different trading day/);
     assert.equal(
       screen.queryByRole("heading", {
-        name: "Trading day detail · 18 Nov 2026",
+        name: "Trading day detail, 18 Nov 2026",
       }),
       null,
     );
@@ -313,7 +313,7 @@ test("date reports reject a different business date and recover without relabeli
       screen.getByRole("button", { name: "Load date report" }).closest("form")!,
     );
     await screen.findByRole("heading", {
-      name: "Trading day detail · 17 Nov 2026",
+      name: "Trading day detail, 17 Nov 2026",
     });
     assert.equal(screen.queryByRole("alert"), null);
   } finally {

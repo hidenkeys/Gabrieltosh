@@ -10,7 +10,7 @@
   margin-bottom: 8px;
 }
 .mera-customer .mc-help-heading p {
-  color: #51647d;
+  color: var(--mera-info);
   line-height: 1.6;
 }
 .mera-customer .mc-help-layout {
@@ -47,7 +47,7 @@
 }
 .mera-customer .mc-help-hint {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
   margin-block: 0;
   line-height: 1.5;
 }
@@ -57,7 +57,7 @@
   min-height: 44px;
 }
 .mera-customer .mc-help button:focus-visible {
-  outline: 3px solid var(--mc-link, #2f7df6);
+  outline: 3px solid var(--mc-link, var(--mera-info));
   outline-offset: 3px;
 }
 .mera-customer .mc-help-history > header {
@@ -69,15 +69,15 @@
 }
 .mera-customer .mc-help-history > header p {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
   line-height: 1.5;
 }
 .mera-customer .mc-help-history article {
   margin-top: 12px;
   padding: 16px;
-  border: 1px solid #e9e6e2;
-  border-radius: 10px;
-  background: #fffefa;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-md);
+  background: var(--mera-surface);
 }
 .mera-customer .mc-help-history article header {
   display: flex;
@@ -92,18 +92,18 @@
 }
 .mera-customer .mc-help-status {
   padding: 5px 8px;
-  border: 1px solid #e9e6e2;
-  border-radius: 6px;
-  font-size: 12px;
-  color: #111b2f;
-  background: #f8f7f4;
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--mera-info);
+  background: var(--mera-paper);
 }
 .mera-customer .mc-help-topic {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mera-customer .mc-help-reply {
-  border-left: 3px solid var(--mc-link, #2f7df6);
+  border-left: 3px solid var(--mc-link, var(--mera-info));
   padding-left: 12px;
   margin-top: 14px;
 }
@@ -120,9 +120,9 @@
 .mera-customer .mc-help-privacy,
 .mera-customer .mc-help-empty {
   padding: 14px;
-  background: #f8f7f4;
-  border: 1px solid #e9e6e2;
-  border-radius: 8px;
+  background: var(--mera-paper);
+  border: 1px solid var(--mera-green-100);
+  border-radius: var(--radius-sm);
   line-height: 1.6;
 }
 .mera-customer .mc-help-pending dl > div {
@@ -130,7 +130,7 @@
 }
 .mera-customer .mc-help-pending dt {
   font-size: 13px;
-  color: #51647d;
+  color: var(--mera-info);
 }
 .mera-customer .mc-help-pending dd {
   margin: 4px 0 0;
@@ -138,9 +138,9 @@
 }
 .mera-customer .mc-help-error {
   padding: 12px 14px;
-  border-left: 3px solid #a63e36;
-  background: #fff5f3;
-  color: #76302a;
+  border-left: 3px solid var(--mera-danger);
+  background: var(--mera-paper);
+  color: var(--mera-danger);
   line-height: 1.5;
 }
 @media (max-width: 800px) {
@@ -148,7 +148,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .mera-customer .mc-help-history {
-    border-top: 1px solid #e9e6e2;
+    border-top: 1px solid var(--mera-green-100);
     padding-top: 22px;
   }
 }
@@ -172,12 +172,12 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--mc-link, #1558c9);
+    color: var(--mc-link, var(--mera-info));
     font-weight: 600;
   }
   .mera-customer .mc-help-replies-link:focus-visible,
   .mera-customer #mc-help-requests-heading:focus-visible {
-    outline: 3px solid var(--mc-link, #2f7df6);
+    outline: 3px solid var(--mc-link, var(--mera-info));
     outline-offset: 3px;
   }
 }
