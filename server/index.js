@@ -3,7 +3,7 @@ import https from "node:https";
 import { existsSync } from "node:fs";
 import express from "express";
 import { createApp, errorHandler } from "./app.js";
-import { guestMenuHtml } from "./mera/public-branding.js";
+import { guestMenuHtml, meraSiteHtml } from "./mera/public-branding.js";
 import { query, migrate } from "./db.js";
 import { seed, createAdmin } from "./seed.js";
 import { validateMeraRuntime } from "./mera-security.js";
@@ -31,6 +31,7 @@ if (existsSync("dist/index.html")) {
     if (process.env.MERA_ENABLED === "true") {
       try {
         html = await guestMenuHtml(indexTemplate, req, { query });
+        if (html === indexTemplate) html = meraSiteHtml(indexTemplate, req);
       } catch (error) {
         // Venue metadata is a nicety; the menu must still load without it.
         console.error("Guest menu metadata unavailable", error?.message);

@@ -113,3 +113,27 @@ export async function guestMenuHtml(template, req, db) {
     )
     .replace("</head>", () => tags + "</head>");
 }
+const PRODUCT_PAGES = {
+  qr: ["Mera QR, MeraTech", "QR menus, ordering and kitchen tickets for venues."],
+  travel: ["MeraTravel Suite, MeraTech", "Software for travel businesses, from MeraTech."],
+  consulting: ["MeraTech Consultancy", "Software built around your business, from MeraTech."],
+};
+const SITE_PAGE = ["MeraTech", "Products and software for hospitality, travel and business."];
+// Server-rendered head for MeraTech's own pages, so link previews never show the store template.
+export function meraSiteHtml(template, req) {
+  const host = resolveMeraHost(req.hostname, process.env.MERA_ROOT_DOMAIN);
+  let page = null;
+  if (host?.surface === "product" && req.path === "/") page = PRODUCT_PAGES[host.product];
+  else if (/^\/mera(?:\/|$)/.test(req.path) && !/^\/mera\/(?:menu|store)\//.test(req.path))
+    page = req.path.startsWith("/mera/workspace") ? ["Workspace, Mera", SITE_PAGE[1]] : SITE_PAGE;
+  if (!page) return template;
+  const [title, description] = page;
+  const meta = (property, value) =>
+    `<meta property="${property}" content="${escapeHtml(value)}">`;
+  const tags = `<title>${escapeHtml(title)}</title><link rel="icon" href="/mera-icon.svg">${meta("og:title", title)}${meta("og:description", description)}${meta("og:type", "website")}`;
+  return template
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, "")
+    .replace(/<link\b(?=[^>]*\brel=["']icon["'])[^>]*>/gi, "")
+    .replace(/<meta\b(?=[^>]*property=["']og:)[^>]*>/gi, "")
+    .replace("</head>", () => tags + "</head>");
+}

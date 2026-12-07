@@ -167,3 +167,22 @@ test("host branding returns only the public name, logo and primary for a publish
     else process.env.MERA_ROOT_DOMAIN = oldDomain;
   }
 });
+
+test("MeraTech pages and product hosts get their own head, never the store template", async () => {
+  const { meraSiteHtml } = await import("../server/mera/public-branding.js");
+  const previous = process.env.MERA_ROOT_DOMAIN;
+  process.env.MERA_ROOT_DOMAIN = "meratechnologies.com";
+  const template = '<html><head><title>Bing Chun Surulere · Store workspace</title><link rel="icon" href="/brand/brand-logo.png" /></head><body></body></html>';
+  try {
+    const qr = meraSiteHtml(template, { hostname: "qr.meratechnologies.com", path: "/" });
+    assert.match(qr, /<title>Mera QR, MeraTech<\/title>/);
+    assert.match(qr, /href="\/mera-icon.svg"/);
+    assert.doesNotMatch(qr, /Bing Chun/);
+    const home = meraSiteHtml(template, { hostname: "meratechnologies.com", path: "/mera/" });
+    assert.match(home, /<title>MeraTech<\/title>/);
+    assert.equal(meraSiteHtml(template, { hostname: "meratechnologies.com", path: "/mera/menu/oak-ember/x" }), template);
+    assert.equal(meraSiteHtml(template, { hostname: "oak-ember.meratechnologies.com", path: "/" }), template);
+  } finally {
+    if (previous === undefined) delete process.env.MERA_ROOT_DOMAIN; else process.env.MERA_ROOT_DOMAIN = previous;
+  }
+});
