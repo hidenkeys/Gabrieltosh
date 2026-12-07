@@ -180,16 +180,63 @@ const guestScreenshots = [
   [
     "oak-ember-added-phone.jpg",
     "Oak & Ember menu with selected dishes and quantity controls",
+    "Pick dishes",
+    "Photos, prices and one tap to add.",
   ],
   [
     "oak-ember-basket-phone.jpg",
     "Oak & Ember basket with chosen items and order total",
+    "Check the basket",
+    "Change quantities, add a note, send it to the table.",
   ],
   [
     "pulse-menu-phone.jpg",
     "Pulse drinks menu inviting guests to order with their waiter",
+    "Browse only, when you prefer",
+    "Turn ordering off and guests still see the full menu.",
   ],
 ];
+// A drawn table card, not a real code: it marks where the guest starts.
+const cardSize = 21;
+const cardCells = (() => {
+  const cells: [number, number][] = [];
+  let seed = 7;
+  for (let y = 0; y < cardSize; y++)
+    for (let x = 0; x < cardSize; x++) {
+      const finder =
+        (x < 8 && y < 8) || (x >= cardSize - 8 && y < 8) || (x < 8 && y >= cardSize - 8);
+      if (finder) continue;
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      if ((seed >> 16) & 1) cells.push([x, y]);
+    }
+  return cells;
+})();
+function TableCard() {
+  const finders: [number, number][] = [
+    [0, 0],
+    [cardSize - 7, 0],
+    [0, cardSize - 7],
+  ];
+  return (
+    <div className="mx-table-card" aria-hidden="true">
+      <span className="mx-table-card-venue">Oak &amp; Ember</span>
+      <svg viewBox={`0 0 ${cardSize} ${cardSize}`} focusable="false">
+        {finders.map(([x, y]) => (
+          <g key={`${x}-${y}`}>
+            <rect x={x} y={y} width="7" height="7" />
+            <rect x={x + 1} y={y + 1} width="5" height="5" className="gap" />
+            <rect x={x + 2} y={y + 2} width="3" height="3" />
+          </g>
+        ))}
+        {cardCells.map(([x, y]) => (
+          <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
+        ))}
+      </svg>
+      <strong>Table 1</strong>
+      <span>Scan to see the menu</span>
+    </div>
+  );
+}
 function GuestScreen({
   file,
   alt,
@@ -236,11 +283,15 @@ function QRProduct() {
             </a>
           </div>
         </div>
-        <GuestScreen
-          file="oak-ember-menu-scrolled-phone.jpg"
-          alt="Oak & Ember guest menu showing food photos, dishes and prices"
-          hero
-        />
+        <figure className="mx-hero-scene">
+          <TableCard />
+          <GuestScreen
+            file="oak-ember-menu-scrolled-phone.jpg"
+            alt="Oak & Ember guest menu showing food photos, dishes and prices"
+            hero
+          />
+          <figcaption>Table 1 at Oak &amp; Ember, one of our sample venues.</figcaption>
+        </figure>
       </section>
       <nav className="mx-jump mt-container" aria-label="Mera QR page sections">
         <a href="#experience">Walkthrough</a>
@@ -256,11 +307,15 @@ function QRProduct() {
           <h2>From the menu to the basket</h2>
           <p>Guests browse dishes, choose quantities and review their order.</p>
         </div>
-        <div className="mx-screenshot-grid">
-          {guestScreenshots.map(([file, alt]) => (
-            <GuestScreen key={file} file={file} alt={alt} />
+        <ol className="mx-screenshot-grid">
+          {guestScreenshots.map(([file, alt, title, text]) => (
+            <li key={file}>
+              <GuestScreen file={file} alt={alt} />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
         <p className="mt-small-note">Screens from our sample venues.</p>
         <img
           className="mx-real-desktop"

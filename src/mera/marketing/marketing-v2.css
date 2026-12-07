@@ -182,7 +182,7 @@
 }
 .mx-qr-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;
   align-items: center;
   padding-block: 64px;
@@ -195,17 +195,104 @@
   border: 1px solid var(--mera-line);
   border-radius: var(--radius-md);
 }
-.mx-qr-hero > img {
-  max-height: 560px;
-  width: auto;
-  max-width: 100%;
-  justify-self: center;
+/* Hero scene: the table card the guest scans, and the menu it opens. */
+.mx-hero-scene {
+  position: relative;
+  margin: 0;
+  min-height: 560px;
+  padding: 40px 32px 56px;
+  background: var(--mera-green-900);
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: end;
+  gap: 24px;
+  overflow: hidden;
+}
+.mx-hero-scene .mx-real-phone {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  width: 100%;
+  max-width: 260px;
+  justify-self: end;
+  border-color: var(--mera-green-700);
+  box-shadow: 0 24px 48px -24px var(--mera-ink);
+}
+.mx-hero-scene figcaption {
+  position: absolute;
+  left: 32px;
+  bottom: 20px;
+  color: var(--mera-green-100);
+  font-size: 13px;
+}
+.mx-table-card {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px;
+  background: var(--mera-surface);
+  color: var(--mera-ink);
+  border-radius: var(--radius-md);
+  max-width: 200px;
+  margin-bottom: 24px;
+  transform: rotate(-3deg);
+  box-shadow: 0 18px 36px -20px var(--mera-ink);
+}
+.mx-table-card svg {
+  width: 100%;
+  max-width: 150px;
+  fill: var(--mera-ink);
+}
+.mx-table-card svg .gap {
+  fill: var(--mera-surface);
+}
+.mx-table-card-venue {
+  font-family: var(--mera-serif);
+  font-size: 17px;
+}
+.mx-table-card strong {
+  font-size: 15px;
+}
+.mx-table-card span:last-child {
+  font-size: 13px;
+  color: var(--mera-muted);
 }
 .mx-screenshot-grid {
+  list-style: none;
+  margin: 0;
+  padding: 48px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px;
+  gap: 40px;
   align-items: start;
+  background: var(--mera-green-50);
+  border-radius: var(--radius-md);
+}
+.mx-screenshot-grid li {
+  width: 100%;
+  max-width: 312px;
+  justify-self: center;
+}
+.mx-screenshot-grid li:nth-child(2) {
+  margin-top: -24px;
+}
+.mx-screenshot-grid li:nth-child(odd) {
+  margin-top: 24px;
+}
+.mx-screenshot-grid .mx-real-phone {
+  margin-inline: auto;
+  box-shadow: 0 20px 40px -28px var(--mera-ink);
+}
+.mx-screenshot-grid h3 {
+  margin: 20px 0 4px;
+  font-size: 17px;
+}
+.mx-screenshot-grid p {
+  margin: 0;
+  color: var(--mera-muted);
 }
 .mx-real-desktop {
   display: block;
@@ -359,7 +446,28 @@
   }
   .mx-screenshot-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 40px;
+    padding: 24px;
+  }
+  .mx-screenshot-grid li:nth-child(n) {
+    margin-top: 0;
+  }
+  .mx-hero-scene {
+    min-height: 0;
+    padding: 24px 20px 48px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .mx-hero-scene figcaption {
+    left: 20px;
+    right: 20px;
+  }
+  .mx-table-card {
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .mx-table-card-venue {
+    font-size: 15px;
   }
   .mx-real-phone {
     margin-inline: auto;

@@ -23,7 +23,8 @@ if (process.env.MEMORY_DB === "true" && process.env.DEMO_PASSWORD) {
 const app = createApp();
 if (existsSync("dist/index.html")) {
   const indexTemplate = readFileSync("dist/index.html", "utf8");
-  app.use(express.static("dist"));
+  // index:false so "/" reaches the handler below and gets its server-rendered head.
+  app.use(express.static("dist", { index: false }));
   app.get("/{*path}", async (req, res, next) => {
     if (req.path.startsWith("/api/"))
       return res.status(404).json({ error: "Endpoint not found." });
