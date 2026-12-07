@@ -50,3 +50,13 @@ test("product hosts return sessions and group navigation to the root", () => {
   assert.equal(marketingLinks("MeraTechnologies.com").productHost, null);
   assert.equal(marketingLinks("app.meratechnologies.com").productHost, null);
 });
+
+test("marketingHref sends products to subdomains and the rest to the root site", async () => {
+  const { marketingHref } = await import("../src/mera/marketing/marketingHosts");
+  assert.equal(marketingHref("/mera/qr", "meratechnologies.com"), "https://qr.meratechnologies.com/");
+  assert.equal(marketingHref("/mera/consultancy", "meratechnologies.com"), "https://consulting.meratechnologies.com/");
+  assert.equal(marketingHref("/mera/workspace", "qr.meratechnologies.com"), "https://meratechnologies.com/mera/workspace");
+  assert.equal(marketingHref("/mera/about", "meratechnologies.com"), "/mera/about");
+  assert.equal(marketingHref("/mera/travel", "localhost"), "/mera/travel");
+  assert.equal(marketingHref("/mera", "travel.meratechnologies.com"), "https://meratechnologies.com/mera");
+});

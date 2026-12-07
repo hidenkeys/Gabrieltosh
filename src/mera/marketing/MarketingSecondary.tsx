@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { marketingLinks } from "./marketingHosts";
 import { usePublicNavigation } from "./publicNavigation";
 import { MeraBrand } from "../ui/MeraBrand";
 
@@ -12,10 +10,6 @@ const policySections = [
   "retention-support",
 ] as const;
 export function LegalInformationPage() {
-  const links = marketingLinks(window.location.hostname);
-  useEffect(() => {
-    document.title = "Privacy and terms preparation, MeraTech";
-  }, []);
   const navigate = usePublicNavigation(policySections);
   const topics = [
     ["privacy", "Enquiries and Travel interest"],
@@ -34,21 +28,18 @@ export function LegalInformationPage() {
         Skip to policy information
       </a>
       <header className="mera-secondary-header">
-        <a
-          className="mera-home-link"
-          href={links.root("/mera")}
-          aria-label="MeraTech home"
-        >
+        <a className="mera-home-link" href="/mera" aria-label="MeraTech home">
           <MeraBrand />
         </a>
         <nav aria-label="Public information">
-          <a href={links.root("/mera/products")}>Products</a>
-          <a href={links.product("qr")}>Mera QR</a>
-          <a href={links.root("/mera/workspace")}>Sign in</a>
+          <a href="/mera/products">Products</a>
+          <a href="/mera/qr#commercial">Mera QR</a>
+          <a href="/mera/workspace">Sign in</a>
         </nav>
       </header>
       <main id="mera-policy-main" className="mera-legal-main">
         <div className="mera-legal-heading">
+
           <h1>
             Privacy & terms <br />
             preparation
@@ -153,16 +144,16 @@ export function LegalInformationPage() {
                 jurisdiction and business requirements.
               </p>
             </section>
-            <a className="secondary" href={links.root("/mera")}>
+            <a className="secondary" href="/mera">
               Return to MeraTech
             </a>
           </div>
         </div>
       </main>
       <footer>
-        <a href={links.root("/mera/signup")}>Explore onboarding</a>
-        <a href={links.root("/mera/workspace")}>Existing workspace</a>
-        <span>Policy preparation, no final agreement published</span>
+        <a href="/mera/signup">Explore onboarding</a>
+        <a href="/mera/workspace">Existing workspace</a>
+        <span>Policy preparation · no final agreement published</span>
       </footer>
     </div>
   );

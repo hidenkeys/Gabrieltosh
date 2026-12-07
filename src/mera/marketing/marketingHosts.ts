@@ -22,3 +22,14 @@ export function marketingLinks(hostname: string) {
         : `/mera/${product === "consulting" ? "consultancy" : product}`,
   };
 }
+
+/** Href for a marketing path: products go to their subdomain, everything else to the root site. */
+export function marketingHref(path: string, hostname = window.location.hostname) {
+  const links = marketingLinks(hostname);
+  const clean = path.replace(/^\/mera\/?/, "");
+  const [base, hash = ""] = clean.split("#");
+  const product =
+    base === "qr" ? "qr" : base === "travel" ? "travel" : base === "consultancy" ? "consulting" : null;
+  if (product) return links.product(product) + (hash ? "#" + hash : "");
+  return links.root("/mera" + (clean ? "/" + clean : ""));
+}

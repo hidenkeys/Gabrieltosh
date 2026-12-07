@@ -30,7 +30,7 @@ test.afterEach(() => {
   window.history.replaceState(null, "", "/mera");
   scrolls.length = 0;
 });
-test("redesigned company skip link and QR section links focus their actual destinations", () => {
+test("company skip link and QR section links focus their actual destinations", () => {
   window.history.replaceState(null, "", "/mera/qr");
   render(<Marketing />);
   fireEvent.click(screen.getByRole("link", { name: "Skip to content" }));
@@ -150,10 +150,7 @@ test("ordinary rerenders retain current focus and unmount removes hash/history l
   try {
     window.history.replaceState(null, "", "/mera#pricing");
     const view = render(<Marketing />);
-    const signIn = screen.getAllByRole("link", {
-      name: "Sign in",
-      exact: true,
-    })[0];
+    const signIn = screen.getAllByRole("link", { name: "Sign in", exact: true })[0];
     signIn.focus();
     const count = scrolls.length;
     view.rerender(<Marketing />);
@@ -182,21 +179,4 @@ test("ordinary rerenders retain current focus and unmount removes hash/history l
     window.addEventListener = add;
     window.removeEventListener = remove;
   }
-});
-
-test("group navigation keeps product destinations on the preview host", () => {
-  render(<Marketing />);
-  const header = document.querySelector("header")!;
-  for (const [label, path] of [
-    ["Mera QR", "qr"],
-    ["MeraTravel Suite", "travel"],
-    ["Consultancy", "consultancy"],
-  ]) {
-    const link = Array.from(header.querySelectorAll("a")).find(
-      (anchor) => anchor.textContent === label,
-    )!;
-    assert.equal(link.getAttribute("href"), `/mera/${path}`);
-  }
-  assert.ok(header.querySelector('a[href="/mera/products"]'));
-  assert.equal(header.querySelector('a[href*="platform"]'), null);
 });

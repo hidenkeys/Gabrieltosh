@@ -63,10 +63,10 @@ export default function TravelInterest() {
     <div className="mera-company-form mera-company-travel mera-identity">
       <aside className="mera-company-guide">
 
-        <h2>Tell us about your travel business</h2>
+        <h2>Help shape the next journey.</h2>
         <p>
-          We will use what you share to decide what MeraTravel Suite does
-          first, and let you know when it is ready to try.
+          MeraTravel Suite is planned. Tell us what matters to your travel
+          business and register your interest.
         </p>
         <p className="mera-company-guide-note">
           This is an interest list, not a product account. There is no confirmed
