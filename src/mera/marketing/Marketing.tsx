@@ -5,10 +5,10 @@ import {
   MessageSquare,
   QrCode,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { marketingLinks } from "./marketingHosts";
 import MarketingShell from "./MarketingShell";
-import { ProductDemonstration, TravelConcept } from "./ProductDemonstrations";
-import { OrderThread } from "./OrderThread";
+
 import { LegalInformationPage } from "./MarketingSecondary";
 import { Disclosure } from "../ui/OperationalPrimitives";
 import ProjectBrief from "../company/ProjectBrief";
@@ -17,10 +17,8 @@ const actualDemo = "/mera/menu/bing-chun/20000000-0000-4000-8000-000000000001";
 const offerings = [
   {
     id: "qr",
-    tone: "live",
     title: "Mera QR",
     kind: "Hospitality operations",
-    status: "Working product",
     text: "Connect the menu, the team and the entire service in one workspace.",
     points: [
       "QR menus and ordering",
@@ -32,24 +30,20 @@ const offerings = [
   },
   {
     id: "travel",
-    tone: "planned",
     title: "MeraTravel Suite",
     kind: "Travel business software",
-    status: "Planned, coming soon",
     text: "A new direction for travel-business technology, shaped with the businesses it is for.",
     points: [
       "Present your services",
       "Organize enquiries",
       "Follow customer relationships",
     ],
-    cta: "Discover the planned direction",
+    cta: "Explore MeraTravel Suite",
   },
   {
     id: "consultancy",
-    tone: "open",
     title: "MeraTech Consultancy",
     kind: "Software built around your needs",
-    status: "Start with a project brief",
     text: "For the problem that needs its own solution. Tell us what your business needs, who it serves and what stands in the way.",
     points: [
       "Start from your problem",
@@ -59,16 +53,16 @@ const offerings = [
     cta: "Tell us about your project",
   },
 ];
-/** Offerings hang like order tickets on a rail; size and fill encode status. */
-function OfferingRail() {
+/** Equal entries in the group offering index. */
+function OfferingRail({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <ul className="mx-rail">
       {offerings.map((item) => (
-        <li key={item.id} className="mx-slip-wrap" data-tone={item.tone}>
+        <li key={item.id} className="mx-slip-wrap">
           <article className="mx-slip">
             <header>
-              <h3>{item.title}</h3>
-
+              <Heading>{item.title}</Heading>
             </header>
             <p className="mx-slip-kind">{item.kind}</p>
             <p>{item.text}</p>
@@ -77,7 +71,14 @@ function OfferingRail() {
                 <li key={point}>{point}</li>
               ))}
             </ul>
-            <a className="mx-link" href={`/mera/${item.id}`}>
+            <a
+              className="mx-link"
+              href={marketingLinks(window.location.hostname).product(
+                item.id === "consultancy"
+                  ? "consulting"
+                  : (item.id as "qr" | "travel"),
+              )}
+            >
               {item.cta}
             </a>
           </article>
@@ -91,31 +92,34 @@ function Home() {
     <MarketingShell>
       <section className="mx-hero mt-container">
         <div className="mx-hero-top">
-          <h1 className="mx-hero-title">QR ordering and kitchen tickets for busy venues.</h1>
+          <h1 className="mx-hero-title">Software from MeraTech</h1>
           <div className="mx-hero-aside">
             <p>
-              We build products and bespoke software for the businesses that
-              bring people together.
+              We build products and bespoke software for hospitality, travel and
+              business.
             </p>
             <div className="mt-actions">
               <a className="primary" href="/mera/products">
                 Explore our products
               </a>
-              <a className="mx-link" href="/mera/consultancy">
+              <a
+                className="mx-link"
+                href={marketingLinks(window.location.hostname).product(
+                  "consulting",
+                )}
+              >
                 Build something with us
               </a>
             </div>
           </div>
         </div>
-        <OrderThread />
       </section>
       <section id="products" className="mx-section mt-container">
         <div className="mx-heading">
           <h2>Products and services</h2>
           <p>
-            A hospitality platform you can explore today. A travel product
-            we’re planning. A consultancy for the work that needs a different
-            approach.
+            Software for hospitality and travel, alongside consultancy for your
+            own business needs.
           </p>
         </div>
         <OfferingRail />
@@ -160,73 +164,51 @@ function Products() {
         text="Explore what exists, see what’s planned, or start a conversation about a solution built for you."
       />
       <section className="mx-section mx-section-tight mt-container">
-        <OfferingRail />
-      </section>
-      <section className="mx-contrast">
-        <div className="mt-container mx-split">
-          <h2>Choose a product or service</h2>
-          <div>
-            <p>
-              Mera QR is the existing hospitality platform. Its readiness checks
-              keep unconfigured services and live financial integrations clearly
-              separated.
-            </p>
-            <p>
-              MeraTravel Suite is planned. Registering interest does not create
-              a travel account or make a booking.
-            </p>
-            <p>
-              Consultancy begins with an enquiry. Scope, price and delivery
-              commitments require a separate review and agreement.
-            </p>
-          </div>
-        </div>
+        <OfferingRail headingLevel={2} />
       </section>
     </MarketingShell>
   );
 }
-/** A stylised table tent. It is a picture of a QR card, not a scannable code. */
-const tentSize = 15;
-const tentCells = (() => {
-  const cells: [number, number][] = [];
-  let seed = 11;
-  for (let y = 0; y < tentSize; y++)
-    for (let x = 0; x < tentSize; x++) {
-      const finder =
-        (x < 7 && y < 7) ||
-        (x >= tentSize - 7 && y < 7) ||
-        (x < 7 && y >= tentSize - 7);
-      if (finder) continue;
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      if ((seed >> 16) & 1) cells.push([x, y]);
-    }
-  return cells;
-})();
-function TableTent() {
-  const finders: [number, number][] = [
-    [0, 0],
-    [tentSize - 7, 0],
-    [0, tentSize - 7],
-  ];
+// Add authenticated kitchen and owner captures here when available.
+export const workspaceScreenshots: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}[] = [];
+const guestScreenshots = [
+  [
+    "oak-ember-added-phone.jpg",
+    "Oak & Ember menu with selected dishes and quantity controls",
+  ],
+  [
+    "oak-ember-basket-phone.jpg",
+    "Oak & Ember basket with chosen items and order total",
+  ],
+  [
+    "pulse-menu-phone.jpg",
+    "Pulse drinks menu inviting guests to order with their waiter",
+  ],
+];
+function GuestScreen({
+  file,
+  alt,
+  hero = false,
+}: {
+  file: string;
+  alt: string;
+  hero?: boolean;
+}) {
   return (
-    <figure className="mx-tent" aria-hidden="true">
-      <div className="mx-tent-card">
-        <span>Table 04</span>
-        <svg viewBox={`0 0 ${tentSize} ${tentSize}`} focusable="false">
-          {finders.map(([x, y]) => (
-            <g key={`${x}-${y}`}>
-              <rect x={x} y={y} width="7" height="7" />
-              <rect x={x + 1} y={y + 1} width="5" height="5" className="gap" />
-              <rect x={x + 2} y={y + 2} width="3" height="3" />
-            </g>
-          ))}
-          {tentCells.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
-          ))}
-        </svg>
-        <strong>Scan to see the menu</strong>
-      </div>
-    </figure>
+    <img
+      className="mx-real-phone"
+      src={"/mera/screens/" + file}
+      alt={alt}
+      width={390}
+      height={844}
+      loading={hero ? "eager" : "lazy"}
+      decoding="async"
+    />
   );
 }
 function QRProduct() {
@@ -234,13 +216,18 @@ function QRProduct() {
     <MarketingShell active="products">
       <section className="mx-qr-hero mt-container">
         <div>
-          <h1>Guests order from the table. The kitchen gets the ticket.</h1>
+          <h1>Your menu, at every table.</h1>
           <p>
             Your menu, guests and team, connected through one service. Built for
             counters, restaurants, lounges and clubs.
           </p>
           <div className="mt-actions">
-            <a className="primary" href="/mera/signup">
+            <a
+              className="primary"
+              href={marketingLinks(window.location.hostname).root(
+                "/mera/signup",
+              )}
+            >
               Set up Mera QR
             </a>
             <a className="mx-link" href={actualDemo}>
@@ -248,9 +235,12 @@ function QRProduct() {
               <ArrowUpRight aria-hidden="true" />
             </a>
           </div>
-          <p className="mt-small-note">Demo with sample data.</p>
         </div>
-        <TableTent />
+        <GuestScreen
+          file="oak-ember-menu-scrolled-phone.jpg"
+          alt="Oak & Ember guest menu showing food photos, dishes and prices"
+          hero
+        />
       </section>
       <nav className="mx-jump mt-container" aria-label="Mera QR page sections">
         <a href="#experience">Walkthrough</a>
@@ -258,43 +248,56 @@ function QRProduct() {
 
         <a href="#questions">Questions</a>
       </nav>
-      <section id="experience" className="mx-section mx-section-tight mt-container">
+      <section
+        id="experience"
+        className="mx-section mx-section-tight mt-container"
+      >
         <div className="mx-heading">
-          <h2>What your waiters, kitchen and managers each see</h2>
-          <p>
-            Switch between illustrations to explore how the workflow fits
-            together.
-          </p>
+          <h2>From the menu to the basket</h2>
+          <p>Guests browse dishes, choose quantities and review their order.</p>
         </div>
-        <ProductDemonstration />
+        <div className="mx-screenshot-grid">
+          {guestScreenshots.map(([file, alt]) => (
+            <GuestScreen key={file} file={file} alt={alt} />
+          ))}
+        </div>
+        <p className="mt-small-note">Screens from our sample venues.</p>
+        <img
+          className="mx-real-desktop"
+          src="/mera/screens/oak-ember-basket-desktop.jpg"
+          width={1280}
+          height={800}
+          loading="lazy"
+          decoding="async"
+          alt="Oak & Ember desktop menu with food categories and a basket panel beside the dishes"
+        />
       </section>
       <section className="mx-journey">
         <div className="mt-container">
           <div className="mx-heading">
             <h2>How one order moves</h2>
             <p>
-              Give guests a simple way in.
-              <br />
-              Give your team a clear way through.
+              Follow an order from the guest menu through preparation and
+              service.
             </p>
           </div>
           <ol className="mx-steps">
             {[
               [
-                "Scan & discover",
-                "A permanent QR resolves the venue, branch and optional table context.",
+                "The guest scans the table QR",
+                "The menu opens on their phone, already set to your branch and their table.",
               ],
               [
-                "Choose & order",
-                "Guests or staff choose items, customize them and review the total.",
+                "They order from the menu",
+                "Guests or your waiters pick dishes, add their choices and send the order.",
               ],
               [
-                "Prepare & serve",
-                "Station tickets and responsibility keep kitchen, bar and service aligned.",
+                "The kitchen and bar get tickets",
+                "Each station sees only its own items and marks them ready.",
               ],
               [
-                "Close & review",
-                "Payment records, receipts and reports make the outcome easier to understand.",
+                "You see the day add up",
+                "Payments, receipts and daily reports show what was sold and what is still owed.",
               ],
             ].map(([title, text], index) => (
               <li key={title}>
@@ -419,28 +422,35 @@ function Travel() {
               Register your interest
             </a>
           </div>
-          <p className="mt-small-note">
-            Not an available application. No launch date, pricing or
-            integrations are being promised.
-          </p>
         </div>
-        <TravelConcept />
-        <p className="mx-status">Planned, coming soon</p>
+      </section>
+      <section className="mx-section mt-container" id="travel-features">
+        <h2>Tools for your travel business</h2>
+        <dl className="mx-travel-features">
+          <div>
+            <dt>Present your services</dt>
+            <dd>
+              Give customers a clear view of what your travel business offers.
+            </dd>
+          </div>
+          <div>
+            <dt>Organize enquiries</dt>
+            <dd>Keep customer requests together so your team can follow up.</dd>
+          </div>
+          <div>
+            <dt>Follow customer relationships</dt>
+            <dd>
+              Keep the context around each enquiry as the conversation develops.
+            </dd>
+          </div>
+        </dl>
       </section>
       <section className="mx-travel-intent mt-container">
         <div>
-          <h2>
-            What would make
-            <br />
-            your work easier?
-          </h2>
+          <h2>MeraTravel Suite is coming soon</h2>
           <p>
             Tell us the kind of travel business you run and the problem you
             would most like to solve.
-          </p>
-          <p>
-            Registering interest is not a subscription, a booking or a
-            commitment to buy.
           </p>
         </div>
         <section id="travel-interest" aria-label="MeraTravel product interest">
@@ -493,8 +503,7 @@ function Consultancy() {
           <div className="mx-heading">
             <h2>Start with your brief.</h2>
             <p>
-              New software or an existing system. A clear plan or an early idea.
-              Share enough context to make the next conversation useful.
+              Share the context your project needs so we can discuss the work.
             </p>
           </div>
           <ProjectBrief />
@@ -578,7 +587,22 @@ function Contact() {
               <h2>{item.title}</h2>
               <p>{item.text}</p>
             </div>
-            <a className="mx-link" href={item.href}>
+            <a
+              className="mx-link"
+              href={
+                item.href.startsWith("/mera/consultancy")
+                  ? marketingLinks(window.location.hostname).product(
+                      "consulting",
+                    ) + "#project-brief"
+                  : item.href.startsWith("/mera/travel")
+                    ? marketingLinks(window.location.hostname).product(
+                        "travel",
+                      ) + "#travel-interest"
+                    : item.href === "/mera/qr"
+                      ? marketingLinks(window.location.hostname).product("qr")
+                      : marketingLinks(window.location.hostname).root(item.href)
+              }
+            >
               {item.cta}
             </a>
           </li>
@@ -599,10 +623,12 @@ function FinalAction({ product = false }: { product?: boolean }) {
   return (
     <section className="mx-cta">
       <div className="mt-container">
-        <h2>Start with Mera QR</h2>
+        <h2>{product ? "Start with Mera QR" : "Talk to MeraTech"}</h2>
         <a
           className="primary"
-          href={product ? "/mera/signup" : "/mera/contact"}
+          href={marketingLinks(window.location.hostname).root(
+            product ? "/mera/signup" : "/mera/contact",
+          )}
         >
           {product ? "Start with Mera QR" : "Find your next step"}
         </a>
@@ -611,7 +637,22 @@ function FinalAction({ product = false }: { product?: boolean }) {
   );
 }
 export default function Marketing() {
-  const page = window.location.pathname.replace(/\/$/, "");
+  const host = marketingLinks(window.location.hostname);
+  const page =
+    window.location.pathname === "/" && host.productHost
+      ? `/mera/${host.productHost === "consulting" ? "consultancy" : host.productHost}`
+      : window.location.pathname.replace(/\/$/, "");
+  const titles: Record<string, string> = {
+    "/mera/qr": "Mera QR",
+    "/mera/travel": "MeraTravel Suite",
+    "/mera/consultancy": "MeraTech Consultancy",
+    "/mera/about": "About",
+    "/mera/contact": "Contact",
+    "/mera/products": "Products and services",
+  };
+  useEffect(() => {
+    document.title = titles[page] ? `${titles[page]}, MeraTech` : "MeraTech";
+  }, [page]);
   if (page === "/mera/products") return <Products />;
   if (page === "/mera/qr") return <QRProduct />;
   if (page === "/mera/travel") return <Travel />;

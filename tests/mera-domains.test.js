@@ -1,6 +1,59 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveMeraHost, meraHostRoutes } from "../server/mera/domains.js";
+test("exact reserved product hosts resolve before organization slugs", () => {
+  for (const product of ["qr", "travel", "consulting"]) {
+    assert.deepEqual(
+      resolveMeraHost(`${product}.mera.example`, "mera.example"),
+      { surface: "product", product },
+    );
+    assert.equal(
+      resolveMeraHost(`extra.${product}.mera.example`, "mera.example"),
+      null,
+    );
+    assert.equal(
+      resolveMeraHost(`${product}.mera.example.evil`, "mera.example"),
+      null,
+    );
+  }
+});
+test("product host roots reach the SPA without querying tenants or redirecting", async () => {
+  const keys = ["MERA_ENABLED", "MERA_DEMO", "MERA_ROOT_DOMAIN"];
+  const old = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+  Object.assign(process.env, {
+    MERA_ENABLED: "true",
+    MERA_DEMO: "false",
+    MERA_ROOT_DOMAIN: "mera.example",
+  });
+  const middleware = meraHostRoutes(async () =>
+    assert.fail("Product hosts must not query organizations"),
+  );
+  const response = {
+    redirect() {
+      assert.fail("Product hosts must not redirect");
+    },
+    status() {
+      assert.fail("Product hosts must not return an error");
+    },
+  };
+  try {
+    let calls = 0;
+    for (const product of ["qr", "travel", "consulting"])
+      for (const method of ["GET", "HEAD"])
+        for (const path of ["/", "/mera/qr", "/api/mera/v1/context"])
+          await middleware(
+            { hostname: `${product}.mera.example`, method, path },
+            response,
+            () => calls++,
+          );
+    assert.equal(calls, 18);
+  } finally {
+    for (const key of keys)
+      old[key] === undefined
+        ? delete process.env[key]
+        : (process.env[key] = old[key]);
+  }
+});
 test("host routing distinguishes platform, app and exact organization subdomains", () => {
   assert.deepEqual(resolveMeraHost("MERA.EXAMPLE", "mera.example"), {
     surface: "marketing",
@@ -68,7 +121,13 @@ test("organization host resolves current published slug and branch without chang
     );
     assert.equal(target, "/mera/menu/bing-chun/branch-id?chooseBranch=1");
     let missing = 0;
-    const statusRes = { ...res, status(code) { missing = code; return this; } };
+    const statusRes = {
+      ...res,
+      status(code) {
+        missing = code;
+        return this;
+      },
+    };
     await middleware(
       { method: "GET", path: "/", hostname: "mera-web-staging.up.railway.app" },
       res,

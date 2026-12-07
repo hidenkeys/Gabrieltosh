@@ -16,6 +16,8 @@ export function resolveMeraHost(hostname, rootDomain) {
   if (host === "platform." + root) return { surface: "platform" };
   if (!host.endsWith("." + root)) return null;
   const slug = host.slice(0, -root.length - 1);
+  if (["qr", "travel", "consulting"].includes(slug))
+    return { surface: "product", product: slug };
   if (!organizationSlugSchema.safeParse(slug).success)
     return null;
   return { surface: "organization", slug };
@@ -40,6 +42,7 @@ export function meraHostRoutes(query) {
         return res.redirect(302, "/mera");
       return res.status(404).send("This Mera destination is unavailable.");
     }
+    if (context.surface === "product") return next();
     if (context.surface !== "organization")
       return res.redirect(
         302,

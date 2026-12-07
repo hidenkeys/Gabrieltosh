@@ -20,12 +20,16 @@ const { default: Marketing, LegalInformation } =
   await import("../src/mera/marketing/Marketing");
 test.afterEach(() => {
   cleanup();
-  window.history.replaceState(null, "", "/mera");
+  dom.reconfigure({ url: "http://localhost:3003/mera" });
 });
 test("MeraTech distinguishes existing, planned and bespoke offerings without venue photography or public prices", () => {
   window.history.replaceState(null, "", "/mera");
   render(<Marketing />);
-  assert.ok(screen.getByRole("heading", { name: /QR ordering and kitchen tickets for busy venues/ }));
+  assert.ok(
+    screen.getByRole("heading", {
+      name: /Software from MeraTech/,
+    }),
+  );
   for (const path of ["qr", "travel", "consultancy"])
     assert.ok(document.querySelector(`a[href="/mera/${path}"]`));
   assert.equal(
@@ -50,61 +54,36 @@ test("mobile navigation recovers keyboard focus on dismissal", () => {
   assert.equal(toggle.getAttribute("aria-expanded"), "false");
   assert.equal(document.activeElement, toggle);
 });
-test("QR illustrations switch coherent venue views without submitting orders", () => {
+test("QR shows real guest screens with stable image sizes and no fictional product windows", () => {
   window.history.replaceState(null, "", "/mera/qr");
-  let writes = 0;
-  globalThis.fetch = (async () => {
-    writes++;
-    throw Error("No request expected");
-  }) as any;
   render(<Marketing />);
-  for (const label of [
-    "Orders",
-    "Tables",
-    "Preparation",
-    "Owner overview",
-    "Guest menu",
-  ]) {
-    const button = screen.getByRole("button", { name: label, exact: true });
-    fireEvent.click(button);
-    assert.equal(button.getAttribute("aria-pressed"), "true");
-    const panel = screen.getByRole("region", { name: `${label} illustration` });
-    assert.equal(panel.id, button.getAttribute("aria-controls"));
-    assert.equal(document.querySelectorAll('[aria-pressed="true"]').length, 1);
-  }
-  fireEvent.click(
-    screen.getByRole("button", { name: "Preparation", exact: true }),
+  const images = Array.from(
+    document.querySelectorAll<HTMLImageElement>('img[src^="/mera/screens/"]'),
   );
-  const tickets = screen
-    .getByRole("region", { name: "Preparation illustration" })
-    .querySelectorAll("article");
-  const kitchen = Array.from(tickets).find((ticket) =>
-    ticket.textContent?.includes("Kitchen"),
-  )!;
-  const bar = Array.from(tickets).find((ticket) =>
-    ticket.textContent?.includes("Bar"),
-  )!;
-  assert.match(kitchen.textContent || "", /Garden sandwich/);
-  assert.doesNotMatch(kitchen.textContent || "", /Citrus cooler|Iced coffee/);
-  assert.match(bar.textContent || "", /Citrus cooler/);
-  assert.match(bar.textContent || "", /Iced coffee/);
-  assert.equal(writes, 0);
-  assert.match(
-    screen
-      .getByRole("link", { name: /Bing Chun test menu/ })
-      .getAttribute("href") || "",
-    /^\/mera\/menu\/bing-chun\//,
+  assert.equal(images.length, 5);
+  for (const image of images) {
+    assert.ok(image.alt.length > 20);
+    assert.ok(Number(image.getAttribute("width")) > 0);
+    assert.ok(Number(image.getAttribute("height")) > 0);
+    assert.equal(image.getAttribute("decoding"), "async");
+  }
+  assert.equal(
+    images.filter((image) => image.getAttribute("loading") === "eager").length,
+    1,
+  );
+  assert.doesNotMatch(
+    document.body.textContent || "",
+    /Juniper House|illustration|pricing|subscription/i,
+  );
+  assert.equal(
+    document.querySelector('a[href="/mera/platform/sign-in"]'),
+    null,
   );
   const summary = screen.getByText("Which payment methods are available?", {
     selector: "summary",
   });
   fireEvent.keyDown(summary, { key: "Enter" });
   assert.equal(summary.closest("details")?.open, true);
-  assert.ok(
-    screen.getByText(
-      /Integrated online collections require verified provider access/,
-    ),
-  );
 });
 test("planned travel routes to interest and does not offer travel login or purchases", () => {
   window.history.replaceState(null, "", "/mera/travel");
@@ -119,9 +98,16 @@ test("public sign-in links go directly to the workspace without operator adverti
   window.history.replaceState(null, "", "/mera");
   render(<Marketing />);
   assert.ok(document.querySelector('a[href="/mera/workspace"]'));
-  for (const link of screen.getAllByRole("link", { name: "Sign in" })) assert.equal(link.getAttribute("href"), "/mera/workspace");
-  assert.equal(document.querySelector('a[href="/mera/platform/sign-in"]'), null);
-  assert.equal(document.querySelector('main a[href="/mera/travel#travel-interest"]'), null);
+  for (const link of screen.getAllByRole("link", { name: "Sign in" }))
+    assert.equal(link.getAttribute("href"), "/mera/workspace");
+  assert.equal(
+    document.querySelector('a[href="/mera/platform/sign-in"]'),
+    null,
+  );
+  assert.equal(
+    document.querySelector('main a[href="/mera/travel#travel-interest"]'),
+    null,
+  );
 });
 test("legal preparation retains honest approval boundaries and parent navigation", () => {
   render(<LegalInformation />);
@@ -134,60 +120,78 @@ test("legal preparation retains honest approval boundaries and parent navigation
   );
 });
 
-test("homepage order illustration routes station tickets, waits for both stations and resets without network writes", () => {
-  window.history.replaceState(null, "", "/mera");
-  let writes = 0;
-  globalThis.fetch = (async () => {
-    writes++;
-    throw Error("Illustration must remain local");
-  }) as any;
+test("group home presents three equal offerings without future-status copy or commercial sections", () => {
   render(<Marketing />);
-  fireEvent.click(
-    screen.getByRole("button", { name: "Remove one Citrus cooler" }),
+  assert.equal(document.querySelectorAll(".mx-rail > li").length, 3);
+  assert.doesNotMatch(
+    document.body.textContent || "",
+    /coming soon|planned|subscription|pricing|Juniper House/i,
   );
-  fireEvent.click(
-    screen.getByRole("button", { name: "Remove one Garden sandwich" }),
+  assert.equal(document.getElementById("commercial"), null);
+});
+
+test("Travel coming-soon section follows the complete feature list", () => {
+  window.history.replaceState(null, "", "/mera/travel");
+  render(<Marketing />);
+  const features = document.getElementById("travel-features")!;
+  const status = screen.getByRole("heading", {
+    name: "MeraTravel Suite is coming soon",
+  });
+  assert.equal(features.querySelectorAll("dt").length, 3);
+  assert.ok(
+    features.compareDocumentPosition(status) &
+      dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
   );
   assert.equal(
-    (
-      screen.getByRole("button", {
-        name: "Add an item to send",
-      }) as HTMLButtonElement
-    ).disabled,
-    true,
+    document.querySelector('a[href="/mera/platform/sign-in"]'),
+    null,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Add Citrus cooler" }));
-  fireEvent.click(screen.getByRole("button", { name: "Add Garden sandwich" }));
-  fireEvent.click(screen.getByRole("button", { name: "Add Iced coffee" }));
-  fireEvent.click(screen.getByRole("button", { name: "Send order, 3 items" }));
-  const tickets = Array.from(
-    document.querySelectorAll(".mx-ticket:not(.mx-ticket--seed)"),
-  );
-  assert.equal(tickets.length, 2);
-  const kitchen = tickets.find(
-    (ticket) =>
-      ticket.querySelector("header strong")?.textContent === "Kitchen",
-  )!;
-  const bar = tickets.find(
-    (ticket) => ticket.querySelector("header strong")?.textContent === "Bar",
-  )!;
-  assert.match(kitchen.textContent || "", /Garden sandwich/);
-  assert.doesNotMatch(kitchen.textContent || "", /Citrus cooler|Iced coffee/);
-  assert.match(bar.textContent || "", /Citrus cooler/);
-  assert.match(bar.textContent || "", /Iced coffee/);
-  fireEvent.click(kitchen.querySelector("button")!);
-  assert.ok(screen.getByText("Being prepared."));
-  fireEvent.click(kitchen.querySelector("button")!);
-  assert.ok(screen.getByText("Being prepared."));
-  assert.equal(screen.queryByText("Ready to serve at your table."), null);
-  fireEvent.click(bar.querySelector("button")!);
-  fireEvent.click(bar.querySelector("button")!);
-  assert.ok(screen.getByText("Ready to serve at your table."));
-  fireEvent.click(screen.getByRole("button", { name: "Start again" }));
-  assert.ok(screen.getByRole("button", { name: "Send order, 2 items" }));
-  assert.equal(
-    document.querySelectorAll(".mx-ticket:not(.mx-ticket--seed)").length,
-    0,
-  );
-  assert.equal(writes, 0);
+});
+
+test("product subdomain roots select pages and return account actions to the root host", () => {
+  for (const [host, title] of [
+    ["qr", "Mera QR"],
+    ["travel", "MeraTravel Suite"],
+    ["consulting", "MeraTech Consultancy"],
+  ]) {
+    dom.reconfigure({ url: `https://${host}.meratechnologies.com/` });
+    const view = render(<Marketing />);
+    assert.equal(document.title, `${title}, MeraTech`);
+    assert.ok(screen.getByRole("heading", { level: 1 }));
+    for (const link of screen.getAllByRole("link", { name: "Sign in" }))
+      assert.equal(
+        link.getAttribute("href"),
+        "https://meratechnologies.com/mera/workspace",
+      );
+    for (const link of screen.getAllByRole("link", { name: "MeraTech home" }))
+      assert.equal(
+        link.getAttribute("href"),
+        "https://meratechnologies.com/mera",
+      );
+    if (host === "qr")
+      assert.ok(
+        document.querySelector(
+          'a[href="https://meratechnologies.com/mera/signup"]',
+        ),
+      );
+    view.unmount();
+  }
+});
+
+test("group cards and product navigation use subdomains on the published root", () => {
+  dom.reconfigure({ url: "https://www.meratechnologies.com/mera" });
+  render(<Marketing />);
+  for (const host of ["qr", "travel", "consulting"]) {
+    assert.ok(
+      document.querySelector(
+        `main a[href="https://${host}.meratechnologies.com/"]`,
+      ),
+    );
+    assert.ok(
+      document.querySelector(
+        `header a[href="https://${host}.meratechnologies.com/"]`,
+      ),
+    );
+  }
+  assert.doesNotMatch(document.body.textContent || "", /coming soon|planned/i);
 });

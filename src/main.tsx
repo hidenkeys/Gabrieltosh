@@ -9,6 +9,7 @@ import "./mera/ui/mera-foundations.css";
 import "./mera/ui/mera-entry.css";
 import { MeraLoading, MeraSiteEntry } from "./mera/ui/MeraEntry";
 import { MeraBrand } from "./mera/ui/MeraBrand";
+import { marketingLinks } from "./mera/marketing/marketingHosts";
 import "./mera/platform.css";
 import "./mera/company/company-inbox.css";
 import "./mera/company/company-forms.css";
@@ -141,7 +142,9 @@ createRoot(document.getElementById("root")!).render(
           "/mera/consultancy",
           "/mera/about",
           "/mera/contact",
-        ].includes(window.location.pathname) ? (
+        ].includes(window.location.pathname) ||
+        (window.location.pathname === "/" &&
+          marketingLinks(window.location.hostname).productHost) ? (
           <MeraSiteEntry>
             <Marketing />
           </MeraSiteEntry>

@@ -1,10 +1,5 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { marketingLinks } from "./marketingHosts";
 import { Menu, X } from "lucide-react";
 import { MeraBrand } from "../ui/MeraBrand";
 import { usePublicNavigation } from "./publicNavigation";
@@ -23,6 +18,8 @@ const sections = [
 ] as const;
 const links = [
   ["products", "Products"],
+  ["qr", "Mera QR"],
+  ["travel", "MeraTravel Suite"],
   ["consultancy", "Consultancy"],
   ["about", "About"],
   ["contact", "Contact"],
@@ -34,6 +31,7 @@ export default function MarketingShell({
   children: ReactNode;
   active?: string;
 }) {
+  const destinations = marketingLinks(window.location.hostname);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -69,7 +67,11 @@ export default function MarketingShell({
         data-open={open ? "" : undefined}
       >
         <div className="mx-header-inner">
-          <a className="mx-brand" href="/mera" aria-label="MeraTech home">
+          <a
+            className="mx-brand"
+            href={destinations.root()}
+            aria-label="MeraTech home"
+          >
             <MeraBrand />
             <span>MeraTech</span>
           </a>
@@ -90,18 +92,27 @@ export default function MarketingShell({
             aria-label="MeraTech navigation"
           >
             <div className="mx-nav-links">
-              {links.map(([path, label], index) => (
+              {links.map(([path, label]) => (
                 <a
                   key={path}
-                  href={`/mera/${path}`}
-                  style={{ "--i": index } as CSSProperties}
+                  href={
+                    path === "consultancy"
+                      ? destinations.product("consulting")
+                      : path === "qr" || path === "travel"
+                        ? destinations.product(path)
+                        : destinations.root(`/mera/${path}`)
+                  }
+
                   aria-current={active === path ? "page" : undefined}
                 >
                   {label}
                 </a>
               ))}
             </div>
-            <a className="mx-signin" href="/mera/workspace">
+            <a
+              className="mx-signin"
+              href={destinations.root("/mera/workspace")}
+            >
               Sign in
             </a>
           </nav>
@@ -128,33 +139,36 @@ export default function MarketingShell({
       <footer className="mx-footer">
         <div className="mx-footer-top mt-container">
           <div>
-            <a className="mx-brand" href="/mera" aria-label="MeraTech home">
+            <a
+              className="mx-brand"
+              href={destinations.root()}
+              aria-label="MeraTech home"
+            >
               <MeraBrand tone="light" />
               <span>MeraTech</span>
             </a>
-            <p>
-              Thoughtful technology.
-              <br />
-              Better business experiences.
-            </p>
+            <p>Products and software consultancy for businesses.</p>
           </div>
           <nav aria-label="Products and services">
             <span>What we do</span>
-            <a href="/mera/qr">Mera QR</a>
-            <a href="/mera/travel">MeraTravel Suite (planned)</a>
-            <a href="/mera/consultancy">MeraTech Consultancy</a>
+            <a href={destinations.product("qr")}>Mera QR</a>
+            <a href={destinations.product("travel")}>MeraTravel Suite</a>
+            <a href={destinations.product("consulting")}>
+              MeraTech Consultancy
+            </a>
           </nav>
           <nav aria-label="Company">
             <span>Company</span>
-            <a href="/mera/about">About</a>
-            <a href="/mera/contact">Contact</a>
-            <a href="/mera/workspace">Sign in</a>
+            <a href={destinations.root("/mera/about")}>About</a>
+            <a href={destinations.root("/mera/contact")}>Contact</a>
+            <a href={destinations.root("/mera/workspace")}>Sign in</a>
           </nav>
         </div>
         <div className="mx-footer-base mt-container">
           <span>MeraTech. Built around real work.</span>
-          <a href="/mera/legal">Privacy & terms preparation</a>
-
+          <a href={destinations.root("/mera/legal")}>
+            Privacy & terms preparation
+          </a>
         </div>
       </footer>
     </div>

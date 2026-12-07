@@ -1,347 +1,87 @@
-/* Marketing and policy pages share the Mera identity. Operational styles stay separate. */
-.mera-marketing .mera-secondary-pricing {
-  padding: 76px max(var(--mera-gutter), calc((100vw - var(--mera-content)) / 2));
-  background: var(--mera-green-100);
-  --mera-focus-color: var(--mera-forest);
+/* Hallmark · v2.0.0 · redesign: full · theme: brand · genre: modern-minimal · shape: policy index · hero: Settled · nav: inline · footer: directory · signature: policy contents */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: hierarchy, retained topic navigation beside the policy text */
+.mera-secondary-header,
+.mera-legal-main {
+  width: min(1200px, calc(100% - 64px));
+  margin-inline: auto;
 }
-.mera-secondary-section-heading {
-  max-width: 700px;
-  margin-bottom: 36px;
-}
-.mera-secondary-section-heading > p:last-child {
-  color: var(--mera-muted);
-  font-size: 16px;
-  max-width: 550px;
-}
-.mera-secondary-plan-grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 68px;
-  align-items: start;
-}
-.mera-secondary-plan {
-  padding: 32px;
-  background: var(--mera-white);
-  border: 1px solid var(--mera-border);
-  border-radius: var(--radius-sm);
-}
-.mera-secondary-proposal {
-  display: inline-block;
-  font-size: 13px;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--mera-forest);
-  font-weight: 700;
-}
-.mera-secondary-plan .mera-secondary-price {
-  margin: 24px 0 16px;
-}
-.mera-secondary-price strong {
-  font-size: 52px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.1;
-}
-.mera-secondary-price span {
-  display: block;
-  margin-top: 8px;
-  color: var(--mera-muted);
-  font-size: 13px;
-}
-.mera-secondary-plan > p:not(.mera-secondary-price) {
-  color: var(--mera-muted);
-  font-size: 13px;
-}
-.mera-secondary-plan ul {
-  list-style: disc;
-  padding-left: 18px;
-  margin: 24px 0;
-  font-size: 13px;
-  line-height: 1.7;
-}
-.mera-secondary-plan li {
-  margin: 10px 0;
-}
-.mera-secondary-plan .primary {
-  width: 100%;
-}
-.mera-secondary-plan small {
-  display: block;
-  margin-top: 18px;
-  color: var(--mera-muted);
-  font-size: 13px;
-  line-height: 1.7;
-}
-.mera-secondary-fees h3 {
-  font-size: 22px;
-  line-height: 1.3;
-  letter-spacing: 0;
-  margin: 0 0 14px;
-  font-weight: 600;
-}
-.mera-secondary-fees > p {
-  color: var(--mera-muted);
-  font-size: 15px;
-}
-.mera-secondary-table {
-  width: 100%;
-  max-width: 100%;
-  overflow: auto;
-  margin: 24px 0;
-}
-.mera-secondary-table table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.mera-secondary-table th,
-.mera-secondary-table td {
-  text-align: left;
-  padding: 14px 10px 14px 0;
-  border-bottom: 1px solid var(--mera-line);
-  vertical-align: top;
-  line-height: 1.6;
-}
-.mera-secondary-table th {
-  font-size: 13px;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--mera-muted);
-}
-.mera-secondary-table td:first-child {
-  width: 62%;
-}
-.mera-secondary-disclosure {
-  border-bottom: 1px solid var(--mera-line);
-}
-.mera-secondary-disclosure summary {
-  min-height: 48px;
-  padding: 14px 0;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-}
-.mera-secondary-disclosure p {
-  color: var(--mera-muted);
-  font-size: 13px;
-  padding-bottom: 16px;
-}
-.mera-secondary-fees .mera-secondary-readiness {
-  font-size: 13px;
-  margin-top: 22px;
-}
-.mera-marketing .mera-secondary-support {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: center;
-  gap: 80px;
-  padding: 56px max(var(--mera-gutter), calc((100vw - var(--mera-content)) / 2));
-  border-top: 1px solid var(--mera-border);
-  border-bottom: 1px solid var(--mera-border);
-  background: var(--mera-white);
-}
-.mera-secondary-support h2 {
-  font-size: clamp(28px, 3vw, 40px);
-}
-.mera-secondary-support p {
-  color: var(--mera-muted);
-  font-size: 15px;
-  max-width: 530px;
-}
-.mera-secondary-support-actions {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 12px;
-}
-.mera-secondary-support-actions p {
-  font-size: 13px;
-  margin: 4px 0;
-}
-.mera-marketing .text-button {
-  display: inline-block;
-  color: var(--mera-forest);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.6;
-  padding: 10px 0;
-  text-underline-offset: 3px;
-}
-.mera-marketing .mera-secondary-header {
-  width: min(calc(100% - var(--mera-gutter) * 2), var(--mera-content));
-  min-height: 94px;
-  margin: auto;
+.mera-secondary-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 24px;
-  border-bottom: 1px solid var(--mera-border);
+  min-height: 96px;
+  border-bottom: 1px solid var(--mera-line);
 }
 .mera-secondary-header nav {
   display: flex;
-  gap: 30px;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.mera-secondary-header a {
+  display: inline-flex;
   align-items: center;
+  min-height: 44px;
 }
-.mera-secondary-header nav a {
-  font-size: 15px;
-  text-decoration: none;
-  padding: 13px 0;
-}
-.mera-marketing .mera-legal-main {
-  width: min(calc(100% - var(--mera-gutter) * 2), var(--mera-content));
-  margin: auto;
-  padding: 64px 0 80px;
+.mera-legal-main {
+  padding-block: 64px 80px;
 }
 .mera-legal-heading {
-  max-width: 810px;
-  margin-bottom: 52px;
+  margin-bottom: 48px;
 }
-.mera-legal-heading h1 {
-  font-size: clamp(40px, 5vw, 66px);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: 0;
-  margin: 16px 0 24px;
-}
-.mera-legal-heading > p:not(.eyebrow) {
+.mera-secondary-proposal {
+  font-size: 13px;
   color: var(--mera-muted);
-  font-size: 16px;
-}
-.mera-legal-heading .mera-secondary-proposal {
-  margin-top: 12px;
 }
 .mera-legal-layout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 60px;
+  grid-template-columns: minmax(0, 0.35fr) minmax(0, 1fr);
+  gap: 48px;
 }
-.mera-legal-layout > nav {
+.mera-legal-layout nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  align-self: start;
-  padding-left: 16px;
-  border-left: 1px solid var(--mera-border);
+  align-items: start;
 }
-.mera-legal-layout > nav > span {
-  font-size: 13px;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--mera-muted);
-  margin-bottom: 10px;
+.mera-legal-layout nav a {
+  padding-block: 12px;
 }
-.mera-legal-layout > nav a {
+.mera-legal-layout nav span {
   font-size: 13px;
-  text-decoration: none;
-  padding: 12px 0;
-  line-height: 1.5;
+  margin-bottom: 16px;
 }
 .mera-legal-topics section {
-  padding-bottom: 30px;
-  margin-bottom: 30px;
-  border-bottom: 1px solid var(--mera-border);
+  border-bottom: 1px solid var(--mera-line);
+  padding-bottom: 32px;
+  margin-bottom: 32px;
 }
 .mera-legal-topics h2 {
-  font-size: 22px;
-  margin: 0 0 14px;
-  letter-spacing: 0;
+  font-size: 32px;
 }
-.mera-legal-topics p {
-  font-size: 15px;
-  color: var(--mera-muted);
-  margin: 0;
-}
-.mera-secondary-table:focus-visible {
-  outline: 3px solid var(--mera-forest);
-  outline-offset: 3px;
-}
-@media (max-width: 1000px) {
-  .mera-secondary-plan-grid {
-    gap: 36px;
-  }
-  .mera-marketing .mera-secondary-support {
-    gap: 40px;
-  }
-}
-@media (max-width: 760px) {
-  .mera-marketing .mera-secondary-pricing {
-    padding-block: 50px;
-  }
-  .mera-secondary-plan-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .mera-secondary-plan {
-    padding: 26px;
-  }
-  .mera-marketing .mera-secondary-support {
-    grid-template-columns: 1fr;
-    padding-block: 44px;
-    gap: 20px;
-  }
-  .mera-marketing .mera-secondary-header {
-    min-height: 78px;
-    gap: 20px;
-  }
-  .mera-secondary-header nav {
-    gap: 16px;
-  }
-  .mera-secondary-header nav a {
-    font-size: 13px;
-  }
-  .mera-marketing .mera-legal-main {
-    padding-block: 38px 50px;
-  }
-  .mera-legal-heading {
-    margin-bottom: 34px;
-  }
-  .mera-legal-layout {
-    grid-template-columns: 1fr;
-    gap: 34px;
-  }
-  .mera-legal-layout > nav {
-    padding: 0;
-    border: 0;
-    gap: 0;
-  }
-  .mera-legal-layout > nav a {
-    border-bottom: 1px solid var(--mera-border);
-  }
-}
-@media (max-width: 380px) {
-  .mera-secondary-header nav {
-    gap: 12px;
-  }
-  .mera-secondary-header .mera-brand {
-    width: 86px;
-  }
-}
-
-/* Keep legal-page destinations separate and usable at every viewport width. */
 .mera-secondary-page > footer {
+  border-top: 1px solid var(--mera-line);
+  padding: 24px max(32px, calc((100% - 1200px) / 2));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px 28px;
-  padding: 24px
-    max(
-      var(--mera-gutter, 20px),
-      calc((100% - var(--mera-content, 1240px)) / 2)
-    );
-  border-top: 1px solid var(--mera-border);
-  color: var(--mera-muted);
+  flex-wrap: wrap;
+  gap: 24px;
 }
 .mera-secondary-page > footer a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--mera-forest);
-}
-.mera-secondary-page > footer span {
-  overflow-wrap: anywhere;
 }
 @media (max-width: 600px) {
-  .mera-secondary-page > footer span {
-    flex-basis: 100%;
+  .mera-secondary-header,
+  .mera-legal-main {
+    width: calc(100% - 32px);
+  }
+  .mera-legal-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .mera-secondary-page > footer {
+    padding-inline: 16px;
   }
 }
