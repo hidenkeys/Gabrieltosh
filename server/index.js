@@ -3,7 +3,8 @@ import https from "node:https";
 import { existsSync } from "node:fs";
 import express from "express";
 import { createApp, errorHandler } from "./app.js";
-import { migrate } from "./db.js";
+import { guestMenuHtml } from "./mera/public-branding.js";
+import { query, migrate } from "./db.js";
 import { seed, createAdmin } from "./seed.js";
 import { validateMeraRuntime } from "./mera-security.js";
 validateMeraRuntime();
@@ -21,11 +22,21 @@ if (process.env.MEMORY_DB === "true" && process.env.DEMO_PASSWORD) {
 }
 const app = createApp();
 if (existsSync("dist/index.html")) {
+  const indexTemplate = readFileSync("dist/index.html", "utf8");
   app.use(express.static("dist"));
-  app.get("/{*path}", (req, res, next) => {
+  app.get("/{*path}", async (req, res, next) => {
     if (req.path.startsWith("/api/"))
       return res.status(404).json({ error: "Endpoint not found." });
-    res.sendFile("index.html", { root: "dist" });
+    let html = indexTemplate;
+    if (process.env.MERA_ENABLED === "true") {
+      try {
+        html = await guestMenuHtml(indexTemplate, req, { query });
+      } catch (error) {
+        // Venue metadata is a nicety; the menu must still load without it.
+        console.error("Guest menu metadata unavailable", error?.message);
+      }
+    }
+    res.type("html").send(html);
   });
 }
 app.use(errorHandler);

@@ -205,18 +205,18 @@ export default function LaunchReadiness({
   if (guidedStage === "payments")
     return (
       <section>
-        <h2>Manual payment handling</h2>
+        <h2>In-person payments</h2>
         {error && <p role="alert">{error}</p>}
         <fieldset disabled={disabled || busy}>
-          <legend>Reviewed manual payment methods</legend>
+          <legend>Accepted in-person payment methods</legend>
           {["cash", "external_pos", "external_transfer"].map((method) => (
             <label className="mw-row" key={method}>
               <span>
                 {
                   {
                     cash: "Cash",
-                    external_pos: "External card / POS",
-                    external_transfer: "Manually verified transfer",
+                    external_pos: "Card on POS",
+                    external_transfer: "Bank transfer",
                   }[method]
                 }
               </span>
@@ -273,7 +273,7 @@ export default function LaunchReadiness({
           )}
           <h2>
             {guidedStage === "payments"
-              ? "Manual payment handling"
+              ? "In-person payments"
               : "Ready for customers?"}
           </h2>
           <p>
@@ -385,7 +385,7 @@ export default function LaunchReadiness({
                 }
                 style={{ border: 0, padding: 0 }}
               >
-                <legend>Reviewed manual payment methods</legend>
+                <legend>Accepted in-person payment methods</legend>
                 {(["cash", "external_pos", "external_transfer"] as const).map(
                   (method) => (
                     <label className="mw-row" key={method}>
@@ -393,8 +393,8 @@ export default function LaunchReadiness({
                         {
                           {
                             cash: "Cash",
-                            external_pos: "External card / POS",
-                            external_transfer: "Manually verified transfer",
+                            external_pos: "Card on POS",
+                            external_transfer: "Bank transfer",
                           }[method]
                         }
                       </span>
@@ -489,8 +489,8 @@ export default function LaunchReadiness({
                     (method) =>
                       ({
                         cash: "Cash",
-                        external_pos: "External card / POS",
-                        external_transfer: "Manually verified transfer",
+                        external_pos: "Card on POS",
+                        external_transfer: "Bank transfer",
                       })[method],
                   )
                   .join(", ") || "Not set, return to Payments"}

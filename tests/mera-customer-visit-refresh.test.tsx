@@ -290,7 +290,8 @@ for (const phase of ["terms", "private bill"] as const)
     view.rerender(
       <CustomerExperience organizationSlug="bing-chun" branchId={newBranch} />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Reserve a table" }));
+    fireEvent.click(screen.getByRole("button", { name: "More", exact: true }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Reserve a table" }));
     await screen.findByRole("heading", { name: "A table for your plans" });
     await act(async () =>
       resolveHeld(
@@ -308,7 +309,7 @@ for (const phase of ["terms", "private bill"] as const)
     assert.equal(joinPosts, phase === "terms" ? 0 : 1);
     assert.equal(
       screen
-        .getByRole("button", { name: "Reserve a table" })
+        .getByRole("button", { name: "More", exact: true })
         .getAttribute("aria-pressed"),
       "true",
     );

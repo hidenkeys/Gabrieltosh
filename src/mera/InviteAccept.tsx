@@ -146,7 +146,7 @@ export default function InviteAccept() {
                     setBusy(true);
                     try {
                       await api("/logout", "POST");
-                      window.location.assign("/mera/sign-in?next=/mera/invite");
+                      window.location.assign("/mera/workspace?next=/mera/invite");
                     } catch {
                       setError("Unable to sign out. Try again.");
                       setBusy(false);
@@ -161,7 +161,7 @@ export default function InviteAccept() {
                 <p>Sign in with {preview.email} to join your team.</p>
                 <a
                   className="mera-signin-submit"
-                  href="/mera/sign-in?next=/mera/invite"
+                  href="/mera/workspace?next=/mera/invite"
                 >
                   Sign in to accept invitation
                 </a>

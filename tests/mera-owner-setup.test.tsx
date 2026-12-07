@@ -18,7 +18,7 @@ Object.defineProperty(globalThis, "navigator", {
   configurable: true,
 });
 const React = await import("react");
-const { render, screen, fireEvent, cleanup, waitFor } =
+const { render, screen, fireEvent, cleanup, waitFor, act } =
   await import("@testing-library/react");
 const { default: OwnerSetup } =
   await import("../src/mera/workspace/OwnerSetup");
@@ -198,7 +198,6 @@ test("organization creation checks address, normalizes claim and resumes setup o
     fireEvent.change(screen.getByLabelText("First branch name"), {
       target: { value: " Branch " },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Check address" }));
     await screen.findByText(/Available now/);
     fireEvent.click(
       screen.getByRole("button", { name: "Create organization" }),
@@ -245,7 +244,6 @@ test("unknown organization creation persists a nonprivate lock across remount an
     fireEvent.change(screen.getByLabelText("First branch name"), {
       target: { value: "Private branch" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Check address" }));
     await screen.findByText(/Available now/);
     fireEvent.click(
       screen.getByRole("button", { name: "Create organization" }),
@@ -312,7 +310,6 @@ test("explicit owner verification rejection preserves the security requirement w
     fireEvent.change(screen.getByLabelText("First branch name"), {
       target: { value: "Main" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Check address" }));
     await screen.findByText(/Available now/);
     fireEvent.click(
       screen.getByRole("button", { name: "Create organization" }),
@@ -359,7 +356,7 @@ test("platform-only account cannot create organization or resend an owner email"
   await screen.findByRole("heading", {
     name: "Use an owner account to create a business",
   });
-  assert.ok(screen.getByRole("link", { name: "Open platform administration" }));
+  assert.equal(screen.queryByRole("link", { name: "Open platform administration" }), null);
   assert.equal(
     screen.queryByRole("button", { name: "Resend verification email" }),
     null,
@@ -1226,4 +1223,53 @@ test("launch blockers preserve wizard step IDs and link capability checks to wor
     assert.equal(opened.at(-1),"onboarding");
     assert.equal(getReadinessTarget(),"operations");
   } finally {clearReadinessTarget();cleanup();window.sessionStorage.clear();}
+});
+
+test("address checks debounce typing and ignore an older response, with retry only after network failure", async () => {
+  window.sessionStorage.clear();
+  const pending = new Map<string, (response: Response) => void>();
+  const calls: string[] = [];
+  const originalTimeout = window.setTimeout, originalClear = window.clearTimeout;
+  const timers = new Map<number, () => void>();
+  let timerId = 0;
+  window.setTimeout = ((fn: () => void, delay: number) => {
+    assert.equal(delay, 400);
+    timers.set(++timerId, fn);
+    return timerId;
+  }) as any;
+  window.clearTimeout = (id: number) => { timers.delete(id); };
+  const flush = async () => { const work = [...timers.values()]; timers.clear(); await act(async () => { work.forEach(fn => fn()); }); };
+  globalThis.fetch = (async (url: string) => {
+    const slug = new URL(String(url), 'http://localhost').searchParams.get('slug')!;
+    calls.push(slug);
+    return new Promise<Response>(resolve => pending.set(slug,resolve));
+  }) as any;
+  try {
+    render(<CreateOrganization actorId="debounce-owner" actorName="Owner" disabled={false} demo save={async()=>null} onCreated={async()=>{}} />);
+    const input = screen.getByLabelText('Requested Mera address');
+    fireEvent.change(input,{target:{value:'old-venue'}});
+    assert.equal(calls.length,0);
+    await flush();
+    fireEvent.change(input,{target:{value:'fast-edit'}});
+    fireEvent.change(input,{target:{value:'new-venue'}});
+    await flush();
+    assert.deepEqual(calls,['old-venue','new-venue']);
+    await act(async () => pending.get('new-venue')!(Response.json({available:false,reason:'already_claimed'})));
+    assert(screen.getByText(/already claimed/));
+    await act(async () => pending.get('old-venue')!(Response.json({available:true})));
+    assert.equal(Boolean(screen.queryByText(/Available now/)),false);
+    assert.equal(Boolean(screen.queryByRole('button',{name:'Try again'})),false);
+    fireEvent.change(input,{target:{value:'invalid'}});
+    await flush();
+    await act(async () => pending.get('invalid')!(Response.json({available:false,reason:'invalid'})));
+    assert(screen.getByText(/Use 3–50 lowercase/));
+    globalThis.fetch = (async()=>{throw new TypeError('Network down');}) as any;
+    fireEvent.change(input,{target:{value:'retry-venue'}});
+    await flush();
+    assert(screen.getByRole('button',{name:'Try again'}));
+    globalThis.fetch = (async()=>Response.json({available:true})) as any;
+    await act(async()=>fireEvent.click(screen.getByRole('button',{name:'Try again'})));
+    assert(screen.getByText(/Available now/));
+    assert.equal(Boolean(screen.queryByRole('button',{name:'Try again'})),false);
+  } finally { cleanup(); window.setTimeout=originalTimeout; window.clearTimeout=originalClear; window.sessionStorage.clear(); }
 });

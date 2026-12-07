@@ -33,6 +33,7 @@ export type CustomizationProduct = {
 export type CustomizationDialogProps = {
   product: CustomizationProduct;
   addLabel?: string;
+  browseOnly?: boolean;
   products?: any[];
   choiceKeys?: string[];
   onChoicesChange?: (keys: string[]) => void;
@@ -60,6 +61,7 @@ export default function CustomizationDialog(props: CustomizationDialogProps) {
 }
 function SelectedCustomization({
   product,
+  browseOnly = false,
   addLabel = "Add to basket",
   products = [],
   choiceKeys = [],
@@ -242,7 +244,7 @@ function SelectedCustomization({
             </p>
           )}
         </div>
-        <footer className="mc-modal-actions">
+        {!browseOnly && <footer className="mc-modal-actions">
           <div>
             <p>
               Item estimate{" "}
@@ -265,7 +267,7 @@ function SelectedCustomization({
           >
             {addLabel}, {validEstimate ? money(estimate) : "Unavailable"}
           </button>
-        </footer>
+        </footer>}
       </div>
     </div>
   );

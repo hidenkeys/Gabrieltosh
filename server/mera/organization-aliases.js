@@ -23,6 +23,11 @@ export const organizationSlugSchema = z
         "mail",
         "cdn",
         "status",
+        "qr",
+        "travel",
+        "consulting",
+        "staging",
+        "operator",
       ].includes(slug),
     "That subdomain is reserved.",
   );

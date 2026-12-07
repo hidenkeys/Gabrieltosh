@@ -156,7 +156,7 @@ test("payments retain chosen methods into review and no authority change can dis
       <LaunchReadiness {...props} guidedStage="payments" save={save} />,
     );
     fireEvent.click(
-      await screen.findByRole("checkbox", { name: "External card / POS" }),
+      await screen.findByRole("checkbox", { name: "Card on POS" }),
     );
     view.rerender(<LaunchReadiness {...props} save={save} />);
     fireEvent.click(screen.getByRole("button", { name: "Go live" }));

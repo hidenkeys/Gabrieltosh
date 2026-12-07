@@ -82,3 +82,9 @@
     opacity: 1;
   }
 }
+
+.mera-venue-mark { display: inline-flex; align-items: center; gap: 12px; color: var(--mera-ink); }
+.mera-venue-mark img, .mera-venue-initial { width: 48px; height: 48px; object-fit: contain; border-radius: 12px; }
+.mera-venue-initial { display: grid; place-items: center; background: var(--mc-primary); color: var(--mc-primary-foreground); font-size: 24px; }
+.mera-entry .mera-venue-mark { margin-bottom: 32px; padding-bottom: 12px; border-bottom: 3px solid var(--mc-primary); }
+.mera-signin:has(.mera-venue-mark) .mera-signin-submit { background: var(--mc-primary); border-color: var(--mc-primary); color: var(--mc-primary-foreground); }

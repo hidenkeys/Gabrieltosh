@@ -162,7 +162,7 @@ export default function OwnerVerification({
           </p>
           {status.state === "platform_operator" && (
             <p>
-              <a href="/mera/platform">Open platform administration</a>
+              Contact your platform administrator for access.
             </p>
           )}
           <p>

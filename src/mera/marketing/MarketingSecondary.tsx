@@ -34,7 +34,7 @@ export function LegalInformationPage() {
         <nav aria-label="Public information">
           <a href="/mera/products">Products</a>
           <a href="/mera/qr#commercial">Mera QR</a>
-          <a href="/mera/sign-in">Sign in</a>
+          <a href="/mera/workspace">Sign in</a>
         </nav>
       </header>
       <main id="mera-policy-main" className="mera-legal-main">

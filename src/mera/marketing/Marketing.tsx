@@ -587,33 +587,6 @@ function Contact() {
     </MarketingShell>
   );
 }
-function SignInRouting() {
-  return (
-    <MarketingShell>
-      <PageIntro
-        title="Sign in"
-        text="Use your existing Mera QR account."
-      />
-      <section className="mx-entry mt-container">
-        <article>
-          <QrCode aria-hidden="true" />
-          <h2>Mera QR owner & staff workspace</h2>
-          <p>
-            Sign in with your existing account.
-          </p>
-          <div className="mt-actions">
-            <a className="primary" href="/mera/workspace">
-              Sign in to Mera QR
-            </a>
-            <a className="mx-link" href="/mera/signup">
-              New business? Start registration
-            </a>
-          </div>
-        </article>
-      </section>
-    </MarketingShell>
-  );
-}
 function PageIntro({ title, text }: { title: ReactNode; text: string }) {
   return (
     <section className="mx-intro mt-container">
@@ -645,7 +618,7 @@ export default function Marketing() {
   if (page === "/mera/consultancy") return <Consultancy />;
   if (page === "/mera/about") return <About />;
   if (page === "/mera/contact") return <Contact />;
-  if (page === "/mera/sign-in") return <SignInRouting />;
+
   return <Home />;
 }
 export function LegalInformation() {

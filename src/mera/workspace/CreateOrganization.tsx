@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Store } from "lucide-react";
 import { MeraBrand } from "../ui/MeraBrand";
-import { workspaceApi } from "./api";
+import { workspaceApi, WorkspaceError } from "./api";
 import OwnerVerification from "./OwnerVerification";
 type Props = {
   rootDomain?: string | null;
@@ -37,6 +37,7 @@ export default function CreateOrganization({
   const [busy, setBusy] = useState(false),
     [checking, setChecking] = useState(false),
     [error, setError] = useState("");
+  const [checkFailed, setCheckFailed] = useState(false);
   const [availability, setAvailability] = useState<{
     slug: string;
     text: string;
@@ -55,6 +56,7 @@ export default function CreateOrganization({
   async function checkAddress() {
     const sequence = ++checkSequence.current,
       candidate = slug.trim().toLowerCase();
+    setCheckFailed(false);
     setChecking(true);
     setAvailability(null);
     try {
@@ -73,17 +75,38 @@ export default function CreateOrganization({
             ? "This address is already claimed. Choose another."
             : "Use 3–50 lowercase letters, numbers or single hyphens, starting with a letter. Platform names are reserved.",
       });
-    } catch {
-      if (sequence === checkSequence.current)
+    } catch (cause) {
+      if (sequence === checkSequence.current) {
+        const networkFailure =
+          cause instanceof WorkspaceError && cause.status === 0;
+        setCheckFailed(networkFailure);
         setAvailability({
           slug: candidate,
           available: false,
-          text: "Availability could not be checked. Try again before creating your organization.",
+          text: networkFailure
+            ? "Availability could not be checked. Try again before creating your organization."
+            : "Availability could not be checked. Refresh your workspace and try again.",
         });
+      }
     } finally {
       if (sequence === checkSequence.current) setChecking(false);
     }
   }
+  useEffect(() => {
+    checkSequence.current++;
+    setAvailability(null);
+    setCheckFailed(false);
+    if (!slug.trim()) {
+      setChecking(false);
+      return;
+    }
+    setChecking(true);
+    const timer = window.setTimeout(() => void checkAddress(), 400);
+    return () => {
+      window.clearTimeout(timer);
+      checkSequence.current++;
+    };
+  }, [slug]);
   async function create(event: React.FormEvent) {
     event.preventDefault();
     if (
@@ -183,7 +206,6 @@ export default function CreateOrganization({
         </div>
       </div>
       <div className="mera-create-form">
-
         <h2>Create your organization</h2>
         <p>
           Joining an existing team? Ask its owner for an invitation instead.
@@ -271,18 +293,25 @@ export default function CreateOrganization({
                   spellCheck={false}
                   aria-describedby="mera-owner-address-help"
                 />
-                <button
-                  type="button"
-                  className="secondary"
-                  disabled={checking || !slug.trim()}
-                  onClick={() => void checkAddress()}
-                >
-                  {checking ? "Checking…" : "Check address"}
-                </button>
+                {checkFailed && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={checking || !slug.trim()}
+                    onClick={() => void checkAddress()}
+                  >
+                    Try again
+                  </button>
+                )}
               </div>
-              {rootDomain && slug.trim() && <p>Your menu link: https://{slug.trim().toLowerCase()}.{rootDomain}</p>}
+              {rootDomain && slug.trim() && (
+                <p>
+                  Your menu link: https://{slug.trim().toLowerCase()}.
+                  {rootDomain}
+                </p>
+              )}
               <p id="mera-owner-address-help" role="status">
-                {availability?.text ||
+                {(checking ? "Checking address…" : availability?.text) ||
                   "Choose a unique address for your organization. This is not a custom domain."}
               </p>
               <label>

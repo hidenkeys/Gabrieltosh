@@ -80,7 +80,7 @@ test("table QR context never fetches a private bill before code validation", asy
     calls.some((c) => /public\/visits\//.test(c.path)),
     false,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Join a table" }));
+  fireEvent.click(screen.getByRole("button", { name: "Join table bill" }));
   assert.equal(
     screen.getByRole("combobox", { name: "Table" }).value,
     "Window table",
@@ -541,7 +541,8 @@ test("reservation acknowledgement and original details survive uncertain deliver
   });
   render(React.createElement(CustomerExperience));
   await screen.findByText("Brown Sugar Boba");
-  fireEvent.click(screen.getByRole("button", { name: "Reserve a table" }));
+  fireEvent.click(screen.getByRole("button", { name: "More", exact: true }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Reserve a table" }));
   await screen.findByText(policy.disclosure);
   fireEvent.focus(
     screen.getByRole("combobox", { name: "Preferred table (optional)" }),
@@ -896,7 +897,7 @@ test("table QR package stays blocked until joining and quotes with the joined vi
       true,
       "A table QR alone must not authorize a table package",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Join a table" }));
+    fireEvent.click(screen.getByRole("button", { name: "Join table bill" }));
     fireEvent.change(
       screen.getByRole("textbox", {
         name: /^(?:Your name|What should we call you\?)$/,

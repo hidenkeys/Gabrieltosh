@@ -1185,3 +1185,11 @@
 }
 
 .mc-powered { padding: 24px; text-align: center; font-size: 13px; }
+
+/* Guest actions fit small screens; secondary services are disclosed. */
+.mera-customer nav.mc-tabs { display: flex; flex-wrap: wrap; overflow: visible; gap: 4px; mask-image: none; -webkit-mask-image: none; }
+.mera-customer nav.mc-tabs > button, .mera-customer .mc-more > button { flex: 0 1 auto; padding: 10px 8px; min-width: 0; min-height: 44px; white-space: normal; font-size: 12px; }
+.mera-customer .mc-more { position: relative; margin-left: auto; }
+.mera-customer #mc-more-menu { position: absolute; right: 0; top: 100%; z-index: 30; width: 180px; padding: 8px; background: var(--mera-surface); border: 1px solid var(--mera-line); border-radius: 12px; }
+.mera-customer #mc-more-menu button { display: block; width: 100%; text-align: left; min-height: 44px; font-size: 14px; }
+.mera-customer .mc-layout:not(:has(.mc-cart)) { grid-template-columns: minmax(0, 1fr); }

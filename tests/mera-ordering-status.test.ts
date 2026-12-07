@@ -13,11 +13,11 @@ const branch = {
 test("Pulse at 11am local is closed until tonight, while its after-midnight window is open", () => {
   assert.equal(
     orderingStatus(branch, new Date("2026-11-24T10:00:00Z")),
-    "Closed now. Opens today at 22:00 (Africa/Lagos). You can still browse the menu.",
+    "Closed now. Opens today at 22:00.",
   );
   assert.match(
     orderingStatus(branch, new Date("2026-11-24T00:00:00Z")),
-    /^Ordering is paused/,
+    /^Order with your waiter/,
   );
 });
 test("next opening follows local weekday across a week boundary", () => {
@@ -33,4 +33,12 @@ test("next opening follows local weekday across a week boundary", () => {
     ),
     /Opens Monday at 08:00/,
   );
+});
+
+test("ordering off and missing hours have a plain waiter instruction", () => {
+  assert.equal(orderingStatus({}), "Order with your waiter.");
+});
+
+test("explicit QR ordering off uses the waiter instruction even outside hours", () => {
+  assert.equal(orderingStatus({...branch,settings:{...branch.settings,capabilities:['table_service']}},new Date('2026-11-24T10:00:00Z')), 'Order with your waiter.');
 });

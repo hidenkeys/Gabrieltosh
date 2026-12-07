@@ -77,10 +77,8 @@ test("normal signup never presents simulated registration as real signup", async
       "/mera/signup?demo=1",
     );
     assert.equal(
-      screen
-        .getByRole("link", { name: "Platform operator access" })
-        .getAttribute("href"),
-      "/mera/platform",
+      screen.queryByRole("link", { name: "Platform operator access" }),
+      null,
     );
   } finally {
     cleanup();

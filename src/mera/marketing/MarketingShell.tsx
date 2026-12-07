@@ -101,7 +101,7 @@ export default function MarketingShell({
                 </a>
               ))}
             </div>
-            <a className="mx-signin" href="/mera/sign-in">
+            <a className="mx-signin" href="/mera/workspace">
               Sign in
             </a>
           </nav>
@@ -148,7 +148,7 @@ export default function MarketingShell({
             <span>Company</span>
             <a href="/mera/about">About</a>
             <a href="/mera/contact">Contact</a>
-            <a href="/mera/sign-in">Product sign-in</a>
+            <a href="/mera/workspace">Sign in</a>
           </nav>
         </div>
         <div className="mx-footer-base mt-container">

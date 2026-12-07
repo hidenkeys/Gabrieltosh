@@ -237,6 +237,7 @@ test("remount restores exact review only after cookie proof, with no automatic w
       target: { value: "Ada" },
     },
   );
+  fireEvent.click(screen.getByText("Other order note", { selector: "summary" }));
   fireEvent.change(
     screen.getByRole("textbox", { name: "Anything we should know?" }),
     { target: { value: "Original note" } },
@@ -255,6 +256,7 @@ test("remount restores exact review only after cookie proof, with no automatic w
     writes.filter((path) => path.endsWith("/guests")).length,
     guestWrites,
   );
+  fireEvent.click(screen.getByText("Other order note", { selector: "summary" }));
   assert.equal(
     screen.getByRole("textbox", { name: "Anything we should know?" }).value,
     "Original note",

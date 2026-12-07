@@ -67,7 +67,7 @@ for (const state of ["new", "existing", "signed-in", "wrong-user"] as const)
           screen
             .getByRole("link", { name: "Sign in to accept invitation" })
             .getAttribute("href"),
-          "/mera/sign-in?next=/mera/invite",
+          "/mera/workspace?next=/mera/invite",
         );
       if (state === "signed-in")
         assert(screen.getByRole("button", { name: "Accept invitation" }));

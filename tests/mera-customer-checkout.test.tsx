@@ -165,7 +165,7 @@ test("a paused fresh-order controller rejects programmatic submit even with a re
   fireEvent.click(screen.getByRole("button", { name: "Submit order" }));
   await screen.findByText("Menu changed");
   const count = writes.length;
-  fireEvent.submit(screen.getByRole("form", { name: "Review your order" }));
+  fireEvent.submit(screen.getByRole("form", { name: "Review your order", hidden: true }));
   await screen.findByText(/Ordering is paused. You can keep browsing/);
   assert.equal(writes.length, count);
   assert.equal(writes.filter((row) => row.path.endsWith("/orders")).length, 1);

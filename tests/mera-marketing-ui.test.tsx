@@ -29,8 +29,8 @@ test("MeraTech distinguishes existing, planned and bespoke offerings without ven
   for (const path of ["qr", "travel", "consultancy"])
     assert.ok(document.querySelector(`a[href="/mera/${path}"]`));
   assert.equal(
-    screen.getByRole("link", { name: "Sign in" }).getAttribute("href"),
-    "/mera/sign-in",
+    screen.getAllByRole("link", { name: "Sign in" })[0].getAttribute("href"),
+    "/mera/workspace",
   );
   assert.equal(screen.queryByText("Fictional demonstration venue"), null);
   assert.equal(screen.queryByText("Illustrative data"), null);
@@ -115,11 +115,11 @@ test("planned travel routes to interest and does not offer travel login or purch
   );
   assert.doesNotMatch(document.body.textContent || "", /Book now|Buy now|₦/);
 });
-test("product entry separates organization accounts and restricted operator access", () => {
-  window.history.replaceState(null, "", "/mera/sign-in");
+test("public sign-in links go directly to the workspace without operator advertising", () => {
+  window.history.replaceState(null, "", "/mera");
   render(<Marketing />);
-  assert.ok(document.querySelector('main a[href="/mera/workspace"]'));
-  assert.ok(document.querySelector('main a[href="/mera/signup"]'));
+  assert.ok(document.querySelector('a[href="/mera/workspace"]'));
+  for (const link of screen.getAllByRole("link", { name: "Sign in" })) assert.equal(link.getAttribute("href"), "/mera/workspace");
   assert.equal(document.querySelector('a[href="/mera/platform/sign-in"]'), null);
   assert.equal(document.querySelector('main a[href="/mera/travel#travel-interest"]'), null);
 });

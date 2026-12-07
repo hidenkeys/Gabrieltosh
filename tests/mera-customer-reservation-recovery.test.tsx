@@ -105,7 +105,8 @@ function handler(
 async function open() {
   render(React.createElement(CustomerExperience));
   await screen.findByRole("heading", { name: "Your basket" });
-  fireEvent.click(screen.getByRole("button", { name: "Reserve a table" }));
+  fireEvent.click(screen.getByRole("button", { name: "More", exact: true }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Reserve a table" }));
 }
 test("reservation journal rejects untrusted private fields and oversized data without erasing the unresolved record", () => {
   saveReservationJournal(record());
@@ -273,7 +274,7 @@ test("delayed initial guest response preserves explicit reservation tab and shor
   });
   assert.equal(
     screen
-      .getByRole("button", { name: "Reserve a table" })
+      .getByRole("button", { name: "More", exact: true })
       .getAttribute("aria-pressed"),
     "true",
   );

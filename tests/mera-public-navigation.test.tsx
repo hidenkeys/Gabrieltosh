@@ -150,7 +150,7 @@ test("ordinary rerenders retain current focus and unmount removes hash/history l
   try {
     window.history.replaceState(null, "", "/mera#pricing");
     const view = render(<Marketing />);
-    const signIn = screen.getByRole("link", { name: "Sign in", exact: true });
+    const signIn = screen.getAllByRole("link", { name: "Sign in", exact: true })[0];
     signIn.focus();
     const count = scrolls.length;
     view.rerender(<Marketing />);

@@ -1,3 +1,4 @@
+import { GuestServiceTabs, showBranchPicker } from "./GuestServiceTabs";
 import { productPhotos } from "../../brand";
 import { useDialogFocus } from "../ui/useDialogFocus";
 import { readBasket, saveBasket } from "./basketStorage";
@@ -121,6 +122,7 @@ export default function CustomerExperience({
   );
   const [choiceKeys, setChoiceKeys] = useState<string[]>([]);
   const prefix = `/public/${encodeURIComponent(slug)}/${encodeURIComponent(branch)}`;
+  const branchPinned = !!new URLSearchParams(window.location.search).get("qrId") || (!!(branchId || route[3]) && new URLSearchParams(window.location.search).get("chooseBranch") !== "1");
   const bingChun = slug === "bing-chun";
   const currentPrefix = useRef(prefix);
   currentPrefix.current = prefix;
@@ -170,6 +172,16 @@ export default function CustomerExperience({
   const money = (minor: number) => formatMoney(minor, currency);
   const logo = assetUrl(menu?.organization?.branding?.logo);
   const cover = assetUrl(menu?.organization?.branding?.coverImage);
+  useEffect(() => {
+    if (!menu?.organization?.name) return;
+    document.title = `${menu.organization.name} — Menu`;
+    let icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.append(icon); }
+    const initial = Array.from(String(menu.organization.name))[0] || 'M';
+    const safeInitial = initial.replace(/[&<>"']/g, '');
+    const primary = /^#[a-f0-9]{6}$/i.test(menu.organization.branding?.primary) ? menu.organization.branding.primary : 'darkgreen';
+    icon.href = logo || 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${primary}"/><text x="32" y="44" text-anchor="middle" font-size="40" fill="white">${safeInitial}</text></svg>`);
+  }, [menu?.organization?.name, menu?.organization?.branding?.primary, logo]);
   const [quote, setQuote] = useState<any>(null);
   const [billRefreshing, setBillRefreshing] = useState(false);
   const [visitReadError, setVisitReadError] = useState("");
@@ -1601,6 +1613,85 @@ export default function CustomerExperience({
       window.removeEventListener("resize", update);
     };
   }, [menu]);
+  const originalRequest = checkoutIntent ? (
+<section
+                        className="mc-checkout-pending"
+                        aria-label="Original order request"
+                      >
+                        <h4>Your original request</h4>
+                        {checkoutIntent && !checkoutWorking && (
+                          <p className="mc-note" role="status">
+                            Order confirmation is uncertain. Your original
+                            basket and details are preserved. Retry this request
+                            or check your original order before starting another
+                            order.
+                          </p>
+                        )}
+                        {checkoutIntent && (
+                          <div className="mc-actions">
+                            <button
+                              type="button"
+                              className="mc-secondary"
+                              disabled={busy}
+                              onClick={() => void resolveOriginalOrder()}
+                            >
+                              Check original order
+                            </button>
+                            <button
+                              type="button"
+                              className="mc-secondary"
+                              disabled={busy}
+                              onClick={() => setConfirmStopRequest(true)}
+                            >
+                              Stop unconfirmed request…
+                            </button>
+                          </div>
+                        )}
+                        {checkoutIntent && confirmStopRequest && (
+                          <div className="mc-alert">
+                            <h3 tabIndex={-1} ref={stopRequestHeadingRef}>
+                              Stop this unconfirmed request?
+                            </h3>
+                            <p>
+                              If the venue already received your order, it will
+                              be kept and shown to you. Otherwise this request
+                              will be stopped so you can start another. This
+                              does not cancel an accepted order, make a payment
+                              or confirm a refund.
+                            </p>
+                            <ReasonInput
+                              label="Why stop this request?"
+                              value={stopReason}
+                              onChange={setStopReason}
+                              presets={[
+                                "I want to change the details",
+                                "I no longer need this request",
+                                "Staff asked me to start again",
+                              ]}
+                              minLength={3}
+                              maxLength={500}
+                              disabled={busy}
+                            />
+                            <button
+                              type="button"
+                              className="mc-secondary"
+                              disabled={busy}
+                              onClick={() => setConfirmStopRequest(false)}
+                            >
+                              Keep original request
+                            </button>
+                            <button
+                              type="button"
+                              className="mc-primary"
+                              disabled={busy || stopReason.trim().length < 3}
+                              onClick={() => void resolveOriginalOrder(true)}
+                            >
+                              Stop this request
+                            </button>
+                          </div>
+                        )}
+                      </section>
+  ) : null;
   if (!menu)
     return (
       <MeraLoading
@@ -1655,7 +1746,7 @@ export default function CustomerExperience({
             </span>
           </div>
 
-          {branches.length > 1 && (
+          {showBranchPicker(branches.length, branchPinned) && (
             <div className="mc-branch-selector">
               <Combobox
                 label="Choose branch"
@@ -1688,6 +1779,11 @@ export default function CustomerExperience({
         inert={!!selected}
         aria-hidden={selected ? true : undefined}
       >
+              {!menu.orderingAvailable && (
+                <p className="mc-ordering-status" role="status">
+                  {orderingStatus(menu.branch)}
+                </p>
+              )}
         <section className="mc-hero" aria-labelledby="mc-menu-title">
           <div>
             <h1 id="mc-menu-title">Menu</h1>
@@ -1716,7 +1812,7 @@ export default function CustomerExperience({
           <div className="mc-alert" role="status">
             {scannedTable ? (
               <>
-                {scannedTable.name} · ordering to your {scannedTable.zone?.trim().toLowerCase() === "rooms" ? "room" : "table"}{" "}
+                {scannedTable.name}, {menu.orderingAvailable ? "ordering to your " : "your "}{scannedTable.zone?.trim().toLowerCase() === "rooms" ? "room" : "table"}{" "}
                 <button
                   className="mc-secondary"
                   onClick={() => setTab("visit")}
@@ -1732,31 +1828,7 @@ export default function CustomerExperience({
             )}
           </div>
         )}
-        <nav className="mc-tabs" aria-label="Customer services">
-          {[
-            ["menu", "Menu"],
-            ["track", "Your order"],
-            ...(menu?.reservationsOffered !== false || tab === "reserve"
-              ? [["reserve", "Reserve a table"]]
-              : []),
-            ...(menu?.tableService !== false || visit
-              ? [["visit", visit ? "Your table" : "Join a table"]]
-              : []),
-            ["help", "Ask for help"],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              aria-pressed={tab === value}
-              onClick={() => {
-                setTab(value);
-                setError("");
-                setSuccess("");
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+        <GuestServiceTabs tab={tab} onChange={value => { setTab(value); setError(""); setSuccess(""); }} tableKnown={!!scannedTable} tableService={menu.tableService !== false} visit={!!visit} reservations={menu.reservationsOffered !== false || tab === "reserve"} />
         {error && (
           <div className="mc-alert" role="alert">
             {error}{" "}
@@ -1782,6 +1854,7 @@ export default function CustomerExperience({
               </button>
             </div>
           )}
+        {!menu.orderingAvailable && !checkoutIntent && checkoutError && <p className="mc-alert" role="alert">{checkoutError}</p>}
         {success && (
           <div className="mc-alert mc-success" role="status">
             {success}
@@ -1833,12 +1906,7 @@ export default function CustomerExperience({
                   )}
                 </div>
               </div>
-              {!menu.orderingAvailable && (
-                <p className="mc-ordering-status" role="status">
-                  {orderingStatus(menu.branch)}
-                </p>
-              )}
-              {!scannedTable && !visit && (
+              {(menu.orderingAvailable || checkoutIntent) && !scannedTable && !visit && (
                     <Segmented
                       label="Enjoy it"
                       value={fulfillment}
@@ -1865,7 +1933,7 @@ export default function CustomerExperience({
                       ]}
                     />
               )}
-              {fulfillment === "table_service" && !scannedTable && !visit && <p className="mc-checkout-hint">Join your table to order to it. <button type="button" className="mc-secondary" onClick={() => setTab("visit")}>Join table</button></p>}
+              {menu.orderingAvailable && fulfillment === "table_service" && !scannedTable && !visit && <p className="mc-checkout-hint">Use Join a table to order to your table.</p>}
               <Chips
                 className="mc-category-chips"
                 label="Menu categories"
@@ -1902,12 +1970,13 @@ export default function CustomerExperience({
                       {p.allergens?.length > 0 && (
                         <p>Allergens: {p.allergens.join(", ")}</p>
                       )}
+                      {!menu.orderingAvailable && <button className="mc-secondary" onClick={() => customize(p)} aria-label={`View details: ${p.name}`}>View details</button>}
                       <span className="mc-price">
                         {p.variants?.length
                           ? "Choose size for price"
                           : money(p.price)}
                       </span>
-                      <button
+                      {menu.orderingAvailable && <button
                         hidden={!needsChoices(p) && cart.some(line => line.key === p.id + ":")}
                         aria-label={`${!p.available || (p.stockMode === "counted" && p.stock <= 0) ? "Sold out" : needsChoices(p) ? "Choose" : "Add"}: ${p.name}`}
                         disabled={
@@ -1927,9 +1996,9 @@ export default function CustomerExperience({
                         (p.stockMode === "counted" && p.stock <= 0)
                           ? "Sold out"
                           : needsChoices(p) ? "Choose" : "+"}
-                      </button>
-                      {!needsChoices(p) && (p.modifierGroups?.length > 0 || !!p.choiceGroups?.length) && <button type="button" className="mc-secondary" aria-label={`Customize: ${p.name}`} disabled={checkoutLocked || !p.available || !menu.orderingAvailable || !!previewToken || (p.requiresTable && !hasTableContext)} onClick={() => customize(p)}>Customize</button>}
-                      {!needsChoices(p) && cart.some(line => line.key === p.id + ":") && <Stepper label={`Menu quantity for ${p.name}`} value={cart.find(line => line.key === p.id + ":")!.quantity} min={0} max={100} disabled={checkoutLocked} onChange={quantity => changePlain(p, quantity - (cart.find(line => line.key === p.id + ":")?.quantity || 0))} /> }
+                      </button>}
+                      {menu.orderingAvailable && !needsChoices(p) && (p.modifierGroups?.length > 0 || !!p.choiceGroups?.length) && <button type="button" className="mc-secondary" aria-label={`Customize: ${p.name}`} disabled={checkoutLocked || !p.available || !menu.orderingAvailable || !!previewToken || (p.requiresTable && !hasTableContext)} onClick={() => customize(p)}>Customize</button>}
+                      {menu.orderingAvailable && !needsChoices(p) && cart.some(line => line.key === p.id + ":") && <Stepper label={`Menu quantity for ${p.name}`} value={cart.find(line => line.key === p.id + ":")!.quantity} min={0} max={100} disabled={checkoutLocked} onChange={quantity => changePlain(p, quantity - (cart.find(line => line.key === p.id + ":")?.quantity || 0))} /> }
                     </div>
                   </article>
                   </section>
@@ -1969,7 +2038,7 @@ export default function CustomerExperience({
             <aside
               className={`mc-panel mc-cart${phone && basketOpen ? " mc-basket-sheet" : ""}`}
               role={phone && basketOpen ? "dialog" : undefined}
-              hidden={phone && !basketOpen}
+              hidden={(!menu.orderingAvailable && !checkoutIntent) || (phone && !basketOpen)}
               id="mc-basket"
               ref={basketRef}
               aria-labelledby="mc-basket-title"
@@ -1988,7 +2057,7 @@ export default function CustomerExperience({
                   {checkoutNotice}
                 </div>
               )}
-              {checkoutError && (
+              {checkoutError && (menu.orderingAvailable || checkoutIntent) && (
                 <div
                   id="mc-checkout-error"
                   className="mc-checkout-error"
@@ -2264,85 +2333,7 @@ export default function CustomerExperience({
                         menu.
                       </div>
                     )}
-                    {checkoutIntent && (
-                      <section
-                        className="mc-checkout-pending"
-                        aria-label="Original order request"
-                      >
-                        <h4>Your original request</h4>
-                        {checkoutIntent && !checkoutWorking && (
-                          <p className="mc-note" role="status">
-                            Order confirmation is uncertain. Your original
-                            basket and details are preserved. Retry this request
-                            or check your original order before starting another
-                            order.
-                          </p>
-                        )}
-                        {checkoutIntent && (
-                          <div className="mc-actions">
-                            <button
-                              type="button"
-                              className="mc-secondary"
-                              disabled={busy}
-                              onClick={() => void resolveOriginalOrder()}
-                            >
-                              Check original order
-                            </button>
-                            <button
-                              type="button"
-                              className="mc-secondary"
-                              disabled={busy}
-                              onClick={() => setConfirmStopRequest(true)}
-                            >
-                              Stop unconfirmed request…
-                            </button>
-                          </div>
-                        )}
-                        {checkoutIntent && confirmStopRequest && (
-                          <div className="mc-alert">
-                            <h3 tabIndex={-1} ref={stopRequestHeadingRef}>
-                              Stop this unconfirmed request?
-                            </h3>
-                            <p>
-                              If the venue already received your order, it will
-                              be kept and shown to you. Otherwise this request
-                              will be stopped so you can start another. This
-                              does not cancel an accepted order, make a payment
-                              or confirm a refund.
-                            </p>
-                            <ReasonInput
-                              label="Why stop this request?"
-                              value={stopReason}
-                              onChange={setStopReason}
-                              presets={[
-                                "I want to change the details",
-                                "I no longer need this request",
-                                "Staff asked me to start again",
-                              ]}
-                              minLength={3}
-                              maxLength={500}
-                              disabled={busy}
-                            />
-                            <button
-                              type="button"
-                              className="mc-secondary"
-                              disabled={busy}
-                              onClick={() => setConfirmStopRequest(false)}
-                            >
-                              Keep original request
-                            </button>
-                            <button
-                              type="button"
-                              className="mc-primary"
-                              disabled={busy || stopReason.trim().length < 3}
-                              onClick={() => void resolveOriginalOrder(true)}
-                            >
-                              Stop this request
-                            </button>
-                          </div>
-                        )}
-                      </section>
-                    )}
+                    {originalRequest}
                     {checkoutWorking && (
                       <p role="status" className="mc-checkout-hint">
                         {checkoutIntent
@@ -2992,7 +2983,7 @@ export default function CustomerExperience({
           </section>
         )}
       </main>
-      {menu &&
+      {menu?.orderingAvailable &&
         tab === "menu" &&
         checkoutRecovery.phase === "ready" && (
           <div
@@ -3014,7 +3005,7 @@ export default function CustomerExperience({
             </button>
           </div>
         )}
-      {!(phone && basketOpen) && <p className="mc-basket-live" aria-live="polite" aria-atomic="true">{basketQuantity} {basketQuantity === 1 ? "item" : "items"} in basket · {money(total)}</p>}
+      {menu?.orderingAvailable && !(phone && basketOpen) && <p className="mc-basket-live" aria-live="polite" aria-atomic="true">{basketQuantity} {basketQuantity === 1 ? "item" : "items"} in basket · {money(total)}</p>}
       <footer
         className="mc-footer"
         inert={!!selected}
@@ -3051,6 +3042,7 @@ export default function CustomerExperience({
               )
               .reduce((sum: number, o: any) => sum + o.priceDelta, 0)
           }
+          browseOnly={!menu.orderingAvailable}
           disabled={checkoutLocked || !!previewToken}
           error={customizationError}
           errorGroupId={modifierError}

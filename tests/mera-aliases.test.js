@@ -181,3 +181,11 @@ test("reserved addresses and malformed slugs are blocked; migration backfills wi
   assert.match(calls[0], /ON CONFLICT\(slug\) DO NOTHING/);
   assert.match(calls[0], /RAISE EXCEPTION/);
 });
+
+test('product and environment subdomains cannot be claimed', async () => {
+  const { organizationSlugSchema, claimOrganizationSlug } = await import('../server/mera/organization-aliases.js');
+  for (const slug of ['qr','travel','consulting','staging','operator']) {
+    assert.equal(organizationSlugSchema.safeParse(slug).success, false);
+    await assert.rejects(() => claimOrganizationSlug({query:()=>{throw Error('Must not query');}}, 'org', slug));
+  }
+});

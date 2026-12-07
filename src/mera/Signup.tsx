@@ -507,7 +507,6 @@ export default function Signup() {
       </main>
       <footer>
         <a href="/mera/legal">Privacy & terms preparation</a>
-        <a href="/mera/platform">Platform operator access</a>
         <span>
           <ShieldCheck size={14} aria-hidden="true" /> No payment is taken
           during setup.

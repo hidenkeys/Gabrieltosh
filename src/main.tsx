@@ -58,21 +58,29 @@ if (window.location.pathname.startsWith("/mera")) {
     document
       .querySelector('link[rel="manifest"]')
       ?.setAttribute("href", "/mera.webmanifest");
-  document
-    .querySelector('link[rel="icon"]')
-    ?.setAttribute("href", "/mera-icon.svg");
+  if (!/^\/mera\/(menu|store)\//.test(window.location.pathname))
+    document
+      .querySelector('link[rel="icon"]')
+      ?.setAttribute("href", "/mera-icon.svg");
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", "#fffdf8");
-  document.title = window.location.pathname.startsWith("/mera/workspace")
-    ? "Workspace · Mera"
-    : window.location.pathname.startsWith("/mera/platform")
-      ? "Platform administration · Mera"
-      : /^\/mera\/(menu|store)\//.test(window.location.pathname)
-        ? "Menu & guest services · Mera"
-        : window.location.pathname.startsWith("/mera/legal")
-          ? "Policy preparation · Mera"
-          : "MeraTech · Technology for hospitality and travel";
+  if (!/^\/mera\/(menu|store)\//.test(window.location.pathname))
+    document.title = window.location.pathname.startsWith("/mera/workspace")
+      ? "Workspace · Mera"
+      : window.location.pathname.startsWith("/mera/platform")
+        ? "Platform administration · Mera"
+        : /^\/mera\/(menu|store)\//.test(window.location.pathname)
+          ? "Menu & guest services · Mera"
+          : window.location.pathname.startsWith("/mera/legal")
+            ? "Policy preparation · Mera"
+            : "MeraTech · Technology for hospitality and travel";
+}
+
+if (window.location.pathname === "/mera/sign-in") {
+  window.location.replace(
+    "/mera/workspace" + window.location.search + window.location.hash,
+  );
 }
 
 class WorkspaceBoundary extends React.Component<
@@ -124,20 +132,16 @@ createRoot(document.getElementById("root")!).render(
           />
         }
       >
-        {window.location.pathname === "/mera/sign-in" &&
-        new URLSearchParams(window.location.search).has("next") ? (
-          <MeraSignIn />
-        ) : [
-            "/mera",
-            "/mera/",
-            "/mera/products",
-            "/mera/qr",
-            "/mera/travel",
-            "/mera/consultancy",
-            "/mera/about",
-            "/mera/contact",
-            "/mera/sign-in",
-          ].includes(window.location.pathname) ? (
+        {[
+          "/mera",
+          "/mera/",
+          "/mera/products",
+          "/mera/qr",
+          "/mera/travel",
+          "/mera/consultancy",
+          "/mera/about",
+          "/mera/contact",
+        ].includes(window.location.pathname) ? (
           <MeraSiteEntry>
             <Marketing />
           </MeraSiteEntry>

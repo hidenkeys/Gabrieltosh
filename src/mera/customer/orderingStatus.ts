@@ -1,6 +1,12 @@
 /** Presentation only; the server remains authoritative for accepting orders. */
 export function orderingStatus(branch: any, at = new Date()): string {
-  const paused = "Ordering is paused. You can still browse the menu.";
+  const paused = "Order with your waiter.";
+  if (
+    branch?.settings?.orderingPaused ||
+    (Array.isArray(branch?.settings?.capabilities) &&
+      !branch.settings.capabilities.includes("qr_ordering"))
+  )
+    return paused;
   const windows = branch?.settings?.serviceHours;
   if (!Array.isArray(windows) || !windows.length) return paused;
   try {
@@ -48,10 +54,10 @@ export function orderingStatus(branch: any, at = new Date()): string {
                   "Friday",
                   "Saturday",
                 ][(day + offset) % 7];
-        return `Closed now. Opens ${when} at ${next.start} (${timeZone}). You can still browse the menu.`;
+        return `Closed now. Opens ${when} at ${next.start}.`;
       }
     }
-    return "Closed now. You can still browse the menu.";
+    return "Closed now.";
   } catch {
     return paused;
   }

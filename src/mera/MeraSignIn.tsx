@@ -1,3 +1,5 @@
+import { useVenueIdentity, VenueMark } from "./ui/VenueIdentity";
+import { brandingStyle } from "./branding";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { api, type User } from "../api";
@@ -11,7 +13,10 @@ export default function MeraSignIn({
   onSignedIn?: (user: User) => void;
 }) {
   const operator = mode === "operator";
-  const resetRequested = !operator && new URLSearchParams(window.location.search).get("reset") === "1";
+  const venue = useVenueIdentity(!operator);
+  const resetRequested =
+    !operator &&
+    new URLSearchParams(window.location.search).get("reset") === "1";
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,7 +36,11 @@ export default function MeraSignIn({
     try {
       const user = await api<User>("/login", "POST", { username, password });
       setPassword("");
-      if (onSignedIn) onSignedIn(user);
+      if (
+        onSignedIn &&
+        !new URLSearchParams(window.location.search).has("next")
+      )
+        onSignedIn(user);
       else
         window.location.assign(
           operator ? "/mera/platform" : safeMeraNext(window.location.search),
@@ -52,10 +61,20 @@ export default function MeraSignIn({
     }
   }
   return (
-    <div className="mera-signin mera-identity">
+    <div
+      className="mera-signin mera-identity"
+      style={
+        venue
+          ? ({
+              ...brandingStyle({ primary: venue.primary }),
+              "--mera-forest": "var(--mc-link)",
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
       <header className="mera-signin-header">
-        <a href="/mera" aria-label="Mera home">
-          <MeraBrand />
+        <a href="/mera" aria-label={venue ? `${venue.name} home` : "Mera home"}>
+          {venue ? <VenueMark venue={venue} /> : <MeraBrand />}
         </a>
         <a href={operator ? "/mera/workspace" : "/mera"}>
           {operator ? "Owner or staff sign-in" : "Back to Mera"}
@@ -66,16 +85,11 @@ export default function MeraSignIn({
           className="mera-signin-intro"
           aria-labelledby="mera-signin-title"
         >
-
           <h1 id="mera-signin-title">
             {operator ? (
-              <>
-                Sign in as a Mera operator
-              </>
+              <>Sign in as a Mera operator</>
             ) : (
-              <>
-                Sign in to your workspace
-              </>
+              <>Sign in to {venue?.name || "your workspace"}</>
             )}
           </h1>
           <p>
@@ -95,7 +109,6 @@ export default function MeraSignIn({
           className="mera-signin-panel"
           aria-labelledby="mera-signin-form-title"
         >
-
           <h2 id="mera-signin-form-title">
             {operator ? "Sign in as an operator" : "Account details"}
           </h2>
@@ -176,25 +189,26 @@ export default function MeraSignIn({
               </a>
             </p>
           )}
-          {resetRequested && <div role="status">
-            <h2>Reset password</h2>
-            <p>Contact your organization administrator to reset your password. If you own the account, contact Mera support through the Contact page on the Mera website.</p>
-            <a href="/mera/contact">Get account help</a>
-          </div>}
+          {resetRequested && (
+            <div role="status">
+              <h2>Reset password</h2>
+              <p>
+                Contact your organization administrator to reset your password.
+                If you own the account, contact Mera support through the Contact
+                page on the Mera website.
+              </p>
+              <a href="/mera/contact">Get account help</a>
+            </div>
+          )}
           <p className="mera-signin-help">
             {operator
               ? "Need operator access or an authenticator reset? Contact your authorized platform administrator."
               : "Need access or help with your account? Contact your organization administrator."}
           </p>
-
         </section>
       </main>
       <footer>
-        <span>
-          {operator
-            ? "Mera platform administration"
-            : "Mera"}
-        </span>
+        <span>{operator ? "Mera platform administration" : "Mera"}</span>
         <a href="/mera/legal">Privacy & terms preparation</a>
       </footer>
     </div>

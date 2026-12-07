@@ -1,3 +1,4 @@
+import { useVenueIdentity, VenueMark } from "./VenueIdentity";
 import { useEffect, useState, type ReactNode } from "react";
 import { MeraBrand } from "./MeraBrand";
 
@@ -43,6 +44,7 @@ export function MeraLoading({
   onRetry?: () => void;
   retryLabel?: string;
 }) {
+  const venue = useVenueIdentity();
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 12000);
@@ -51,9 +53,15 @@ export function MeraLoading({
   return (
     <main className="mera-entry mera-identity">
       <div className="mera-entry-content">
-        <MeraBrand />
+        {venue ? <VenueMark venue={venue} /> : <MeraBrand />}
         <div role={error ? "alert" : "status"} aria-live="polite">
-          <h1>{error ? "Let’s try that again." : title}</h1>
+          <h1>
+            {error
+              ? "Let’s try that again."
+              : venue
+                ? `Opening ${venue.name}…`
+                : title}
+          </h1>
           <p>
             {error ||
               (slow
@@ -61,7 +69,6 @@ export function MeraLoading({
                 : description)}
           </p>
         </div>
-        {!error && <span className="mera-entry-progress" aria-hidden="true" />}
         {(error || slow) && onRetry && (
           <button type="button" onClick={onRetry}>
             {retryLabel}

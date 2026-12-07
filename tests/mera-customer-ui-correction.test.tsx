@@ -180,13 +180,10 @@ test("C1 persistent basket access retains customization, quantities and keyboard
 test("C1 paused and unpublished menus explain availability without accepting an order", async (t) => {
   mockMenu(t, { ...menu, version: 0, orderingAvailable: false, products: [] });
   render(React.createElement(CustomerExperience));
-  await screen.findByText("Ordering is paused. You can still browse the menu.");
-  await screen.findByRole("heading", { name: "Your basket" });
+  await screen.findByText("Order with your waiter.");
+  assert.equal(screen.queryByRole("heading", { name: "Your basket" }), null);
   assert(screen.getByRole("heading", { name: "The menu is on its way" }));
-  assert.equal(
-    screen.getByRole("button", { name: "Submit order" }).disabled,
-    true,
-  );
+  assert.equal(screen.queryByRole("button", { name: "Submit order" }), null);
   cleanup();
 });
 
@@ -802,11 +799,11 @@ test("C1 paused published menu keeps browsing and photos available but blocks ch
   render(<CustomerExperience />);
   await screen.findByText("Brown Sugar Boba");
   assert(
-    screen.getByText("Ordering is paused. You can still browse the menu."),
+    screen.getByText("Order with your waiter."),
   );
   assert.equal(
-    screen.getByRole("button", { name: "Choose: Brown Sugar Boba" }).disabled,
-    true,
+    screen.queryByRole("button", { name: "Choose: Brown Sugar Boba" }),
+    null,
   );
   assert.ok(
     document.querySelector(".mc-product img"),
@@ -868,14 +865,14 @@ test("Pulse menu at 11am explains the next local opening and keeps ordering disa
   });
   render(React.createElement(CustomerExperience));
   await screen.findByText(
-    "Closed now. Opens today at 22:00 (Africa/Lagos). You can still browse the menu.",
+    "Closed now. Opens today at 22:00.",
   );
   assert.equal(
-    screen.getByRole("button", { name: "Choose: Brown Sugar Boba" }).disabled,
-    true,
+    screen.queryByRole("button", { name: "Choose: Brown Sugar Boba" }),
+    null,
   );
   assert.equal(
-    screen.queryByText("Ordering is paused. You can still browse the menu."),
+    screen.queryByText("Order with your waiter."),
     null,
   );
 });
@@ -923,4 +920,29 @@ test('USD menu currency reaches product prices, customization and basket', async
   fireEvent.click(screen.getByRole('button', {name:/Add to basket/}));
   assert(screen.getByRole('button', {name:'View basket, 1 item, $12.99'}));
   assert(!document.querySelector('.mera-customer')?.textContent?.includes('₦'));
+});
+
+test("QR table keeps only the banner join action and hides branch choice", async (t) => {
+  const oldPath = window.location.pathname + window.location.search;
+  window.history.replaceState(null, '', window.location.pathname + '?tableId=table-one&qrId=qr-one');
+  t.after(() => window.history.replaceState(null, '', oldPath));
+  mockMenu(t, {...menu, tableService:true, tables:[{id:'table-one',name:'Table one'}]});
+  render(<CustomerExperience/>);
+  await screen.findByRole('button',{name:'Join table bill'});
+  assert.equal(screen.queryByRole('button',{name:'Join a table'}),null);
+  assert.equal(screen.queryByRole('combobox',{name:'Choose branch'}),null);
+  fireEvent.click(screen.getByRole('button',{name:'Join table bill'}));
+  assert(screen.getByRole('button',{name:'Join current visit'}));
+});
+
+test("browse-only details retain item information without add or checkout actions", async (t) => {
+  mockMenu(t,{...menu,orderingAvailable:false});
+  t.after(cleanup);
+  render(<CustomerExperience/>);
+  fireEvent.click(await screen.findByRole('button',{name:'View details: Brown Sugar Boba'}));
+  assert(screen.getByRole('dialog'));
+  assert.equal(screen.queryByRole('button',{name:'Add to basket'}),null);
+  assert.equal(document.querySelector('#mc-basket')?.hasAttribute('hidden') ?? true,true);
+  assert.equal(screen.queryByRole('button',{name:/View basket/}),null);
+  cleanup();
 });

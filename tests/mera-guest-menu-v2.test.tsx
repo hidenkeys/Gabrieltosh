@@ -322,8 +322,9 @@ test("tracking shows next steps for every stage and help includes the known tabl
   );
   const writes = mockApi(t);
   await mount();
+  fireEvent.click(screen.getByRole("button", { name: "More", exact: true }));
   fireEvent.click(
-    screen.getByRole("button", { name: "Ask for help", exact: true }),
+    screen.getByRole("menuitem", { name: "Ask for help", exact: true }),
   );
   await screen.findByText("For Table 2");
   fireEvent.click(screen.getByRole("button", { name: /Call a waiter/ }));
@@ -542,7 +543,7 @@ test("hotel room QR names the room and keeps table QR checkout context", async (
   window.history.replaceState({}, "", `/mera/menu/hotel/${branch}?tableId=${tableId}&qrId=60000000-0000-4000-8000-000000000001`);
   const writes = mockApi(t, {...menu, tables:[{id:tableId,name:"Room 204",zone:"Rooms"}]});
   await mount();
-  assert.ok(screen.getByText(/Room 204 · ordering to your room/));
+  assert.ok(screen.getByText(/Room 204, ordering to your room/));
   fireEvent.click(screen.getByRole("button", {name:"Add: Tea"}));
   fireEvent.click(screen.getByRole("button", {name:/View basket,/}));
   fireEvent.click(screen.getByRole("button", {name:"Submit order"}));
