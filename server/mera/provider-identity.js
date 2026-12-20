@@ -89,7 +89,7 @@ export function mountProviderIdentity(
       )
     ).rows[0];
     const verified =
-      !!identity?.verified_at && identity.verification_mode === "provider";
+      !!identity?.verified_at && ["provider", "google"].includes(identity.verification_mode);
     const latest = (
       await client.query(
         "SELECT created_at FROM mera_owner_registration_requests WHERE user_id=$1 ORDER BY created_at DESC,request_key DESC LIMIT 1",
@@ -169,7 +169,7 @@ export function mountProviderIdentity(
         return { row: prior, replayed: true };
       }
       const eligibility = await receipt(original, c);
-      if (identity.verified_at && identity.verification_mode === "provider")
+      if (identity.verified_at && ["provider", "google"].includes(identity.verification_mode))
         throw fail(
           "Your owner email is already verified. Continue to your workspace.",
           409,
@@ -264,7 +264,7 @@ export function mountProviderIdentity(
       if (
         row.delivery_status === "accepted" ||
         row.superseded_at ||
-        (identity?.verified_at && identity.verification_mode === "provider")
+        (identity?.verified_at && ["provider", "google"].includes(identity.verification_mode))
       )
         return { row, send: false };
       if (new Date(row.expires_at) <= new Date())
@@ -525,7 +525,7 @@ export function mountProviderIdentity(
     ).rows[0];
     const delivery = latest ? await receipt(latest) : null;
     const verified =
-      !!identity.verified_at && identity.verification_mode === "provider";
+      !!identity.verified_at && ["provider", "google"].includes(identity.verification_mode);
     return {
       state: verified ? "verified" : "unverified",
       email: identity.email,

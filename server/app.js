@@ -104,11 +104,18 @@ export function createApp() {
       contentSecurityPolicy: {
         directives: {
           "img-src": ["'self'", "data:"],
-          "style-src": ["'self'", "'unsafe-inline'"],
+          // Google Identity Services renders the sign-in button and popup from accounts.google.com.
+          "script-src": ["'self'", "https://accounts.google.com/gsi/client"],
+          "style-src": ["'self'", "'unsafe-inline'", "https://accounts.google.com/gsi/style"],
+          "frame-src": ["'self'", "https://accounts.google.com/gsi/"],
+          "connect-src": ["'self'", "https://accounts.google.com/gsi/"],
           "upgrade-insecure-requests": null,
         },
       },
       crossOriginEmbedderPolicy: false,
+      // The Google sign-in popup must be able to report back to this page, and Google checks the page origin.
+      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     }),
   );
   if (process.env.MERA_ENABLED === "true") {

@@ -3,6 +3,7 @@ import {
   mountProviderIdentity,
   providerIdentityReady,
 } from "./provider-identity.js";
+import { migrateGoogleIdentity, mountGoogleIdentity } from "./google-identity.js";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import bcrypt from "bcryptjs";
@@ -16,13 +17,14 @@ export async function migrateMeraIdentity(db) {
   await db.query(
     await readFile(new URL("./identity-schema.sql", import.meta.url), "utf8"),
   );
+  await migrateGoogleIdentity(db);
 }
 export async function requireVerifiedOwner(req, db) {
   if (simulated()) return;
   if (!req.user) throw fail("Sign in to continue.", 401);
   const identity = (
     await db.query(
-      "SELECT user_id FROM mera_owner_identities WHERE user_id=$1 AND verified_at IS NOT NULL AND verification_mode='provider'",
+      "SELECT user_id FROM mera_owner_identities WHERE user_id=$1 AND verified_at IS NOT NULL AND verification_mode IN ('provider','google')",
       [req.user.id],
     )
   ).rows[0];
@@ -64,9 +66,10 @@ export function createIdentityLimiter() {
   }
   return limit;
 }
-export function mountMeraIdentity(router, { db }) {
+export function mountMeraIdentity(router, { db, env = process.env }) {
   const limit = createIdentityLimiter();
   mountProviderIdentity(router, { db, limit });
+  mountGoogleIdentity(router, { db, env });
   router.get("/identity/capabilities", (_req, res) =>
     res.json({
       registration: simulated()

@@ -19,7 +19,10 @@ const { render, screen, fireEvent, cleanup, waitFor } =
 const { default: Signup } = await import("../src/mera/Signup");
 test("readiness failure has explicit retry and focuses the recovered state", async () => {
   let calls = 0;
-  globalThis.fetch = (async () => {
+  globalThis.fetch = (async (input: any) => {
+    // The Google option asks whether it is configured; it isn't part of the readiness check.
+    if (String(input).endsWith("/identity/google/config"))
+      return Response.json({ enabled: false });
     calls++;
     if (calls === 1) throw new Error("Service unavailable");
     return Response.json({ registration: "blocked" });

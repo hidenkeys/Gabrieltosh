@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { workspaceApi } from "./workspace/api";
+import { GoogleSignIn } from "./ui/GoogleSignIn";
 const storageKey = "mera:owner-provider-registration:v1";
 const resendStorageKey = "mera:owner-provider-resend:v1";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -454,6 +455,14 @@ export default function ProviderSignup({
           Create owner account
         </button>
       </form>
+      <GoogleSignIn
+        mode="signup"
+        onSignedIn={({ created }) =>
+          window.location.assign(
+            created ? "/mera/workspace?setup=1" : "/mera/workspace",
+          )
+        }
+      />
     </div>
   );
 }

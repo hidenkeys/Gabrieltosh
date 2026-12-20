@@ -1,0 +1,37 @@
+.mera-google-signin {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.mera-google-signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--mera-muted);
+  font-size: 13px;
+}
+.mera-google-signin-divider::before,
+.mera-google-signin-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--mera-line);
+}
+.mera-google-signin-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+}
+.mera-google-signin-status,
+.mera-google-signin-error {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+}
+.mera-google-signin-status {
+  color: var(--mera-muted);
+}
+.mera-google-signin-error {
+  color: var(--mera-danger);
+}

@@ -3399,7 +3399,7 @@ export function createMeraRouter(db, {sendEmail = sendMeraEmail, env = process.e
   mountMeraReservationPolicy(router,{guard,scope,locked,event});
   mountMeraMenus(router,{db,guard,scope,locked,record,readRecords,event});
   mountMeraReconciliation(router,{db,guard,scope,locked,record,readRecords,find,event});
-  mountMeraIdentity(router,{db});
+  mountMeraIdentity(router,{db,env});
   mountMeraRoles(router, {db,guard});
   mountMeraTickets(router, {guard,scope,locked,find,readRecords,event});
   const platformAccess=mountMeraPlatform(router, { db, providers, proposedPolicy });

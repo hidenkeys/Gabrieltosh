@@ -20,6 +20,9 @@ const { default: Signup } = await import("../src/mera/Signup");
 test("unconfigured public identity delivery blocks registration before collecting a password", async () => {
   const calls: string[] = [];
   globalThis.fetch = (async (input: any) => {
+    // The Google option asks whether it is configured; it isn't part of the readiness check.
+    if (String(input).endsWith("/identity/google/config"))
+      return Response.json({ enabled: false });
     calls.push(String(input));
     return Response.json({ registration: "blocked" });
   }) as any;

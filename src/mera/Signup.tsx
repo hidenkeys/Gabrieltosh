@@ -1,4 +1,5 @@
 import ProviderSignup from "./ProviderSignup";
+import { GoogleSignIn } from "./ui/GoogleSignIn";
 import { MeraBrand } from "./ui/MeraBrand";
 import {
   ArrowRight,
@@ -378,6 +379,15 @@ export default function Signup() {
                   Open existing workspace{" "}
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
+                {/* Google confirms the email itself, so owners can still register this way. */}
+                <GoogleSignIn
+                  mode="signup"
+                  onSignedIn={({ created }) =>
+                    window.location.assign(
+                      created ? "/mera/workspace?setup=1" : "/mera/workspace",
+                    )
+                  }
+                />
                 {capabilities?.registration === "simulator" && (
                   <div className="mera-signup-demo-entry">
                     <strong>Just exploring?</strong>

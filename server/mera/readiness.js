@@ -22,7 +22,7 @@ export function mountMeraReadiness(
     ).rows[0];
     const owner = (
       await c.query(
-        "SELECT m.user_id FROM mera_memberships m JOIN mera_owner_identities i ON i.user_id=m.user_id WHERE m.organization_id=$1 AND m.active=true AND m.role='owner' AND i.verified_at IS NOT NULL AND i.verification_mode='provider' LIMIT 1",
+        "SELECT m.user_id FROM mera_memberships m JOIN mera_owner_identities i ON i.user_id=m.user_id WHERE m.organization_id=$1 AND m.active=true AND m.role='owner' AND i.verified_at IS NOT NULL AND i.verification_mode IN ('provider','google') LIMIT 1",
         [s.organizationId],
       )
     ).rows[0];

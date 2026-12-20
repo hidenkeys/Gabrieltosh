@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { api, type User } from "../api";
 import { MeraBrand } from "./ui/MeraBrand";
+import { GoogleSignIn, type GoogleSignInResult } from "./ui/GoogleSignIn";
 
 export default function MeraSignIn({
   mode = "organization",
@@ -59,6 +60,15 @@ export default function MeraSignIn({
       submitting.current = false;
       setBusy(false);
     }
+  }
+  function signedInWithGoogle({ created, user }: GoogleSignInResult) {
+    if (created) {
+      window.location.assign("/mera/workspace?setup=1");
+      return;
+    }
+    if (onSignedIn && !new URLSearchParams(window.location.search).has("next"))
+      onSignedIn(user);
+    else window.location.assign(safeMeraNext(window.location.search));
   }
   return (
     <div
@@ -182,6 +192,10 @@ export default function MeraSignIn({
               <ArrowRight aria-hidden="true" />
             </button>
           </form>
+          {/* Google only knows the main Mera addresses, so venue subdomains keep email sign-in. */}
+          {!operator && !venue && (
+            <GoogleSignIn mode="signin" onSignedIn={signedInWithGoogle} />
+          )}
           {!operator && (
             <p className="mera-signin-help">
               <a href="/mera/signup?resend=1">

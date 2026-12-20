@@ -84,7 +84,10 @@ test("operator sign-in uses existing session login and prevents concurrent dupli
 test("sign-in failure retains input, focuses its alert and allows explicit retry", async () => {
   let attempts = 0;
   let signedIn = false;
-  globalThis.fetch = (async () => {
+  globalThis.fetch = (async (url: any) => {
+    // The Google option asks whether it is configured; it isn't part of this password flow.
+    if (String(url).endsWith("/identity/google/config"))
+      return Response.json({ enabled: false });
     attempts++;
     return attempts === 1
       ? Response.json(

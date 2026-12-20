@@ -15,6 +15,7 @@ import "./mera/company/company-inbox.css";
 import "./mera/company/company-forms.css";
 import "./mera/signup.css";
 import "./mera/mera-signin.css";
+import "./mera/ui/google-sign-in.css";
 const MeraSignIn = React.lazy(() => import("./mera/MeraSignIn"));
 const InviteAccept = React.lazy(() => import("./mera/InviteAccept"));
 const Signup = React.lazy(() => import("./mera/Signup"));
