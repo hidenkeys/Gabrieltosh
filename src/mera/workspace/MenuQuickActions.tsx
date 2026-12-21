@@ -171,7 +171,7 @@ export default function MenuQuickActions({
       className="mw-menu-quick"
       aria-label="Menu availability and bulk edit"
     >
-      {!availabilityOnly && (
+      {!availabilityOnly && !!products.length && (
         <div className="mw-actions">
           <button
             type="button"
@@ -192,12 +192,9 @@ export default function MenuQuickActions({
           <span>{selected.length} selected</span>
         </div>
       )}
-      {!products.length && (
-        <p role="status">No products match. Try another name or category.</p>
-      )}
-      {renderProducts
+      {!!products.length && (renderProducts
         ? renderProducts(renderControls)
-        : products.map(renderControls)}
+        : products.map(renderControls))}
       {!!selected.length && (
         <fieldset disabled={busy || disabled} className="mw-bulk-tools">
           <legend>Bulk actions</legend>

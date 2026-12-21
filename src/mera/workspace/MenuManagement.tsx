@@ -10,9 +10,12 @@ type Product = {
   category?: string;
 };
 type Props = {
-  updateProduct?: (product:Product, patch:Record<string,any>) => Promise<any>;
-  bulkAvailability?: (ids:string[], available:boolean) => Promise<any>;
-  categoryOptions?: {id:string;name:string}[];
+  updateProduct?: (
+    product: Product,
+    patch: Record<string, any>,
+  ) => Promise<any>;
+  bulkAvailability?: (ids: string[], available: boolean) => Promise<any>;
+  categoryOptions?: { id: string; name: string }[];
   disabled?: boolean;
   availabilityOnly?: boolean;
   importBase?: string;
@@ -21,7 +24,10 @@ type Props = {
   onImported?: () => void | Promise<void>;
   products: Product[];
   header: React.ReactNode;
-  renderProducts: (products: Product[], controls?: (product:Product)=>React.ReactNode) => React.ReactNode;
+  renderProducts: (
+    products: Product[],
+    controls?: (product: Product) => React.ReactNode,
+  ) => React.ReactNode;
   editor?: React.ReactNode;
   categories: React.ReactNode;
   stock: React.ReactNode;
@@ -37,7 +43,11 @@ const views = [
 ] as const;
 export default function MenuManagement({
   products,
-  categoryOptions, updateProduct, bulkAvailability, disabled, availabilityOnly = false,
+  categoryOptions,
+  updateProduct,
+  bulkAvailability,
+  disabled,
+  availabilityOnly = false,
   importBase,
   importRequested,
   onImportRequestHandled,
@@ -61,6 +71,8 @@ export default function MenuManagement({
   const [view, setView] = useState<string>(initialView);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [availability, setAvailability] = useState("");
+  const [sort, setSort] = useState("");
   const [limit, setLimit] = useState(12);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
@@ -78,14 +90,23 @@ export default function MenuManagement({
   const filtered = products.filter(
     (p) =>
       (!category || p.category === category) &&
+      (!availability || p.available === (availability === "available")) &&
       `${p.name} ${p.code || ""} ${p.category || ""}`
         .toLocaleLowerCase()
         .includes(query.trim().toLocaleLowerCase()),
   );
+  if (sort) {
+    filtered.sort((a, b) =>
+      sort === "name"
+        ? a.name.localeCompare(b.name, undefined, { numeric: true })
+        : Number(a.available !== false) - Number(b.available !== false),
+    );
+  }
   const shown = filtered.slice(0, limit);
   return (
     <div className="mw-menu-management">
-      {!availabilityOnly && importBase &&
+      {!availabilityOnly &&
+        importBase &&
         isAllowed("products") &&
         (importOpen ? (
           <MenuImport
@@ -95,48 +116,55 @@ export default function MenuManagement({
             onImported={onImported || (() => {})}
           />
         ) : (
-          <button className="primary" onClick={() => setImportOpen(true)}>
+          <button
+            type="button"
+            className="secondary mw-import-trigger"
+            onClick={() => setImportOpen(true)}
+          >
             Import from a menu file
           </button>
         ))}
       {!visibleViews.length && (
         <p role="status">No menu tools are available for your access.</p>
       )}
-      {!availabilityOnly && <div
-        role="tablist"
-        aria-label="Menu management"
-        className="mw-menu-views"
-      >
-        {visibleViews.map(([key, label], index) => (
-          <button
-            key={key}
-            ref={(node) => {
-              tabRefs.current[index] = node;
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-${key}-tab`}
-            aria-controls={`${id}-${key}-panel`}
-            aria-selected={activeView === key}
-            tabIndex={activeView === key ? 0 : -1}
-            onClick={() => setView(key)}
-            onKeyDown={(event) => {
-              let next: number;
-              if (event.key === "ArrowRight")
-                next = (index + 1) % visibleViews.length;
-              else if (event.key === "ArrowLeft")
-                next = (index - 1 + visibleViews.length) % visibleViews.length;
-              else if (event.key === "Home") next = 0;
-              else if (event.key === "End") next = visibleViews.length - 1;
-              else return;
-              event.preventDefault();
-              tabRefs.current[next]?.focus();
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>}
+      {!availabilityOnly && (
+        <div
+          role="tablist"
+          aria-label="Menu management"
+          className="mw-menu-views"
+        >
+          {visibleViews.map(([key, label], index) => (
+            <button
+              key={key}
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-${key}-tab`}
+              aria-controls={`${id}-${key}-panel`}
+              aria-selected={activeView === key}
+              tabIndex={activeView === key ? 0 : -1}
+              onClick={() => setView(key)}
+              onKeyDown={(event) => {
+                let next: number;
+                if (event.key === "ArrowRight")
+                  next = (index + 1) % visibleViews.length;
+                else if (event.key === "ArrowLeft")
+                  next =
+                    (index - 1 + visibleViews.length) % visibleViews.length;
+                else if (event.key === "Home") next = 0;
+                else if (event.key === "End") next = visibleViews.length - 1;
+                else return;
+                event.preventDefault();
+                tabRefs.current[next]?.focus();
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {isAllowed("products") && (
         <div
           role="tabpanel"
@@ -173,25 +201,70 @@ export default function MenuManagement({
                   <option key={name}>{name}</option>
                 ))}
               </ChoiceField>
+              <label>
+                Availability
+                <select
+                  value={availability}
+                  onChange={(event) => {
+                    setAvailability(event.target.value);
+                    setLimit(12);
+                  }}
+                >
+                  <option value="">All products</option>
+                  <option value="available">Available</option>
+                  <option value="sold">Sold out only</option>
+                </select>
+              </label>
+              <label>
+                Sort products
+                <select
+                  value={sort}
+                  onChange={(event) => {
+                    setSort(event.target.value);
+                    setLimit(12);
+                  }}
+                >
+                  <option value="">Menu order</option>
+                  <option value="name">Name A–Z</option>
+                  <option value="availability">Sold out first</option>
+                </select>
+              </label>
               <span role="status">
                 {filtered.length}{" "}
                 {filtered.length === 1 ? "product" : "products"}
               </span>
             </div>
-            {updateProduct && <MenuQuickActions renderProducts={!availabilityOnly ? controls => renderProducts(shown, controls) : undefined} categoryOptions={categoryOptions} availabilityOnly={availabilityOnly} products={shown} update={updateProduct} bulkAvailability={bulkAvailability} disabled={disabled} />}
-            {!updateProduct && (filtered.length ? (
-              renderProducts(shown)
-            ) : (
+            {updateProduct && (
+              <MenuQuickActions
+                renderProducts={
+                  !availabilityOnly
+                    ? (controls) => renderProducts(shown, controls)
+                    : undefined
+                }
+                categoryOptions={categoryOptions}
+                availabilityOnly={availabilityOnly}
+                products={shown}
+                update={updateProduct}
+                bulkAvailability={bulkAvailability}
+                disabled={disabled}
+              />
+            )}
+            {!updateProduct && !!filtered.length && renderProducts(shown)}
+            {!filtered.length && (
               <div className="mw-empty">
                 <h3>
                   {products.length
                     ? "No products match"
-                    : "Your menu starts here"}
+                    : availabilityOnly
+                      ? "No items at this station"
+                      : "Your menu starts here"}
                 </h3>
                 <p>
                   {products.length
-                    ? "Try another name or category."
-                    : "Add your first product, then review it before publishing."}
+                    ? "Try another name, category or availability."
+                    : availabilityOnly
+                      ? "Ask a manager to assign menu items to your station."
+                      : "Add your first product, then review it before publishing."}
                 </p>
                 {products.length > 0 && (
                   <button
@@ -200,6 +273,7 @@ export default function MenuManagement({
                     onClick={() => {
                       setQuery("");
                       setCategory("");
+                      setAvailability("");
                       setLimit(12);
                     }}
                   >
@@ -207,7 +281,7 @@ export default function MenuManagement({
                   </button>
                 )}
               </div>
-            ))}
+            )}
             {!!filtered.length && (
               <div className="mw-menu-pagination">
                 <span>
@@ -228,23 +302,24 @@ export default function MenuManagement({
           {!availabilityOnly && editor}
         </div>
       )}
-      {!availabilityOnly && [
-        ["categories", categories],
-        ["stock", stock],
-        ["shared", shared],
-      ]
-        .filter(([key]) => isAllowed(String(key)))
-        .map(([key, content]) => (
-          <div
-            key={key as string}
-            role="tabpanel"
-            id={`${id}-${key}-panel`}
-            aria-labelledby={`${id}-${key}-tab`}
-            hidden={activeView !== key}
-          >
-            {content}
-          </div>
-        ))}
+      {!availabilityOnly &&
+        [
+          ["categories", categories],
+          ["stock", stock],
+          ["shared", shared],
+        ]
+          .filter(([key]) => isAllowed(String(key)))
+          .map(([key, content]) => (
+            <div
+              key={key as string}
+              role="tabpanel"
+              id={`${id}-${key}-panel`}
+              aria-labelledby={`${id}-${key}-tab`}
+              hidden={activeView !== key}
+            >
+              {content}
+            </div>
+          ))}
     </div>
   );
 }

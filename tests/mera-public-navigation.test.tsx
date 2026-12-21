@@ -180,3 +180,20 @@ test("ordinary rerenders retain current focus and unmount removes hash/history l
     window.removeEventListener = remove;
   }
 });
+
+test("QR navigation uses the product route and dismisses when focus or a pointer leaves the header", () => {
+  window.history.replaceState(null, "", "/mera/qr");
+  render(<Marketing />);
+  const nav = screen.getByRole("navigation", { name: "MeraTech navigation" });
+  assert.equal(nav.querySelector('[aria-current="page"]')?.getAttribute("href"), "/mera/qr");
+  const toggle = screen.getByRole("button", { name: "Open menu" });
+  fireEvent.click(toggle);
+  fireEvent.pointerDown(screen.getByRole("main"));
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  fireEvent.click(toggle);
+  fireEvent.focusIn(screen.getByRole("link", { name: "Management" }));
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  fireEvent.click(screen.getByRole("link", { name: "Management" }));
+  assert.equal(window.location.hash, "#reporting");
+  assert.equal(document.activeElement, document.querySelector("#reporting h2"));
+});

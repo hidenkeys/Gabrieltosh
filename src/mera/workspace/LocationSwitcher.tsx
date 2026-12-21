@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 // @ts-expect-error Shared venue contract is plain JavaScript.
 import * as venues from "../../../shared/mera-venues.js";
 const { deriveVenueType, TYPE_DEFAULTS, LOCATION_COLORS } = venues;
@@ -38,13 +38,23 @@ export default function LocationSwitcher({
   const id = useId(),
     current = branches.find((b) => b.id === value);
   const options = [
-    ...(allLocations && branches.filter((b) => b.settings?.role !== "stock_room").length >= 2 ? [{ id: "all-locations", name: "All locations" }] : []),
+    ...(allLocations &&
+    branches.filter((b) => b.settings?.role !== "stock_room").length >= 2
+      ? [{ id: "all-locations", name: "All locations" }]
+      : []),
     ...branches,
   ].filter((b) =>
     `${b.name} ${b.settings?.code || ""}`
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open)
+      list.current
+        ?.querySelector('[data-active="true"]')
+        ?.scrollIntoView?.({ block: "nearest" });
+  }, [active, open]);
   function choose(b: any) {
     if (b.id === "all-locations") onAllLocations();
     else onChange(b.id);
@@ -68,6 +78,13 @@ export default function LocationSwitcher({
           }
           value={open ? query : current?.name || ""}
           disabled={disabled}
+          onClick={() => {
+            if (!open) {
+              setQuery("");
+              setActive(0);
+              setOpen(true);
+            }
+          }}
           onFocus={() => {
             setOpen(true);
             setQuery("");
@@ -80,7 +97,12 @@ export default function LocationSwitcher({
           }}
           onBlur={() => setOpen(false)}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
+            if (e.key === "Escape" && open) {
+              e.stopPropagation();
+              setOpen(false);
+              setQuery("");
+              setActive(0);
+            }
             if (["ArrowDown", "ArrowUp"].includes(e.key)) {
               e.preventDefault();
               setOpen(true);
@@ -99,10 +121,12 @@ export default function LocationSwitcher({
       {open && (
         <div
           className="mw-location-options"
+          ref={list}
           role="listbox"
           aria-label="Location options"
           id={id + "-options"}
         >
+          {!options.length && <p role="status">No matching locations</p>}
           {options.map((b, index) => (
             <div
               role="option"

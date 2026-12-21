@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { MeraBrand } from "../ui/MeraBrand";
 import { usePublicNavigation } from "./publicNavigation";
@@ -23,6 +17,7 @@ const sections = [
   "questions",
 ] as const;
 const links = [
+  ["qr", "Mera QR"],
   ["products", "Products"],
   ["consultancy", "Consultancy"],
   ["about", "About"],
@@ -38,8 +33,26 @@ export default function MarketingShell({
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const navigate = usePublicNavigation(sections);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: Event) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const desktop = window.matchMedia?.("(min-width: 961px)");
+    const close = () => setOpen(false);
+    desktop?.addEventListener("change", close);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      desktop?.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
+
   // The header only gains a surface once the page has moved under it.
   useEffect(() => {
     const target = sentinel.current;
@@ -65,14 +78,22 @@ export default function MarketingShell({
       </a>
       <div ref={sentinel} className="mx-sentinel" aria-hidden="true" />
       <header
+        ref={header}
         className="mx-header"
         data-scrolled={scrolled ? "" : undefined}
         data-open={open ? "" : undefined}
       >
         <div className="mx-header-inner">
-          <a className="mx-brand" href={marketingHref("/mera")} aria-label="MeraTech home">
+          <a
+            className="mx-brand"
+            href={marketingHref("/mera")}
+            aria-label="MeraTech home"
+          >
             <MeraBrand />
             <span>MeraTech</span>
+          </a>
+          <a className="mx-signin" href={marketingHref("/mera/workspace")}>
+            Sign in
           </a>
           <button
             className="mx-menu-button"
@@ -83,7 +104,7 @@ export default function MarketingShell({
             onClick={() => setOpen(!open)}
           >
             {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            <span>{open ? "Close menu" : "Open menu"}</span>
+            <span className="mx-sr">{open ? "Close menu" : "Open menu"}</span>
           </button>
           <nav
             id="mt-navigation"
@@ -91,20 +112,16 @@ export default function MarketingShell({
             aria-label="MeraTech navigation"
           >
             <div className="mx-nav-links">
-              {links.map(([path, label], index) => (
+              {links.map(([path, label]) => (
                 <a
                   key={path}
                   href={marketingHref(`/mera/${path}`)}
-                  style={{ "--i": index } as CSSProperties}
                   aria-current={active === path ? "page" : undefined}
                 >
                   {label}
                 </a>
               ))}
             </div>
-            <a className="mx-signin" href={marketingHref("/mera/workspace")}>
-              Sign in
-            </a>
           </nav>
         </div>
       </header>
@@ -129,21 +146,23 @@ export default function MarketingShell({
       <footer className="mx-footer">
         <div className="mx-footer-top mt-container">
           <div>
-            <a className="mx-brand" href={marketingHref("/mera")} aria-label="MeraTech home">
+            <a
+              className="mx-brand"
+              href={marketingHref("/mera")}
+              aria-label="MeraTech home"
+            >
               <MeraBrand tone="light" />
               <span>MeraTech</span>
             </a>
-            <p>
-              Thoughtful technology.
-              <br />
-              Better business experiences.
-            </p>
+            <p>Software for hospitality and travel teams.</p>
           </div>
           <nav aria-label="Products and services">
             <span>What we do</span>
             <a href={marketingHref("/mera/qr")}>Mera QR</a>
             <a href={marketingHref("/mera/travel")}>MeraTravel Suite</a>
-            <a href={marketingHref("/mera/consultancy")}>MeraTech Consultancy</a>
+            <a href={marketingHref("/mera/consultancy")}>
+              MeraTech Consultancy
+            </a>
           </nav>
           <nav aria-label="Company">
             <span>Company</span>
@@ -153,9 +172,8 @@ export default function MarketingShell({
           </nav>
         </div>
         <div className="mx-footer-base mt-container">
-          <span>MeraTech. Built around real work.</span>
+          <span>Mera Technologies</span>
           <a href={marketingHref("/mera/legal")}>Privacy & terms preparation</a>
-
         </div>
       </footer>
     </div>

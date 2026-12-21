@@ -1685,7 +1685,7 @@ export default function OrganizationWorkspace({
         </div>
       </header>
       {askOpen && organizationId && branchId && canAskMera(permissions) && <AskMera key={String(context?.user?.id || user?.id)+branchBase} actorId={context?.user?.id || user?.id} base={branchBase} permissions={permissions} onClose={()=>setAskOpen(false)} onChanged={refresh} />}
-      {updatedAt && <span className="mw-update-indicator" role="status">{offline ? "Offline · update pending" : Date.now() - updatedAt < 60000 ? "Updated just now" : "Update pending"}</span>}
+
       {logoutConfirm && (
         <div className="mw-dialog-backdrop">
           <section
@@ -1730,26 +1730,19 @@ export default function OrganizationWorkspace({
       {(!context || organizations.length>0) && (
       <div className="mw-heading">
         <div>
-          <div className="mw-eyebrow">
-            {organization?.name || "Organization workspace"} /{" "}
-            {branch?.name || "Choose a branch"}
-          </div>
           <h1 ref={taskHeading} tabIndex={-1}>
             {activeSection === "overview"
               ? `${branch?.name || "Location"} overview`
-              : activeSection === "counter"
-                ? "The counter."
-                : pagePresentation.title}
+              : activeSection === "counter" ? "Point of sale" : pagePresentation.title}
           </h1>
           <p>
-            {activeSection === "overview"
-              ? "Today’s sales and service, in one place."
-              : activeSection === "counter"
-                ? "Good things, made to order."
-                : pagePresentation.description}
+            {pagePresentation.description}
           </p>
         </div>
-        <span className="mw-pill">{sourceLabel(organization?.role)}</span>
+        <div className="mw-page-meta">
+          <span className="mw-pill">{sourceLabel(organization?.role)}</span>
+          {updatedAt && <span className="mw-update-indicator" role="status">{offline ? "Offline · update pending" : Date.now() - updatedAt < 60000 ? "Updated just now" : "Update pending"}</span>}
+        </div>
       </div>
       )}
       {error && (
@@ -2645,6 +2638,7 @@ export default function OrganizationWorkspace({
               )}
               {activeSection === "overview" && (
                 <OperationalOverview
+                  key={branchBase}
                   data={data}
                   orders={Array.isArray(data.orders) ? liveOrders : undefined}
                   stale={!!readError}

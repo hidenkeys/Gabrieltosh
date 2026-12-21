@@ -75,69 +75,6 @@
   text-underline-offset: 3px;
 }
 
-/* ---- Hero: the venue name leads, set large ---- */
-.mera-customer .mc-hero {
-  margin: 28px 0 20px;
-  padding: 0 0 20px;
-  border-bottom: 1px solid var(--mc-line);
-}
-.mera-customer .mc-hero h1 {
-  font-family: var(--mera-sans);
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 0.98;
-  margin: 0 0 10px;
-  color: var(--mc-ink);
-}
-.mera-customer .mc-hero p {
-  font-size: 1.0625rem;
-  line-height: 1.45;
-  color: var(--mc-muted);
-  max-width: 46ch;
-}
-.mera-customer .mc-hero .mc-address {
-  font-size: 0.875rem;
-}
-.mera-customer .mc-hero img.mc-uploaded-cover {
-  width: 132px;
-  height: 96px;
-  flex-basis: 132px;
-  border-radius: var(--radius-md);
-}
-
-/* ---- Service tabs: one segmented control, the active segment in the venue's colour ---- */
-.mera-customer nav.mc-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--mc-ink) 6%, var(--mc-paper));
-  margin-bottom: 20px;
-  max-width: 100%;
-}
-.mera-customer nav.mc-tabs button {
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--mc-ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.mera-customer nav.mc-tabs button[aria-pressed="true"] {
-  background: var(--mc-primary, var(--mc-ink));
-  color: var(--mc-primary-foreground, var(--mera-surface));
-  box-shadow: 0 2px 10px
-    color-mix(in srgb, var(--mc-primary, var(--mc-ink)) 28%, transparent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .mera-customer nav.mc-tabs button[aria-pressed="false"]:hover {
-    background: color-mix(in srgb, var(--mc-ink) 8%, transparent);
-  }
-}
-
 /* ---- Search and categories ---- */
 .mera-customer .mc-search {
   min-height: 48px;
@@ -178,69 +115,6 @@
   }
 }
 
-/* ---- Products: the photography is the point; everything else is quiet ---- */
-.mera-customer .mc-products {
-  gap: 16px;
-}
-.mera-customer .mc-product {
-  border: 1px solid var(--mc-line);
-  border-radius: var(--radius-md);
-  background: var(--mc-bone);
-  box-shadow: none;
-  transition:
-    transform 260ms var(--mc-move),
-    box-shadow 260ms var(--mc-move),
-    border-color 200ms ease;
-}
-.mera-customer .mc-product > img {
-  background: var(--mc-tint);
-  transition: transform 480ms var(--mc-enter);
-}
-.mera-customer .mc-product {
-  isolation: isolate;
-}
-.mera-customer .mc-product h3 {
-  font-family: var(--mera-sans);
-  font-size: 1rem;
-  font-weight: 650;
-  letter-spacing: 0;
-  line-height: 1.25;
-}
-.mera-customer .mc-product p {
-  color: var(--mc-muted);
-}
-.mera-customer .mc-product .mc-price {
-  font-family: var(--mera-sans);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--mc-ink);
-  font-variant-numeric: tabular-nums;
-}
-.mera-customer .mc-product button {
-  border-radius: var(--radius-pill);
-  font-weight: 650;
-  min-height: 46px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .mera-customer .mc-product:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--mc-ink) 22%, var(--mc-line));
-    box-shadow: 0 14px 30px -16px
-      color-mix(in srgb, var(--mc-ink) 40%, transparent);
-  }
-  .mera-customer .mc-product:hover > img {
-    transform: scale(1.045);
-  }
-  .mera-customer .mc-product > img {
-    transform-origin: 50% 60%;
-  }
-}
-/* The photo scales inside its frame instead of spilling out of it. */
-.mera-customer .mc-product {
-  overflow: hidden;
-}
-
 /* ---- The basket is the guest's order ticket ---- */
 .mera-customer .mc-cart {
   border: 1px solid var(--mc-line);
@@ -267,36 +141,6 @@
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: 0;
-}
-/* Perforation between the ticket's header and its contents. */
-.mera-customer .mc-basket-heading::after {
-  content: "";
-  position: absolute;
-  left: -22px;
-  right: -22px;
-  bottom: 0;
-  height: 0;
-  border-top: 2px dashed var(--mc-line);
-}
-.mera-customer .mc-basket-heading::before {
-  content: "";
-  position: absolute;
-  left: -22px;
-  right: -22px;
-  bottom: -11px;
-  height: 22px;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      circle 11px at 0 50%,
-      var(--mc-paper) 10.5px,
-      transparent 11px
-    ),
-    radial-gradient(
-      circle 11px at 100% 50%,
-      var(--mc-paper) 10.5px,
-      transparent 11px
-    );
 }
 .mera-customer .mc-basket-heading span {
   display: inline-block;
@@ -602,35 +446,10 @@
 
 /* ---- Mobile: a floating basket pill replaces the fixed bar ---- */
 @media (max-width: 700px) {
-  .mera-customer .mc-hero h1 {
-    font-size: 2.5rem;
-  }
-  .mera-customer nav.mc-tabs {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    border-radius: var(--radius-pill);
-    width: 100%;
-    -webkit-mask-image: linear-gradient(90deg, var(--mera-ink) 88%, transparent);
-    mask-image: linear-gradient(90deg, var(--mera-ink) 88%, transparent);
-  }
-  .mera-customer nav.mc-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .mera-customer nav.mc-tabs button {
-    flex: none;
-    padding: 0 16px;
-  }
   .mera-customer .mc-cart {
     top: auto;
     max-height: none;
     overflow-y: visible;
-  }
-  .mera-customer .mc-basket-heading::before,
-  .mera-customer .mc-basket-heading::after {
-    left: -16px;
-    right: -16px;
   }
   .mera-customer .mc-mobile-basket {
     left: 12px;
@@ -667,19 +486,6 @@
     padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }
-
-/* ---- The one page-load moment: the venue's name and tagline rise in ---- */
-.mera-customer .mc-hero > div > * {
-  animation: none;
-}
-.mera-customer .mc-hero > div > :nth-child(2) {
-  animation-delay: 70ms;
-}
-.mera-customer .mc-hero > div > :nth-child(3) {
-  animation-delay: 130ms;
-}
-
-
 
 @keyframes mc-bump {
   40% {
@@ -987,91 +793,6 @@
 .mera-customer[style*="--mc-surface-ink"] .mc-customization-dialog .mc-modal-actions { background: var(--mc-bone); }
 .mera-customer[style*="--mc-surface-ink"] .mc-customization-dialog .mc-option-error { color: var(--mc-link); }
 
-/* Guest menu v2: dense sections and a handheld basket sheet. */
-.mera-customer .mc-products {
-  display: block;
-}
-.mera-customer .mc-menu-row {
-  min-width: 0;
-}
-.mera-customer .mc-section-heading {
-  scroll-margin-top: calc(var(--mc-header-height, 76px) + 110px);
-  padding: 24px 0 12px;
-  margin: 0;
-  color: var(--mc-ink);
-}
-.mera-customer .mc-compact-product {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 0;
-  border: 0;
-  border-bottom: 1px solid var(--mc-line);
-  border-radius: 0;
-  background: var(--mc-paper);
-  color: var(--mc-ink);
-}
-.mera-customer .mc-compact-product > div {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-}
-.mera-customer .mc-compact-product > img {
-  width: 76px;
-  height: 76px;
-  flex: 0 0 76px;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-}
-.mera-customer .mc-compact-product h3 {
-  margin: 0 0 4px;
-  color: var(--mc-ink);
-}
-.mera-customer .mc-compact-product p {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin: 4px 0;
-  color: var(--mc-muted);
-}
-.mera-customer .mc-compact-product button {
-  min-width: 44px;
-  min-height: 44px;
-}
-.mera-customer .mc-compact-product button[hidden] {
-  display: none;
-}
-.mera-customer .mc-category-chips {
-  position: sticky;
-  top: var(--mc-header-height, 76px);
-  z-index: 12;
-  background: var(--mc-paper);
-  padding: 8px 0;
-  min-width: 0;
-}
-/* A fieldset paints its background only from the legend's midline, so menu
-   rows scrolled under the pinned bar showed through behind "Menu categories".
-   A floated legend is laid out as ordinary content inside the background. */
-.mera-customer .mc-category-chips > legend {
-  float: left;
-  width: 100%;
-  padding: 0;
-  margin: 0 0 6px;
-}
-.mera-customer .mc-category-chips > legend + * {
-  clear: both;
-}
-.mera-customer .mc-category-chips .mi-choice-options {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  max-width: 100%;
-}
-.mera-customer .mc-category-chips .mi-choice-option {
-  flex: 0 0 auto;
-  min-height: 44px;
-}
 .mera-customer .mc-basket-live {
   position: absolute;
   width: 1px;
@@ -1079,19 +800,6 @@
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
-}
-.mera-customer .mc-order-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 0;
-  list-style: none;
-  color: var(--mc-muted);
-}
-.mera-customer .mc-order-steps [aria-current] {
-  font-weight: 700;
-  color: var(--mc-ink);
-  border-bottom: 2px solid var(--mc-primary);
 }
 @media (max-width: 700px) {
   .mera-customer .mc-cart[hidden] {
@@ -1120,76 +828,452 @@
     max-width: 100%;
   }
 }
-/* Rows use the card surface so its inherited readable foreground stays paired. */
-.mera-customer .mc-compact-product {
-  background: var(--mc-bone);
+.mera-customer .mc-mobile-basket[hidden] {
+  display: none;
 }
-.mera-customer .mc-basket-sheet {
-  background: var(--mc-bone);
+.mc-powered { padding: 24px; text-align: center; font-size: 13px; }
+
+.mera-customer .mc-more { position: relative; margin-left: auto; }
+.mera-customer #mc-more-menu { position: absolute; right: 0; top: 100%; z-index: 30; width: 180px; padding: 8px; background: var(--mera-surface); border: 1px solid var(--mera-line); border-radius: 12px; }
+.mera-customer #mc-more-menu button { display: block; width: 100%; text-align: left; min-height: 44px; font-size: 14px; }
+.mera-customer .mc-layout:not(:has(.mc-cart)) { grid-template-columns: minmax(0, 1fr); }
+
+/* Venue and guest navigation. Keep page and surface foregrounds paired. */
+.mera-customer {
+  --mc-page-ink: var(--mc-ink);
+  --mc-surface-line: color-mix(in srgb, var(--mc-surface-ink, var(--mc-ink)) 15%, var(--mc-bone));
+  overflow-wrap: anywhere;
 }
-.mera-customer .mc-compact-product .mc-price {
+.mera-customer .mc-wrap { width: 100%; max-width: 1216px; }
+.mera-customer .mc-top {
+  color: var(--mc-surface-ink, var(--mc-ink));
+  border-color: var(--mc-surface-line);
+}
+.mera-customer .mc-top .mc-wrap { flex-wrap: nowrap; }
+.mera-customer .mc-brand { font-size: clamp(17px, 3vw, 21px); line-height: 1.18; gap: 10px; }
+.mera-customer .mc-brand small { color: var(--mc-surface-muted, var(--mc-muted)); margin-top: 3px; }
+.mera-customer .mc-brand :is(img, .mc-initial) { flex: none; width: 44px; height: 44px; border-radius: 12px; }
+.mera-customer .mc-service-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  flex: none;
+}
+.mera-customer .mc-service-status::before {
+  content: "";
+  background: var(--mc-surface-link, var(--mc-link));
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+.mera-customer .mc-branch-selector { min-width: 0; max-width: 48%; }
+.mera-customer main.mc-wrap > .mc-hero {
+  border: 0;
+  margin: 16px 0 4px;
+  padding: 0;
+  gap: 16px;
+}
+.mera-customer .mc-hero > div:empty { display: none; }
+.mera-customer .mc-hero > div { min-width: 0; }
+.mera-customer .mc-hero p { font-size: 16px; max-width: 58ch; color: var(--mc-ink); }
+.mera-customer .mc-hero .mc-address { display: flex; align-items: center; gap: 6px; color: var(--mc-muted); }
+.mera-customer .mc-address svg { flex: none; }
+.mera-customer .mc-hero img.mc-uploaded-cover {
+  flex: 1 0 32%;
+  max-width: 48%;
+  height: clamp(100px, 14vw, 168px);
+  border-radius: 12px;
+  object-fit: cover;
+}
+.mera-customer .mc-hero > div:empty + img.mc-uploaded-cover { max-width: 100%; }
+.mera-customer .mc-table-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--mc-tint);
+  color: var(--mc-ink);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 8px 14px;
+}
+.mera-customer main.mc-wrap > nav.mc-tabs {
+  display: flex;
+  gap: clamp(4px, 2.4vw, 32px);
+  margin: 8px 0 20px;
+  border-bottom: 1px solid var(--mc-line);
+  align-items: center;
+}
+.mera-customer nav.mc-tabs button {
+  min-height: 48px;
+  padding: 8px 4px;
+  background: transparent;
+  color: var(--mc-muted);
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.mera-customer nav.mc-tabs button[aria-pressed="true"] {
+  color: var(--mc-link);
+  box-shadow: inset 0 -3px var(--mc-primary);
+}
+.mera-customer nav.mc-tabs button:hover { color: var(--mc-ink); }
+.mera-customer .mc-more > button::after {
+  content: "";
   display: inline-block;
-  margin-right: 12px;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 3px 8px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
 }
-.mera-customer .mc-compact-product .mi-stepper {
-  display: inline-block;
-  vertical-align: middle;
+.mera-customer #mc-more-menu {
+  background: var(--mc-bone);
+  border-color: var(--mc-surface-line);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--mc-ink) 12%, transparent);
 }
-.mera-customer .mc-compact-product .mi-stepper > label {
+.mera-customer #mc-more-menu button { color: var(--mc-surface-ink, var(--mc-ink)); border-radius: 6px; padding: 8px; }
+.mera-customer #mc-more-menu button:hover { background: var(--mc-surface-line); }
+
+/* Search and filters share the available menu width, including beside a basket. */
+.mera-customer .mc-columns { grid-template-columns: minmax(0, 1fr) clamp(300px, 32vw, 364px); gap: clamp(16px, 2.5vw, 32px); }
+.mera-customer .mc-columns:has(.mc-cart[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.mera-customer .mc-menu { container-type: inline-size; }
+.mera-customer .mc-menu .mc-menu-toolbar { flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.mera-customer .mc-menu .mc-search-wrap { flex: 1 1 188px; }
+.mera-customer .mc-search-wrap > svg { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--mc-surface-muted, var(--mc-muted)); pointer-events: none; }
+.mera-customer .mc-menu .mc-search { font-size: 16px; padding: 10px 44px 10px 42px; border-width: 1px; scroll-margin-top: calc(var(--mc-header-height, 76px) + 16px); }
+.mera-customer .mc-menu .mc-clear-search { width: 48px; height: 48px; display: grid; place-items: center; color: var(--mc-surface-ink, var(--mc-ink)); }
+.mera-customer .mc-menu .mc-diet-filter { margin: 0; flex: 0 1 218px; min-width: 0; }
+.mera-customer .mc-menu .mc-diet-filter select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--mc-line);
+  border-radius: 12px;
+  font-size: 16px;
+  background: var(--mc-bone);
+  color: var(--mc-surface-ink, var(--mc-ink));
+}
+.mera-customer .mc-filter-summary { color: var(--mc-muted); font-size: 14px; margin: 0 0 10px; }
+.mera-customer .mc-fulfillment .mi-choice-options {
+  display: flex;
+  flex-wrap: nowrap;
+  padding: 4px;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  background: color-mix(in srgb, var(--mc-ink) 6%, var(--mc-paper));
+  border-radius: 12px;
+}
+.mera-customer .mc-fulfillment .mi-choice-option > span {
+  width: 100%;
+  padding: 6px clamp(6px, 2cqi, 18px);
+  text-align: center;
+  border: 0;
+  border-radius: 9px;
+  color: var(--mc-muted);
+  background: transparent;
+}
+.mera-customer .mc-fulfillment .mi-choice-option input:checked + span {
+  color: var(--mc-surface-ink, var(--mc-ink));
+  background: var(--mc-bone);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--mc-ink) 17%, transparent);
+}
+.mera-customer .mc-menu .mc-category-chips { margin: 4px 0 0; padding: 7px 0; }
+.mera-customer .mc-menu .mc-category-chips .mi-choice-options { padding: 5px 4px; gap: 6px; }
+.mera-customer .mc-menu .mc-category-chips .mi-choice-option { max-width: 90%; }
+.mera-customer .mc-category-chips .mi-choice-option > span { border-radius: 22px; }
+.mera-customer .mc-menu legend,
+.mera-customer .mc-line-controls .mi-stepper > label,
+.mera-customer .mc-item-actions .mi-stepper > label {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-.mera-customer .mc-compact-product .mi-stepper button {
   margin: 0;
 }
-.mera-customer .mc-compact-product .mi-stepper input {
-  width: 48px;
+.mera-customer :is(.mc-section-heading, .mc-products) { scroll-margin-top: calc(var(--mc-header-height, 76px) + 78px); }
+.mera-customer .mc-menu .mc-section-heading {
+  grid-column: 1 / -1;
+  padding: 14px 0 0;
+  margin: 0;
+  font-size: clamp(22px, 3.5cqi, 28px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--mc-ink);
 }
-.mera-customer .mc-mobile-basket[hidden] {
-  display: none;
-}
-/* Compact rows: text on the left, the add control on the right, never a full-width bar. */
-.mera-customer .mc-compact-product > div {
+
+/* The details link fills the row. Quantity and customization stay independent. */
+.mera-customer .mc-products { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mera-customer .mc-menu-row { display: contents; }
+.mera-customer .mc-compact-product {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
+  grid-template-rows: 1fr auto;
+  gap: 10px 12px;
+  min-width: 0;
+  padding: 16px;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--mc-surface-line);
+  background: var(--mc-bone);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 150ms ease;
+}
+.mera-customer .mc-compact-product > img {
+  grid-area: 1 / 2;
+  width: clamp(80px, 26cqi, 112px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 9px;
+  background: var(--mc-paper);
+}
+.mera-customer .mc-compact-product > .mc-product-info { grid-area: 1 / 1; display: block; padding: 0; min-width: 0; }
+.mera-customer .mc-compact-product:not(:has(img:not([hidden]))) > .mc-product-info { grid-column: 1 / -1; }
+.mera-customer .mc-compact-product h3 { font-size: 18px; line-height: 1.25; letter-spacing: -0.01em; }
+.mera-customer .mc-compact-product h3 .mc-item-link,
+.mera-customer .mc-compact-product h3 .mc-item-link:hover:not(:disabled),
+.mera-customer .mc-compact-product h3 .mc-item-link:active:not(:disabled) {
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  text-align: start;
+  background: transparent;
+  color: inherit;
+  border-radius: 2px;
+  box-shadow: none;
+  transform: none;
+}
+.mera-customer .mc-item-link::after { content: ""; position: absolute; inset: 0; }
+.mera-customer .mc-compact-product p { font-size: 14px; line-height: 1.45; margin: 5px 0 0; color: var(--mc-muted); }
+.mera-customer .mc-compact-product .mc-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mera-customer .mc-compact-product .mc-item-contents { margin-block: 6px; }
+.mera-customer .mc-item-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
 }
-.mera-customer .mc-compact-product > div > * {
-  grid-column: 1;
+.mera-customer .mc-item-actions :is(.mc-start-price, .mc-price) {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
 }
-.mera-customer .mc-compact-product > div > button,
-.mera-customer .mc-compact-product > div > .mi-stepper,
-.mera-customer .mc-compact-product > div > [role="group"] {
-  grid-column: 2;
-  grid-row: 1 / span 6;
-  justify-self: end;
-  align-self: center;
-  width: auto;
-  min-width: 44px;
+.mera-customer .mc-item-actions > :is(button, .mi-stepper) { position: relative; margin: 0; }
+.mera-customer .mc-item-actions button { min-height: 44px; min-width: 44px; }
+.mera-customer .mc-item-actions .mc-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+  gap: 5px;
+  background: var(--mc-primary);
+  color: var(--mc-primary-foreground);
+  border-radius: 10px;
+  font-size: 15px;
+}
+.mera-customer .mc-item-actions button.mc-secondary {
+  background: transparent;
+  color: var(--mc-link);
+  font-size: 14px;
+  padding: 6px;
+}
+.mera-customer .mc-item-actions button:disabled {
+  color: var(--mc-muted);
+  background: var(--mc-surface-line);
+}
+.mera-customer .mi-stepper .mi-stepper-row > button {
+  background: var(--mc-bone);
+  color: var(--mc-link);
+  border-radius: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 21px;
+  margin: 0;
+  padding: 0;
+}
+.mera-customer .mi-stepper .mi-stepper-row > input {
+  background: var(--mc-bone);
+  color: var(--mc-ink);
+  width: 46px;
+  padding: 0;
+  font-size: 16px;
+  border-radius: 0;
+  min-height: 44px;
+}
+@container (min-width: 680px) {
+  .mera-customer .mc-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@container (max-width: 430px) {
+  .mera-customer .mc-menu .mc-diet-filter { flex: 1 1 100%; }
+  .mera-customer .mc-compact-product { padding: 13px; }
+  .mera-customer .mc-fulfillment .mi-choice-options { width: 100%; }
+  .mera-customer .mc-fulfillment .mi-choice-option { flex: 1 1 auto; }
+  .mera-customer .mc-fulfillment .mi-choice-option > span { font-size: 13px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .mera-customer .mc-compact-product:hover { border-color: var(--mc-link); }
+}
+
+/* The basket stays reachable while a long menu scrolls. */
+.mera-customer .mc-cart[hidden],
+.mera-customer .mc-checkout-details[hidden] { display: none; }
+.mera-customer .mc-cart {
+  border-color: var(--mc-surface-line);
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 20px;
+  scrollbar-width: thin;
+}
+.mera-customer .mc-basket-heading {
+  border-bottom: 1px solid var(--mc-surface-line);
+  padding-bottom: 15px;
   margin: 0;
 }
-.mera-customer .mc-compact-product > div > button.mc-primary {
-  border-radius: var(--radius-pill);
-  padding: 0 14px;
-  font-size: 1.25rem;
+.mera-customer .mc-basket-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 21px;
 }
-.mera-customer .mc-compact-product > div > button.mc-secondary {
-  grid-row: auto;
-  grid-column: 1;
-  justify-self: start;
-  min-height: 36px;
+.mera-customer .mc-basket-heading span { color: var(--mc-page-ink); }
+.mera-customer .mc-checkout-items,
+.mera-customer .mc-checkout-review { margin: 0; padding: 0; }
+.mera-customer .mc-cart .mc-basket-empty {
+  padding: 24px 10px 10px;
+  margin: 0;
+  font-size: 15px;
+  border: 0;
+  text-align: center;
 }
+.mera-customer .mc-checkout-form { grid-template-columns: minmax(0, 1fr); }
+.mera-customer .mc-checkout-details { margin: 16px 0 0; gap: 10px; }
+.mera-customer .mc-checkout-details legend { color: var(--mc-ink); }
+.mera-customer .mc-checkout-details .mc-checkout-hint { margin: 0; }
+.mera-customer .mc-note-presets button { padding: 6px 11px; font-size: 14px; }
+.mera-customer .mc-checkout-review > .mc-total { flex-wrap: wrap; margin: 16px 0; border-color: var(--mc-surface-line); }
+.mera-customer .mc-checkout-review > .mc-total span:last-child { white-space: normal; }
+.mera-customer .mc-checkout-review > .mc-note { background: transparent; border: 0; padding: 0; margin: 0; }
+.mera-customer .mc-cart .mc-primary,
+.mera-customer .mc-primary,
+.mera-customer .mc-secondary { border-radius: 10px; }
+.mera-customer .mc-line-controls .mi-stepper { flex: 0 0 auto; }
+.mera-customer .mc-cart .mc-line small { font-size: 13px; }
 
-.mc-powered { padding: 24px; text-align: center; font-size: 13px; }
-
-/* Guest actions fit small screens; secondary services are disclosed. */
-.mera-customer nav.mc-tabs { display: flex; flex-wrap: wrap; overflow: visible; gap: 4px; mask-image: none; -webkit-mask-image: none; }
-.mera-customer nav.mc-tabs > button, .mera-customer .mc-more > button { flex: 0 1 auto; padding: 10px 8px; min-width: 0; min-height: 44px; white-space: normal; font-size: 12px; }
-.mera-customer .mc-more { position: relative; margin-left: auto; }
-.mera-customer #mc-more-menu { position: absolute; right: 0; top: 100%; z-index: 30; width: 180px; padding: 8px; background: var(--mera-surface); border: 1px solid var(--mera-line); border-radius: 12px; }
-.mera-customer #mc-more-menu button { display: block; width: 100%; text-align: left; min-height: 44px; font-size: 14px; }
-.mera-customer .mc-layout:not(:has(.mc-cart)) { grid-template-columns: minmax(0, 1fr); }
+.mera-customer .mc-cart .mc-primary:disabled { opacity: 1; background: var(--mc-surface-line); color: var(--mc-muted); }
+.mera-customer .mc-customization-dialog .mc-item-photo {
+  width: 100%;
+  max-height: min(28dvh, 232px);
+  object-fit: contain;
+  border-radius: 10px;
+  margin-top: 16px;
+  background: var(--mc-paper);
+}
+.mera-customer .mc-customization-dialog .mc-modal-header { overflow-y: auto; max-height: 24dvh; }
+.mera-customer .mc-customization-dialog .mc-modal-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.mera-customer .mc-customization-dialog .mc-modal-actions button { white-space: normal; min-height: 48px; }
+.mera-customer .mc-customization-dialog .mc-modal-actions p:first-child { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.mera-customer .mc-customization-dialog .mc-modifier { border-radius: 9px; }
+.mera-customer .mc-customization-dialog .mc-modifier:has(input:checked) small { color: inherit; }
+.mera-customer .mc-panel .mi-choice-option { margin: 0; display: flex; }
+.mera-customer .mc-panel .mi-choice-option input { min-height: 1px; border: 0; padding: 0; }
+.mera-customer .mc-panel .mi-choice-option input:checked + span { background: var(--mc-primary); color: var(--mc-primary-foreground); }
+.mera-customer .mc-panel .mi-choice-option > span { text-align: center; }
+.mera-customer .mc-track-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.mera-customer .mc-order-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 24px 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--mc-muted);
+  font-size: 14px;
+}
+.mera-customer .mc-order-steps li::before {
+  content: "";
+  display: block;
+  height: 5px;
+  background: var(--mc-surface-line);
+  margin-bottom: 8px;
+  border-radius: 3px;
+}
+.mera-customer .mc-order-steps :is([aria-current], [data-complete="true"])::before { background: var(--mc-primary); }
+.mera-customer .mc-order-steps [aria-current] { color: var(--mc-ink); font-weight: 750; }
+.mera-customer .mc-tracking-panel > p:has(> b) { flex-wrap: wrap; }
+.mera-customer .mc-tracking-panel .mc-state:first-of-type::before { animation: none; }
+@media (min-width: 701px) {
+  .mera-customer .mc-cart {
+    top: calc(var(--mc-header-height, 76px) + 16px);
+    max-height: calc(100dvh - var(--mc-header-height, 76px) - 32px);
+  }
+}
+@media (max-width: 700px) {
+  .mera-customer .mc-columns { grid-template-columns: minmax(0, 1fr); }
+  .mera-customer main.mc-wrap > nav.mc-tabs { gap: 4px; justify-content: space-between; margin: 2px 0 14px; }
+  .mera-customer nav.mc-tabs button { font-size: clamp(13px, 3.8vw, 15px); padding-inline: 3px; min-width: 44px; }
+  .mera-customer .mc-more { margin-left: 0; }
+  .mera-customer .mc-cart.mc-basket-sheet {
+    border-radius: 12px 12px 0 0;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 42%);
+    background: var(--mc-bone);
+    scroll-padding-top: 62px;
+  }
+  .mera-customer .mc-dismiss {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    margin-bottom: 8px;
+    background: var(--mc-bone);
+    color: var(--mc-link);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .mera-customer .mc-mobile-basket button { padding: 10px 16px; border-radius: 12px; font-size: 16px; box-shadow: 0 5px 18px rgb(0 0 0 / 14%); }
+  .mera-customer .mc-mobile-basket .mc-basket-count { padding: 4px 9px; background: var(--mc-primary-foreground); color: var(--mc-primary); border-radius: 7px; }
+  .mera-customer .mc-mobile-basket strong { margin-left: auto; }
+  .mera-customer .mc-modal-backdrop { align-items: end; padding: 0; }
+  .mera-customer .mc-customization-dialog.mc-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 12px 12px 0 0;
+  }
+  .mera-customer .mc-customization-dialog .mc-modal-actions { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 420px) {
+  .mera-customer .mc-order-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mera-customer .mc-hero p { font-size: 14px; }
+  .mera-customer .mc-receipt .mc-line { display: block; }
+}
+@media (max-height: 520px) {
+  .mera-customer .mc-customization-dialog .mc-modal-actions > div,
+  .mera-customer .mc-customization-dialog .mc-customization-eyebrow { display: none; }
+  .mera-customer .mc-customization-dialog .mc-modal-header { padding-block: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mera-customer :is(.mc-customization-dialog, .mc-basket-sheet, #mc-more-menu, .mc-mobile-basket:not([hidden])) {
+    animation: mc-reveal 175ms var(--mc-enter);
+  }
+  @keyframes mc-reveal {
+    from { transform: translateY(8px); opacity: 0; }
+  }
+}

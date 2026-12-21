@@ -140,13 +140,8 @@ export function OrderThread() {
       data-live={touched ? "" : undefined}
     >
       <div className="mx-stage-head">
-        <h2 id="mx-stage-title" className="mx-sr">
-          One order, from table to team
-        </h2>
-        <p>
-          Send the order, then move its tickets along.
-        </p>
-
+        <h2 id="mx-stage-title">Try a sample order</h2>
+        <p>Send an order, then mark the kitchen and bar tickets ready.</p>
       </div>
       <div className="mx-stage-grid">
         <div className="mx-column">
@@ -155,7 +150,7 @@ export function OrderThread() {
             <div className="mx-phone-screen">
               <div className="mx-venue">
                 <strong>Juniper House</strong>
-
+                <span>Table 06 · Sample menu</span>
               </div>
               <ul className="mx-menu">
                 {menu.map((item) => {
@@ -184,6 +179,7 @@ export function OrderThread() {
                           </output>
                           <button
                             type="button"
+                            disabled={quantity >= 9}
                             aria-label={`Add one more ${item.name}`}
                             onClick={() => change(item.id, 1)}
                           >
@@ -255,13 +251,14 @@ export function OrderThread() {
                   </ul>
                   <footer>
                     <span className="mx-chip" data-stage={ticket.stage}>
-                      {ticket.stage === "ready" && (
-                        <Check aria-hidden="true" />
-                      )}
+                      {ticket.stage === "ready" && <Check aria-hidden="true" />}
                       {stageLabel[ticket.stage]}
                     </span>
                     {ticket.stage !== "ready" && (
-                      <button type="button" onClick={() => advance(ticket.station)}>
+                      <button
+                        type="button"
+                        onClick={() => advance(ticket.station)}
+                      >
                         {ticket.stage === "new"
                           ? "Start preparing"
                           : "Mark ready"}
@@ -272,10 +269,13 @@ export function OrderThread() {
               ))
             ) : (
               <div className="mx-slot">
-                <span>Your order’s tickets print here.</span>
+                <span>Your tickets will appear here.</span>
               </div>
             )}
-            <article className="mx-ticket mx-ticket--seed" data-stage="preparing">
+            <article
+              className="mx-ticket mx-ticket--seed"
+              data-stage="preparing"
+            >
               <header>
                 <strong>Kitchen</strong>
                 <span>JH-014</span>

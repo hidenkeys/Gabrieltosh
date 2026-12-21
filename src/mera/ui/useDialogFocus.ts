@@ -194,6 +194,11 @@ export function useDialogFocus({
     const keydown = (event: KeyboardEvent) => {
       if (!top()) return;
       if (event.key === "Escape") {
+        // Let a nested list close first without discarding the parent form.
+        if (
+          doc.activeElement?.matches('.mi-combobox input[aria-expanded="true"]')
+        )
+          return;
         close(event);
         return;
       }

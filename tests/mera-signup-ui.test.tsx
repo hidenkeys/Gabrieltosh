@@ -36,7 +36,7 @@ test("readiness failure has explicit retry and focuses the recovered state", asy
       screen.getByRole("button", { name: "Retry registration check" }),
     );
     const heading = await screen.findByRole("heading", {
-      name: "Registration is awaiting verification setup",
+      name: "Email signup is unavailable",
     });
     await waitFor(() => assert(document.activeElement === heading));
     assert.equal(calls, 2);
@@ -70,7 +70,7 @@ test("normal signup never presents simulated registration as real signup", async
   try {
     render(<Signup />);
     await screen.findByRole("heading", {
-      name: "Registration is awaiting verification setup",
+      name: "Email signup is unavailable",
     });
     assert.equal(screen.queryByLabelText("Password"), null);
     assert.equal(

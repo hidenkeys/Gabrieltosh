@@ -69,6 +69,12 @@ function ScopedReportExplorer({
       } catch {}
       return;
     }
+    if (validBusinessDate(initialDate)) {
+      const day = new Date(initialDate + "T00:00:00Z");
+      if (value === "yesterday") day.setUTCDate(day.getUTCDate() - 1);
+      setDate(day.toISOString().slice(0, 10));
+      return;
+    }
     const now = new Date();
     if (value === "yesterday") now.setDate(now.getDate() - 1);
     setDate(
@@ -170,8 +176,8 @@ function ScopedReportExplorer({
       <header>
         <h2>Browse a business date</h2>
         <p>
-          Select the branch’s trading day. Its timezone and cutoff determine the
-          reporting period; this is separate from the current service queue.
+          The branch’s timezone and cutoff set the reporting period.
+          Viewing a report leaves the live order queue unchanged.
         </p>
       </header>
       <form className="mw-date-report-form" onSubmit={loadDate}>
@@ -189,8 +195,9 @@ function ScopedReportExplorer({
             ]}
           />
           <small>
-            Presets use this device’s date. Reports cover one branch trading day
-            at a time.
+            {validBusinessDate(initialDate)
+              ? "Today follows the branch’s trading day."
+              : "Branch date unavailable. Presets use this device’s date."}
           </small>
         </div>
         <label>

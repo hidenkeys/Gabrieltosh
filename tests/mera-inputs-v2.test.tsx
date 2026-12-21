@@ -373,7 +373,9 @@ test("date input-only events preserve exact local values and billing can omit av
   render(<Example />);
   // The exact-date field is hidden while the value falls within the quick day chips.
   if (!screen.queryByLabelText("Date"))
-    fireEvent.click(screen.getByRole("button", { name: "Choose another date" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Choose another date" }),
+    );
   fireEvent.input(screen.getByLabelText("Date"), {
     target: { value: "2026-12-02" },
   });
@@ -623,15 +625,71 @@ test("suggested booking hours do not prohibit an explicitly entered preferred ti
   assert.equal(screen.queryByRole("radio", { name: "10:00" }), null);
 });
 
-test('branch currency context formats money inputs and cash counting in USD while preserving decimal drafts', async () => {
-  const { CurrencyContext } = await import('../src/mera/ui/Currency');
-  let amount = '';
-  render(<CurrencyContext.Provider value="USD"><MoneyInput label="Price in naira" value="12.34" onChange={v=>{amount=v;}} /><CashCounter label="Cash" value="" onChange={()=>{}} /></CurrencyContext.Provider>);
-  assert(screen.getByLabelText('Price in USD'));
-  assert(screen.getByText('$12.34'));
-  fireEvent.change(screen.getByLabelText('Price in USD'),{target:{value:'1,234.56'}});
-  assert.equal(amount,'1234.56');
-  fireEvent.click(screen.getByRole('button',{name:'Count notes and coins'}));
-  assert(screen.getByRole('button',{name:'Increase $20.00 notes or coins'}));
-  assert(!document.body.textContent?.includes('₦'));
+test("branch currency context formats money inputs and cash counting in USD while preserving decimal drafts", async () => {
+  const { CurrencyContext } = await import("../src/mera/ui/Currency");
+  let amount = "";
+  render(
+    <CurrencyContext.Provider value="USD">
+      <MoneyInput
+        label="Price in naira"
+        value="12.34"
+        onChange={(v) => {
+          amount = v;
+        }}
+      />
+      <CashCounter label="Cash" value="" onChange={() => {}} />
+    </CurrencyContext.Provider>,
+  );
+  assert(screen.getByLabelText("Price in USD"));
+  assert(screen.getByText("$12.34"));
+  fireEvent.change(screen.getByLabelText("Price in USD"), {
+    target: { value: "1,234.56" },
+  });
+  assert.equal(amount, "1234.56");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Count notes and coins" }),
+  );
+  assert(
+    screen.getByRole("button", { name: "Increase $20.00 notes or coins" }),
+  );
+  assert(!document.body.textContent?.includes("₦"));
+});
+
+test("Escape closes the active choices before the sheet and clicking reopens choices", () => {
+  let closed = 0;
+  render(
+    <BottomSheet
+      open
+      title="Edit item"
+      onClose={() => {
+        closed++;
+      }}
+    >
+      <Combobox
+        label="Choice"
+        value=""
+        onChange={() => {}}
+        options={[
+          { value: "one", label: "First" },
+          { value: "two", label: "Last" },
+        ]}
+      />
+    </BottomSheet>,
+  );
+  const field = screen.getByRole("combobox");
+  field.focus();
+  fireEvent.click(field);
+  fireEvent.keyDown(field, { key: "ArrowUp" });
+  assert.equal(
+    field.getAttribute("aria-activedescendant"),
+    screen.getByRole("option", { name: "Last" }).id,
+  );
+  fireEvent.keyDown(field, { key: "Escape" });
+  assert.equal(closed, 0);
+  assert.equal(screen.queryByRole("listbox"), null);
+  fireEvent.click(field);
+  assert(screen.getByRole("listbox"));
+  fireEvent.keyDown(field, { key: "Escape" });
+  fireEvent.keyDown(field, { key: "Escape" });
+  assert.equal(closed, 1);
 });

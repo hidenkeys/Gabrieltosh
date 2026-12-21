@@ -551,3 +551,37 @@ test("hotel room QR names the room and keeps table QR checkout context", async (
   assert.equal(writes[0].tableId, tableId);
   assert.equal(writes[0].qrId,"60000000-0000-4000-8000-000000000001");
 });
+
+test("a simple item opens its full details and keeps the quick-add quantity in sync", async (t) => {
+  mockApi(t, {
+    ...menu,
+    products: [{ ...plain, image: "/api/mera/v1/public/assets/tea-photo", allergens: ["Milk"] }],
+  });
+  await mount();
+  fireEvent.click(screen.getByRole("button", { name: "View details: Tea" }));
+  const dialog = screen.getByRole("dialog", { name: "Tea" });
+  assert.equal(dialog.querySelector("img")?.getAttribute("src"), "/api/mera/v1/public/assets/tea-photo");
+  assert.match(dialog.textContent!, /Allergens: Milk/);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Add to basket" }));
+  const quantity = screen.getByRole("spinbutton", { name: "Menu quantity for Tea" });
+  assert.equal((quantity as HTMLInputElement).value, "1");
+});
+
+test("starting price and initial size both skip sold out variants", async (t) => {
+  mockApi(t, {
+    ...menu,
+    products: [{
+      ...plain,
+      variants: [
+        { id: "small", name: "Small", price: 110000, stockMode: "counted", stock: 0 },
+        { id: "large", name: "Large", price: 210000 },
+      ],
+    }],
+  });
+  render(<CustomerExperience />);
+  await screen.findByRole("heading", { name: "Your basket" });
+  assert(screen.getByText("From ₦2,100.00"));
+  fireEvent.click(screen.getByRole("button", { name: "Choose: Tea" }));
+  const large = screen.getByRole("radio", { name: "Large, ₦2,100.00" });
+  assert.equal((large as HTMLInputElement).checked, true);
+});

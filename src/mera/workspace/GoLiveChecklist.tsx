@@ -103,7 +103,7 @@ export default function GoLiveChecklist(
     }
   }
   const nextSteps = (
-    <section className="mw-card" aria-label="Next steps">
+    <section className="mw-card mw-next-steps" aria-label="Next steps">
       <h2>Next steps</h2>
       <ul>
         {[

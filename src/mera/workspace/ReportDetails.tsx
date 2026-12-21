@@ -39,7 +39,7 @@ function quantity(value: unknown) {
         ? "Not reported"
         : "Unavailable";
 }
-function productRows(value: unknown) {
+export function productRows(value: unknown) {
   if (!Array.isArray(value)) return null;
   const rows = new Map<
     string,
@@ -90,6 +90,7 @@ const methodLabels: Record<string, string> = {
   cash: "Cash",
   external_pos: "External POS",
   external_transfer: "External transfer",
+  room_charge: "Room charge",
 };
 const stateLabels: Record<string, string> = {
   submitted: "Submitted",
@@ -143,6 +144,19 @@ function stateRows(value: unknown) {
   )
     return null;
   return { total: value.total, entries };
+}
+// grossOrderValue excludes rejected and cancelled orders. Recognized sales
+// use the collection date and cannot be substituted for orders placed.
+export function averageOrderValue(report: unknown) {
+  if (!record(report) || !integer(report.grossOrderValue)) return null;
+  const states = stateRows(report.orderStates);
+  if (!states || states.total !== report.orders) return null;
+  const count = states.entries.reduce(
+    (total, [state, n]) =>
+      state === "cancelled" || state === "rejected" ? total : total + n,
+    0,
+  );
+  return count ? Math.round(report.grossOrderValue / count) : null;
 }
 function activityRows(value: unknown) {
   if (

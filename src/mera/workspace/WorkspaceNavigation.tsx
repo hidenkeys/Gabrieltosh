@@ -1,6 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Menu,
+  Search,
+  Ellipsis,
+  Store,
+  BookOpen,
   X,
   LayoutGrid,
   ClipboardList,
@@ -34,7 +38,7 @@ const pageIcons: Record<string, typeof LayoutGrid> = {
   team: Users,
   onboarding: Settings2,
   printing: Printer,
-  menu: Package,
+  menu: BookOpen,
   qr: QrCode,
   reservations: CalendarDays,
   tables: Table2,
@@ -49,34 +53,31 @@ const pageIcons: Record<string, typeof LayoutGrid> = {
   waitlist: CalendarDays,
 };
 
-const groups = [
-  [
-    "Service",
-    [
-      "counter",
-      "orders",
-      "preparation",
-      "soldout",
-      "tables",
-      "reservations",
-      "waitlist",
-      "door",
-      "help",
-      "payments",
-      "shifts",
-      "organization",
-      "overview",
-    ],
-  ],
-  ["Menu", ["menu", "transfers"]],
-  ["Team", ["team"]],
+const service = [
+  "Service",
+  ["counter", "orders", "preparation", "soldout", "tables"],
 ] as const;
+const insights = ["Performance", ["overview", "organization"]] as const;
+const groups = [
+  ["Menu & stock", ["menu", "qr", "transfers"]],
+  ["Guests", ["reservations", "waitlist", "door", "help"]],
+  ["Business", ["payments", "shifts", "team"]],
+] as const;
+const searchTerms: Record<string, string> = {
+  overview: "overview analytics dashboard sales reports",
+  counter: "point of sale pos",
+  menu: "catalogue products categories prices inventory",
+  team: "staff permissions roles",
+  qr: "qr codes tables",
+  onboarding: "settings setup branding profile",
+  preparation: "kitchen bar tickets",
+  payments: "payments refunds",
+};
 const moreIds = [
   "care",
   "exports",
   "onboarding",
   "printing",
-  "qr",
   "billing",
   "integrations",
   "support",
@@ -122,14 +123,25 @@ export default function WorkspaceNavigation({
     media.addEventListener("change", changed);
     return () => media.removeEventListener("change", changed);
   }, []);
-  const preferred = /owner|manager|admin/.test(role)
-    ? ["overview", "orders", "menu"]
-    : /kitchen|bar/.test(role)
-      ? [
-          "preparation",
-          sections.some((s) => s[0] === "soldout") ? "soldout" : "menu",
-        ]
-      : ["orders", "tables", "counter", "help"];
+  const manager = /owner|manager|admin|reports_only/.test(role);
+  const destinationsByGroup = manager
+    ? [insights, service, ...groups]
+    : [service, insights, ...groups];
+  const preferred =
+    role === "reports_only"
+      ? ["overview", "exports"]
+      : role === "front_desk"
+        ? ["reservations", "waitlist", "tables"]
+        : role === "stock_controller"
+          ? ["menu", "transfers"]
+          : manager
+            ? ["overview", "orders", "menu"]
+            : /kitchen|bar/.test(role)
+              ? [
+                  "preparation",
+                  sections.some((s) => s[0] === "soldout") ? "soldout" : "menu",
+                ]
+              : ["orders", "tables", "counter", "help"];
   const phoneItems = preferred.flatMap((id) => {
     const item = sections.find(
       (s) => s[0] === id && !turnedOffSections.includes(id),
@@ -147,6 +159,9 @@ export default function WorkspaceNavigation({
                 help: "Help requests",
                 tables: "Tables",
                 overview: "Overview",
+                exports: "Exports",
+                transfers: "Transfers",
+                reservations: "Bookings",
               } as Record<string, string>
             )[id] || item[1],
           ],
@@ -159,7 +174,7 @@ export default function WorkspaceNavigation({
   const destinations = sections.filter(
     ([id, name]) =>
       !turnedOffSections.includes(id) &&
-      (name + " " + id + (id === "counter" ? " point of sale" : ""))
+      (name + " " + id + (" " + (searchTerms[id] || "")))
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
@@ -199,10 +214,13 @@ export default function WorkspaceNavigation({
     return () => media.removeEventListener("change", changed);
   }, []);
   useEffect(() => {
-    if (open)
-      navigation.current
-        ?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]')
-        ?.focus();
+    if (!open) return;
+    const selected = navigation.current?.querySelector<HTMLButtonElement>(
+      '[role="tab"][aria-selected="true"]',
+    );
+    (
+      selected || navigation.current?.querySelector<HTMLInputElement>("input")
+    )?.focus();
   }, [open]);
   const renderGroup = (label: string, ids: readonly string[]) => {
     const items = ids
@@ -259,6 +277,10 @@ export default function WorkspaceNavigation({
               aria-current={active === id ? "page" : undefined}
               onClick={() => onSelect(id, { focusDestination: true })}
             >
+              {(() => {
+                const Icon = pageIcons[id] || LayoutGrid;
+                return <Icon size={19} aria-hidden="true" />;
+              })()}
               {label}
             </button>
           ))}
@@ -275,6 +297,7 @@ export default function WorkspaceNavigation({
               setOpen(!open);
             }}
           >
+            <Ellipsis size={19} aria-hidden="true" />
             More
           </button>
         </nav>
@@ -333,12 +356,14 @@ export default function WorkspaceNavigation({
       >
         <div className="mw-side-brand">
           <div className="mw-organization-brand">
-            {logo && !logoFailed && (
+            {logo && !logoFailed ? (
               <img src={logo} alt="" onError={() => setLogoFailed(true)} />
+            ) : (
+              <Store size={24} aria-hidden="true" />
             )}
             <span>
               <strong>{organization}</strong>
-              <small>WORKSPACE</small>
+              <small>{branch}</small>
             </span>
           </div>
           <button
@@ -351,6 +376,7 @@ export default function WorkspaceNavigation({
           </button>
         </div>
         <div className="mera-jump">
+          <Search aria-hidden="true" size={16} />
           <input
             type="search"
             placeholder="Find a page"
@@ -387,7 +413,11 @@ export default function WorkspaceNavigation({
                       onSelect(id, { focusDestination: true });
                     }}
                   >
-                    {id === "counter" ? "Point of sale" : name}
+                    {id === "counter"
+                      ? "Point of sale"
+                      : id === "overview"
+                        ? "Overview"
+                        : name}
                   </button>
                 ))
               ) : (
@@ -395,13 +425,6 @@ export default function WorkspaceNavigation({
               )}
             </div>
           )}
-        </div>
-        <div className="store-label">
-          <span className="store-dot" />
-          <span>
-            <strong>{organization}</strong>
-            <small>{branch}</small>
-          </span>
         </div>
         <div
           className="mw-side-links"
@@ -442,7 +465,7 @@ export default function WorkspaceNavigation({
             aria-label="Workspace pages"
             aria-orientation="vertical"
           >
-            {groups.map(([label, ids]) =>
+            {destinationsByGroup.map(([label, ids]) =>
               renderGroup(
                 label,
                 ids.filter((id) => !turnedOffSections.includes(id)),

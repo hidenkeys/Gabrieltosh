@@ -299,7 +299,7 @@ test("skip link moves focus to main heading without submitting or resetting reco
   try {
     render(<Signup />);
     await screen.findByRole("heading", {
-      name: "Registration is awaiting verification setup",
+      name: "Email signup is unavailable",
     });
     fireEvent.click(screen.getByRole("link", { name: "Skip to owner setup" }));
     assert.equal(

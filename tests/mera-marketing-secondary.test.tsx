@@ -68,7 +68,7 @@ test("M2 blocked signup offers existing workspace without commercial copy or cre
   try {
     render(<Signup />);
     await screen.findByRole("heading", {
-      name: "Registration is awaiting verification setup",
+      name: "Email signup is unavailable",
     });
     assert.equal(screen.queryByRole("link", { name: "Discuss plans and terms" }), null);
     assert.equal(

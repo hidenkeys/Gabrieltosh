@@ -162,3 +162,73 @@ test("unknown hold details, stale reads, bad timezone and missing method breakdo
     cleanup();
   }
 });
+
+test("branch report presets follow the trading day across month boundaries", () => {
+  try {
+    render(
+      <OperationalOverview
+        {...props}
+        data={{ ...data, report: { ...data.report, date: "2024-03-01" } }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Reports by date" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Yesterday" }));
+    const input = screen.getByLabelText("Business date") as HTMLInputElement;
+    assert.equal(input.value, "2024-02-29");
+    fireEvent.click(screen.getByRole("radio", { name: "Today" }));
+    assert.equal(input.value, "2024-03-01");
+  } finally {
+    cleanup();
+  }
+});
+
+test("filtering service keeps drilldowns scoped to the chosen stage", () => {
+  try {
+    const opened: string[] = [];
+    render(
+      <OperationalOverview
+        {...props}
+        onReviewOrders={(ref) => ref && opened.push(ref)}
+        orders={[
+          order,
+          { ...order, id: "b", reference: "M-B", status: "ready" },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "1 Ready" }));
+    assert.equal(screen.queryByText("M-A"), null);
+    fireEvent.click(screen.getByRole("button", { name: "Open M-B" }));
+    assert.deepEqual(opened, ["M-B"]);
+    fireEvent.click(screen.getByRole("button", { name: "Clear stage filter" }));
+    assert.ok(screen.getByText("M-A"));
+  } finally {
+    cleanup();
+  }
+});
+
+test("order average excludes rejected and cancelled orders and requires matching totals", async () => {
+  const { averageOrderValue } =
+    await import("../src/mera/workspace/ReportDetails");
+  const report = {
+    grossOrderValue: 2001,
+    orders: 4,
+    orderStates: {
+      basis: "current_state_of_orders_created_on_trading_day",
+      total: 4,
+      counts: { rejected: 1, cancelled: 1, submitted: 2 },
+    },
+  };
+  assert.equal(averageOrderValue(report), 1001);
+  assert.equal(averageOrderValue({ ...report, orders: 3 }), null);
+  assert.equal(
+    averageOrderValue({ ...report, grossOrderValue: undefined }),
+    null,
+  );
+  assert.equal(
+    averageOrderValue({
+      ...report,
+      orderStates: { ...report.orderStates, counts: { rejected: 4 } },
+    }),
+    null,
+  );
+});

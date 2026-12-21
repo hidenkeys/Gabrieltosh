@@ -49,6 +49,17 @@ export function Combobox({
         .includes(query.toLowerCase()),
     ),
     enabled = filtered.filter((option) => !option.disabled);
+  const activeId =
+    open && enabled[active]
+      ? `${generated}-option-${options.indexOf(enabled[active])}`
+      : undefined;
+  useEffect(() => {
+    if (!activeId) return;
+    input.current?.ownerDocument.getElementById(activeId)?.scrollIntoView?.({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [activeId, query]);
   const choose = (option: ComboboxOption) => {
     onChange(option.value);
     setQuery("");
@@ -66,11 +77,18 @@ export function Combobox({
         aria-expanded={open}
         aria-controls={`${generated}-options`}
         aria-autocomplete="list"
-        aria-activedescendant={
-          open && enabled[active]
-            ? `${generated}-option-${options.indexOf(enabled[active])}`
-            : undefined
-        }
+        aria-activedescendant={activeId}
+        onClick={() => {
+          if (!open) {
+            setQuery("");
+            setActive(
+              options
+                .filter((item) => !item.disabled)
+                .findIndex((item) => item.value === value),
+            );
+            setOpen(true);
+          }
+        }}
         value={open ? query : selected?.label || ""}
         placeholder={placeholder}
         disabled={disabled}
@@ -92,7 +110,9 @@ export function Combobox({
           setOpen(true);
         }}
         onKeyDown={(event) => {
-          if (event.key === "Escape") {
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            event.stopPropagation();
             setOpen(false);
             return;
           }
@@ -115,10 +135,12 @@ export function Combobox({
             } else {
               setActive((index) =>
                 enabled.length
-                  ? (index +
-                      (event.key === "ArrowDown" ? 1 : -1) +
-                      enabled.length) %
-                    enabled.length
+                  ? index < 0 && event.key === "ArrowUp"
+                    ? enabled.length - 1
+                    : (index +
+                        (event.key === "ArrowDown" ? 1 : -1) +
+                        enabled.length) %
+                      enabled.length
                   : -1,
               );
             }

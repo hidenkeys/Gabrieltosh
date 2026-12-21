@@ -38,4 +38,5 @@ import "./reservation-desk.css";
 import "./shift-workspace.css";
 import "./stock-inputs.css";
 import "./settings-inputs.css";
+import "./workspace-layout.css";
 export { default } from "./OrganizationWorkspace";

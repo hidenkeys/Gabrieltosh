@@ -4,6 +4,8 @@ import { useDialogFocus } from "../ui/useDialogFocus";
 import { readBasket, saveBasket } from "./basketStorage";
 import OrderProgress from "./OrderProgress";
 import { orderingStatus } from "./orderingStatus";
+import { MapPin, Search, ShoppingBag, ArrowLeft, X } from "lucide-react";
+import MenuProduct, { type Product, inStock } from "./MenuProduct";
 import ItemContents, {
   choiceKey,
   choiceComplete,
@@ -62,43 +64,6 @@ import { formatMoney } from "../../../shared/mera-money.js";
 import { CurrencyContext } from "../ui/Currency";
 import { customerRequest, requestId } from "./client";
 
-type Product = {
-  kind?: string;
-  components?: any[];
-  choiceGroups?: any[];
-  serves?: number | null;
-  requiresTable?: boolean;
-  id: string;
-  name: string;
-  code: string;
-  imageCode?: string;
-  image?: string;
-  category: string;
-  categoryId?: string | null;
-  parentCategory?: string;
-  description: string;
-  price: number;
-  size: string;
-  available: boolean;
-  stockMode: string;
-  stock: number;
-  variants: {
-    id: string;
-    name: string;
-    price: number;
-    stockMode?: string;
-    stock?: number;
-  }[];
-  modifierGroups: {
-    id: string;
-    name: string;
-    min: number;
-    max: number;
-    options: { id: string; name: string; price: number }[];
-  }[];
-  allergens: string[];
-  dietary: string[];
-};
 type CartLine = {
   choices?: any[];
   key: string;
@@ -172,6 +137,10 @@ export default function CustomerExperience({
   const currency = menu?.branch?.currency || "NGN";
   const money = (minor: number) => formatMoney(minor, currency);
   const logo = assetUrl(menu?.organization?.branding?.logo);
+  const photoFor = (product: Product) => {
+    const file = (bingChun || product.imageCode) && productPhotos[product.imageCode || product.code]?.src;
+    return assetUrl(product.image) || (file ? "/products/" + file : undefined);
+  };
   const cover = assetUrl(menu?.organization?.branding?.coverImage);
   useEffect(() => {
     if (!menu?.organization?.name) return;
@@ -718,7 +687,7 @@ export default function CustomerExperience({
     setChoiceKeys([]);
     setModifierError(null);
     setCustomizationError("");
-    setVariant(p.variants?.[0]?.id || "");
+    setVariant(p.variants?.find(inStock)?.id || "");
     setModifiers([]);
     setError("");
   }
@@ -772,7 +741,17 @@ export default function CustomerExperience({
       .querySelectorAll("[data-menu-section]")
       .forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [menu, search, tab]);
+  }, [menu, search, selectedDiet, tab]);
+  // Keep the active category in view without scrolling the document.
+  useEffect(() => {
+    const chip = document.querySelector<HTMLInputElement>(".mc-category-chips input:checked")?.closest<HTMLElement>(".mi-choice-option");
+    const strip = chip?.parentElement;
+    if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return;
+    const bounds = strip.getBoundingClientRect();
+    const rect = chip.getBoundingClientRect();
+    if (rect.left < bounds.left || rect.right > bounds.right)
+      strip.scrollLeft += rect.left - bounds.left - (bounds.width - rect.width) / 2;
+  }, [category, tab, selectedDiet, search]);
   useEffect(() => {
     if (!menu || scannedTable || visit) return;
     const settings = menu.branch.settings;
@@ -1742,14 +1721,15 @@ export default function CustomerExperience({
             )}
             <span>
               {menu?.organization?.name || "Mera"}
-              <small
-                style={{ display: "block", fontWeight: 500, color: "var(--mera-muted)" }}
-              >
+              <small>
                 {menu?.branch?.name || "Customer menu"}
               </small>
             </span>
           </div>
 
+          {menu.orderingAvailable && !previewToken && !showBranchPicker(branches.length, branchPinned) && (
+            <span className="mc-service-status">Taking orders</span>
+          )}
           {showBranchPicker(branches.length, branchPinned) && (
             <div className="mc-branch-selector">
               <Combobox
@@ -1788,13 +1768,14 @@ export default function CustomerExperience({
                   {orderingStatus(menu.branch)}
                 </p>
               )}
+        <h1 className="mc-sr-only" id="mc-menu-title">Menu</h1>
+        {tab === "menu" && (cover || menu.organization?.branding?.description || menu.branch?.settings?.address) && (
         <section className="mc-hero" aria-labelledby="mc-menu-title">
           <div>
-            <h1 id="mc-menu-title">Menu</h1>
             {menu?.organization?.branding?.description && <p>{menu.organization.branding.description}</p>}
             {menu?.branch?.settings?.address && (
               <p className="mc-note mc-address">
-                {menu.branch.settings.address}
+                <MapPin size={16} aria-hidden="true" />{menu.branch.settings.address}
               </p>
             )}
           </div>
@@ -1804,13 +1785,13 @@ export default function CustomerExperience({
               src={cover}
               alt={`${menu.organization.name} welcome`}
               onError={(event) => {
-                event.currentTarget.style.visibility = "hidden";
+                event.currentTarget.hidden = true;
               }}
             />
           )}
-        </section>
+        </section>)}
         {requestedTable && menu && (
-          <div className="mc-alert" role="status">
+          <div className="mc-alert mc-table-context" role="status">
             {scannedTable ? (
               <>
                 {scannedTable.name}, {menu.orderingAvailable ? "ordering to your " : "your "}{scannedTable.zone?.trim().toLowerCase() === "rooms" ? "room" : "table"}{" "}
@@ -1882,16 +1863,18 @@ export default function CustomerExperience({
         )}
         {menu && tab === "menu" && (
           <div className="mc-columns">
-            <section aria-label="Products">
+            <section className="mc-menu" aria-label="Products">
               <div className="mc-menu-toolbar">
                 <div className="mc-search-wrap">
+                  <Search size={19} aria-hidden="true" />
                   <input
+                    enterKeyHint="search"
                     ref={searchRef}
                     className="mc-search"
                     aria-label="Search menu"
                     placeholder="Search the menu"
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => { setSearch(e.target.value); setCategory("All"); }}
                   />
                   {search && (
                     <button
@@ -1899,16 +1882,27 @@ export default function CustomerExperience({
                       aria-label="Clear menu search"
                       onClick={() => {
                         setSearch("");
+                        setCategory("All");
                         searchRef.current?.focus();
                       }}
                     >
-                      Clear
+                      <X size={18} aria-hidden="true" />
                     </button>
                   )}
                 </div>
+              {!!diets.length && <div className="mc-diet-filter">
+                <label><span className="mc-diet-label">Dietary preference</span><select value={selectedDiet} onChange={e=>{setDiet(e.target.value);setCategory("All")}}>
+                  <option value="">All dietary preferences</option>{diets.map(d=><option key={d}>{d}</option>)}
+                </select></label>
+              </div>}
               </div>
+              {(search || selectedDiet) && <p className="mc-filter-summary" role="status">
+                {visibleProducts.length} {visibleProducts.length === 1 ? "item" : "items"}
+                {selectedDiet && " · Based on the venue’s labels. Ask staff about allergies before ordering."}
+              </p>}
               {(menu.orderingAvailable || checkoutIntent) && !scannedTable && !visit && (
                     <Segmented
+                      className="mc-fulfillment"
                       label="Enjoy it"
                       value={fulfillment}
                       disabled={checkoutLocked}
@@ -1935,13 +1929,6 @@ export default function CustomerExperience({
                     />
               )}
               {menu.orderingAvailable && fulfillment === "table_service" && !scannedTable && !visit && <p className="mc-checkout-hint">Use Join a table to order to your table.</p>}
-              {!!diets.length && <div className="mera-tools mc-diet-filter">
-                <label><span className="mc-diet-label">Dietary preference</span><select value={selectedDiet} onChange={e=>{setDiet(e.target.value);setCategory("All")}}>
-                  <option value="">All dietary preferences</option>{diets.map(d=><option key={d}>{d}</option>)}
-                </select></label>
-                <span role="status">{visibleProducts.length} {visibleProducts.length===1?"item":"items"}</span>
-                {selectedDiet && <small>Based on the venue’s labels. Ask staff about allergies before ordering.</small>}
-              </div>}
               <Chips
                 className="mc-category-chips"
                 label="Menu categories"
@@ -1966,49 +1953,18 @@ export default function CustomerExperience({
                   {(index === 0 || (visibleProducts[index - 1].categoryId || visibleProducts[index - 1].category) !== (p.categoryId || p.category)) && (
                     <h2 data-menu-section={p.categoryId ? "id:" + p.categoryId : "legacy:" + p.category} data-product-id={p.id} className="mc-section-heading">{publishedCategories.find((c: any) => c.id === p.categoryId)?.name || p.category || "Menu"}</h2>
                   )}
-                  <article className="mc-product mc-compact-product">
-                    {(assetUrl(p.image) || ((bingChun || p.imageCode) && productPhotos[p.imageCode || p.code]?.src)) && <img src={assetUrl(p.image) || "/products/" + productPhotos[p.imageCode || p.code]?.src} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
-                    <div>
-                      <h3>{p.name}</h3>
-                      <p>{p.description || p.size}</p>
-                      <ItemContents item={p} products={products} summary />
-                      {p.dietary?.length > 0 && (
-                        <p>Dietary: {p.dietary.join(", ")}</p>
-                      )}
-                      {p.allergens?.length > 0 && (
-                        <p>Allergens: {p.allergens.join(", ")}</p>
-                      )}
-                      {!menu.orderingAvailable && <button className="mc-secondary" onClick={() => customize(p)} aria-label={`View details: ${p.name}`}>View details</button>}
-                      <span className="mc-price">
-                        {p.variants?.length
-                          ? "Choose size for price"
-                          : money(p.price)}
-                      </span>
-                      {menu.orderingAvailable && <button
-                        hidden={!needsChoices(p) && cart.some(line => line.key === p.id + ":")}
-                        aria-label={`${!p.available || (p.stockMode === "counted" && p.stock <= 0) ? "Sold out" : needsChoices(p) ? "Choose" : "Add"}: ${p.name}`}
-                        disabled={
-                          checkoutLocked ||
-                          !p.available ||
-                          (p.stockMode === "counted" && p.stock <= 0) ||
-                          !menu.orderingAvailable ||
-                          !!previewToken ||
-                          (p.requiresTable && !hasTableContext)
-                        }
-                        onClick={() => {
-                          if (!needsChoices(p)) { changePlain(p, 1); return; }
-                          customize(p);
-                        }}
-                      >
-                        {!p.available ||
-                        (p.stockMode === "counted" && p.stock <= 0)
-                          ? "Sold out"
-                          : needsChoices(p) ? "Choose" : "+"}
-                      </button>}
-                      {menu.orderingAvailable && !needsChoices(p) && (p.modifierGroups?.length > 0 || !!p.choiceGroups?.length) && <button type="button" className="mc-secondary" aria-label={`Customize: ${p.name}`} disabled={checkoutLocked || !p.available || !menu.orderingAvailable || !!previewToken || (p.requiresTable && !hasTableContext)} onClick={() => customize(p)}>Customize</button>}
-                      {menu.orderingAvailable && !needsChoices(p) && cart.some(line => line.key === p.id + ":") && <Stepper label={`Menu quantity for ${p.name}`} value={cart.find(line => line.key === p.id + ":")!.quantity} min={0} max={100} disabled={checkoutLocked} onChange={quantity => changePlain(p, quantity - (cart.find(line => line.key === p.id + ":")?.quantity || 0))} /> }
-                    </div>
-                  </article>
+                  <MenuProduct
+                    product={p}
+                    products={products}
+                    photo={photoFor(p)}
+                    ordering={menu.orderingAvailable}
+                    locked={checkoutLocked || !!previewToken}
+                    tableRequired={!!p.requiresTable && !hasTableContext}
+                    needsChoices={!!needsChoices(p)}
+                    quantity={cart.find(line => line.key === p.id + ":")?.quantity || 0}
+                    onDetails={() => customize(p)}
+                    onChange={delta => changePlain(p, delta)}
+                  />
                   </section>
                 ))}
               </div>
@@ -2053,8 +2009,10 @@ export default function CustomerExperience({
               aria-labelledby="mc-basket-title"
             >
               {phone && basketOpen && <>
-                <button type="button" className="mc-secondary" onClick={() => setBasketOpen(false)}>Close basket</button>
-                <p className="mc-basket-live" aria-live="polite" aria-atomic="true">{basketQuantity} items in basket · {money(total)}</p>
+                <button type="button" className="mc-dismiss" onClick={() => setBasketOpen(false)}>
+                  <ArrowLeft aria-hidden="true" size={18} /> Close basket
+                </button>
+                <p className="mc-basket-live" aria-live="polite" aria-atomic="true">{basketQuantity} {basketQuantity === 1 ? "item" : "items"} in basket · {money(total)}</p>
               </>}
               {checkoutNotice && (
                 <div
@@ -2109,24 +2067,24 @@ export default function CustomerExperience({
                       ref={basketHeadingRef}
                       tabIndex={-1}
                     >
-                      Your basket
+                      <ShoppingBag size={21} aria-hidden="true" /> Your basket
                     </h2>
                     <span key={basketQuantity}>
                       {basketQuantity} {basketQuantity === 1 ? "item" : "items"}
                     </span>
                   </div>
-                  <button
+                  {(!phone || !cart.length) && <button
                     type="button"
                     className="mc-mobile-only mc-secondary"
                     onClick={returnToMenu}
                   >
                     Back to menu
-                  </button>
+                  </button>}
                   <section
                     className="mc-checkout-items"
                     aria-labelledby="mc-checkout-items-title"
                   >
-                    <h3 id="mc-checkout-items-title">Your items</h3>
+                    <h3 className="mc-sr-only" id="mc-checkout-items-title">Your items</h3>
                     {cart.length === 0 ? (
                       <p className="mc-basket-empty">
                         Your basket is empty. Choose something from the menu to
@@ -2173,6 +2131,7 @@ export default function CustomerExperience({
                   </section>
                   <fieldset
                     className="mc-checkout-details"
+                    hidden={!cart.length && !checkoutIntent}
                     disabled={checkoutLocked}
                   >
                     <legend>Order details</legend>
@@ -2271,7 +2230,7 @@ export default function CustomerExperience({
                     className="mc-checkout-review"
                     aria-labelledby="mc-checkout-review-title"
                   >
-                    <h3 id="mc-checkout-review-title">Review & send</h3>
+                    <h3 className="mc-sr-only" id="mc-checkout-review-title">Review & send</h3>
                     {currentQuote && (
                       <div
                         aria-label="Price review"
@@ -2419,8 +2378,10 @@ export default function CustomerExperience({
                   Reference <b>{order.reference || "Reference unavailable"}</b>
                 </p>
                 <OrderProgress order={order} />
+                <div className="mc-track-actions">
                 <button className="mc-secondary" onClick={() => { setTab("menu"); setBasketOpen(false); }}>Order more</button>
                 <button className="mc-secondary" onClick={() => setTab("help")}>Ask for help</button>
+                </div>
                 <span className="mc-state">
                   {orderStateLabel(order.status)}
                 </span>
@@ -3007,9 +2968,9 @@ export default function CustomerExperience({
               aria-label={`View basket, ${basketQuantity} ${basketQuantity === 1 ? "item" : "items"}, ${money(currentQuote?.total ?? total)}`}
               onClick={openBasket}
             >
-              <span>
-                {basketQuantity} {basketQuantity === 1 ? "item" : "items"}, {money(currentQuote?.total ?? total)}, View basket
-              </span>
+              <span className="mc-basket-count" key={basketQuantity}>{basketQuantity}</span>
+              <span>View basket</span>
+              <strong>{money(currentQuote?.total ?? total)}</strong>
 
             </button>
           </div>
@@ -3030,6 +2991,7 @@ export default function CustomerExperience({
       {selected && (
         <CustomizationDialog
           product={selected}
+          photo={photoFor(selected)}
           products={products}
           choiceKeys={choiceKeys}
           onChoicesChange={setChoiceKeys}

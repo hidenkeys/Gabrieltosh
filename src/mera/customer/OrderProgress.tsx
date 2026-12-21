@@ -33,7 +33,11 @@ export default function OrderProgress({ order }: { order: any }) {
     <section aria-label="Order progress" aria-live="polite">
       <ol className="mc-order-steps">
         {steps.map((step, i) => (
-          <li key={step} aria-current={i === index ? "step" : undefined}>
+          <li
+            key={step}
+            data-complete={i < index}
+            aria-current={i === index ? "step" : undefined}
+          >
             {step}
             {i < index ? " ✓" : ""}
           </li>

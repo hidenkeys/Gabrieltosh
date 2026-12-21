@@ -240,3 +240,47 @@ test("menu keyboard wrapping follows the visible tab set after permissions limit
     cleanup();
   }
 });
+
+test("availability filtering and sorting preserve the source catalogue and clear an empty result", () => {
+  const rows = [
+    { id: "1", name: "Rice", available: true },
+    { id: "2", name: "Apple", available: false },
+  ];
+  try {
+    render(
+      <MenuManagement
+        products={rows}
+        header={null}
+        categories={null}
+        stock={null}
+        shared={null}
+        updateProduct={async () => {}}
+        renderProducts={(products) => (
+          <ul>
+            {products.map((p) => (
+              <li key={p.id}>{p.name}</li>
+            ))}
+          </ul>
+        )}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Sort products"), {
+      target: { value: "name" },
+    });
+    assert.equal(screen.getAllByRole("listitem")[0].textContent, "Apple");
+    assert.equal(rows[0].name, "Rice");
+    fireEvent.change(screen.getByLabelText("Availability"), {
+      target: { value: "sold" },
+    });
+    assert.equal(screen.getAllByRole("listitem").length, 1);
+    fireEvent.change(screen.getByLabelText("Find a product"), {
+      target: { value: "Rice" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Clear product filters" }),
+    );
+    assert.equal(screen.getAllByRole("listitem").length, 2);
+  } finally {
+    cleanup();
+  }
+});

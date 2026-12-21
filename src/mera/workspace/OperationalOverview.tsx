@@ -1,5 +1,7 @@
 import { useMoney } from "../ui/Currency";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { CalendarDays, Plus } from "lucide-react";
+import ProductRanking from "../ui/ProductRanking";
 import {
   serviceState,
   overviewTime,
@@ -10,7 +12,11 @@ import { DataRegion } from "../ui/OperationalPrimitives";
 import OverviewAttention from "./OverviewAttention";
 import OverviewActivity from "./OverviewActivity";
 
-import ReportDetails from "./ReportDetails";
+import ReportDetails, {
+  averageOrderValue,
+  businessDateLabel,
+  productRows,
+} from "./ReportDetails";
 import ReportExplorer from "./ReportExplorer";
 
 export default function OperationalOverview({
@@ -57,7 +63,7 @@ export default function OperationalOverview({
         ? "Not available"
         : "Unavailable";
   const [stage, setStage] = useState("");
-  const dateReports = useRef<HTMLDetailsElement>(null);
+  const [showReport, setShowReport] = useState(false);
   const report =
       data.report &&
       typeof data.report === "object" &&
@@ -82,17 +88,12 @@ export default function OperationalOverview({
       loaded.some(
         (order) => serviceState(order, data.serverTime) === "unavailable",
       );
+  const average = averageOrderValue(report);
+  const products = productRows(report.products);
+  const filteredOrders =
+    stage && !uncertain ? active.filter((o) => o.status === stage) : active;
   return (
     <div className="mw-overview">
-      {canNavigate("organization") && (
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onNavigate("organization")}
-        >
-          All locations
-        </button>
-      )}
       {stale && (
         <p role="status" className="mw-note">
           Showing previously loaded records. Refresh the workspace to confirm
@@ -101,27 +102,32 @@ export default function OperationalOverview({
       )}
       <div className="mw-overview-toolbar">
         <p>
-          {typeof report.date === "string" &&
-          /^\d{4}-\d{2}-\d{2}$/.test(report.date)
-            ? report.date
-            : "Date unavailable"}{" "}
-          · Branch trading day
-          {typeof data.branch?.timezone === "string"
-            ? ` · ${data.branch.timezone}`
-            : ""}
+          <strong>{businessDateLabel(report.date)}</strong>
+          <span>
+            Branch trading day
+            {typeof data.branch?.timezone === "string"
+              ? ` · ${data.branch.timezone}`
+              : ""}
+          </span>
         </p>
         <div className="mw-actions">
+          {canNavigate("organization") && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onNavigate("organization")}
+            >
+              All locations
+            </button>
+          )}
           <button
             type="button"
             className="secondary"
-            onClick={() => {
-              if (dateReports.current) {
-                dateReports.current.open = true;
-                dateReports.current.querySelector("summary")?.focus();
-                dateReports.current.scrollIntoView({ block: "start" });
-              }
-            }}
+            aria-controls="mw-date-report"
+            aria-expanded={showReport}
+            onClick={() => setShowReport((open) => !open)}
           >
+            <CalendarDays size={16} aria-hidden="true" />
             Reports by date
           </button>
           {canViewOrders && (
@@ -142,34 +148,40 @@ export default function OperationalOverview({
               disabled={disabled}
               onClick={() => onNavigate("counter")}
             >
-              New order
+              <Plus size={16} aria-hidden="true" /> New order
             </button>
           )}
         </div>
       </div>
+      <div id="mw-date-report" hidden={!showReport}>
+        <ReportExplorer
+          base={base}
+          disabled={disabled}
+          initialDate={report.date}
+          onExportDate={onExportDate}
+        />
+      </div>
       <div className="metric-grid mw-overview-metrics">
         {[
-          [
-            "Net sales",
-            money(report.netSales),
-            "Completed service, less returns",
-          ],
+          ["Net sales", money(report.netSales), "Completed sales less returns"],
           [
             "Collections",
             money(report.collections),
-            "Money received, including deposits",
+            "Includes deposits received",
           ],
           [
             "Outstanding",
             money(report.outstanding),
-            "Unsettled balances on this day’s orders",
+            "Unpaid on today’s orders",
           ],
           [
             "Orders",
             Number.isSafeInteger(report.orders) && report.orders >= 0
               ? report.orders
               : "Unavailable",
-            "Orders placed this trading day",
+            average === null
+              ? "Orders placed this trading day"
+              : `Average order value ${money(average)} excluding cancelled and rejected orders`,
           ],
         ].map(([label, value, note]) => (
           <section className="mw-card mw-stat" key={label}>
@@ -231,7 +243,7 @@ export default function OperationalOverview({
                     {uncertain
                       ? "Unavailable"
                       : active.filter((o) => o.status === status).length}
-                  </strong>
+                  </strong>{" "}
                   <span>
                     {status === "submitted"
                       ? "New"
@@ -242,27 +254,18 @@ export default function OperationalOverview({
             </div>
           )}
           {available && !uncertain && stage && (
-            <div className="mera-stage-list">
+            <div className="mw-stage-filter">
               <p role="status">
-                {active.filter((o) => o.status === stage).length}{" "}
-                {stage === "submitted" ? "new" : stage} orders
+                {filteredOrders.length} {stage === "submitted" ? "new" : stage}{" "}
+                {filteredOrders.length === 1 ? "order" : "orders"}
               </p>
-              {active
-                .filter((o) => o.status === stage)
-                .map((o) => (
-                  <button
-                    type="button"
-                    key={o.id}
-                    onClick={() =>
-                      onReviewOrders && o.reference
-                        ? onReviewOrders(o.reference, "active")
-                        : onNavigate("orders")
-                    }
-                  >
-                    {o.reference || "Review order"}{" "}
-                    {o.tableName && " · " + o.tableName} →
-                  </button>
-                ))}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setStage("")}
+              >
+                Clear stage filter
+              </button>
             </div>
           )}
           {available && expired.length > 0 && (
@@ -287,87 +290,71 @@ export default function OperationalOverview({
           )}
           {available && (
             <>
-              {active.length ? (
-                <div>
-                  <p className="mw-overview-scroll-hint">
-                    Swipe or scroll the service table to see each order’s
-                    details and review action.
-                  </p>
-                  <DataRegion
-                    label="Current service orders"
-                    className="mw-table-wrap"
-                  >
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Order</th>
-                          <th>Customer</th>
-                          <th>Status</th>
-                          <th>Handler</th>
-                          <th>Placed</th>
-                          <th>Total</th>
-                          {onReviewOrders && <th>Review</th>}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {active.slice(0, 5).map((o) => (
-                          <tr key={o.id}>
-                            <td>
-                              {overviewText(
-                                o.reference,
-                                "Reference unavailable",
-                              )}
-                            </td>
-                            <td>
-                              {overviewText(
-                                o.displayName,
-                                "Customer name not recorded",
-                              )}
-                            </td>
-                            <td>{orderStatusLabel(o.status)}</td>
-                            <td>
-                              {overviewText(
-                                o.handlerName,
-                                o.handlerId ? "Assigned staff" : "Unassigned",
-                              )}
-                            </td>
-                            <td>
-                              {overviewTime(o.createdAt, data.branch?.timezone)}
-                            </td>
-                            <td>{money(o.total)}</td>
-                            {onReviewOrders && (
-                              <td>
-                                {typeof o.reference === "string" &&
-                                o.reference.trim() ? (
-                                  <button
-                                    className="secondary"
-                                    type="button"
-                                    onClick={() =>
-                                      onReviewOrders(o.reference, "active")
-                                    }
-                                  >
-                                    Open {o.reference}
-                                  </button>
-                                ) : (
-                                  "Reference unavailable"
-                                )}
-                              </td>
+              {filteredOrders.length ? (
+                <DataRegion
+                  label="Current service orders"
+                  className="mw-live-list"
+                >
+                  {filteredOrders
+                    .slice(0, stage && !uncertain ? undefined : 5)
+                    .map((o) => (
+                      <article className="mw-service-record" key={o.id}>
+                        <div>
+                          <strong>
+                            {overviewText(o.reference, "Reference unavailable")}
+                          </strong>
+                          <span>
+                            {overviewText(
+                              o.displayName,
+                              "Customer name not recorded",
                             )}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </DataRegion>
-                </div>
+                          </span>
+                          {typeof o.tableName === "string" && o.tableName && (
+                            <small>{o.tableName}</small>
+                          )}
+                          <small>
+                            {overviewTime(o.createdAt, data.branch?.timezone)}
+                          </small>
+                        </div>
+                        <div>
+                          <strong>{money(o.total)}</strong>
+                          <span>{orderStatusLabel(o.status)}</span>
+                          <small>
+                            Handler ·{" "}
+                            {overviewText(
+                              o.handlerName,
+                              o.handlerId ? "Assigned staff" : "Unassigned",
+                            )}
+                          </small>
+                        </div>
+                        {onReviewOrders &&
+                          typeof o.reference === "string" &&
+                          o.reference.trim() && (
+                            <button
+                              type="button"
+                              className="secondary"
+                              aria-label={`Open ${o.reference}`}
+                              onClick={() =>
+                                onReviewOrders(o.reference, "active")
+                              }
+                            >
+                              Open
+                            </button>
+                          )}
+                      </article>
+                    ))}
+                </DataRegion>
               ) : (
                 <p className="mw-empty">
                   {uncertain
                     ? "Current service needs checking."
-                    : "No orders waiting. New orders will appear here."}
+                    : stage
+                      ? "No orders at this stage."
+                      : "No orders waiting. New orders will appear here."}
                 </p>
               )}
-              {active.length > 5 && (
-                <p>{active.length - 5} more active orders.</p>
+              {(!stage || uncertain) && filteredOrders.length > 5 && (
+                <p>{filteredOrders.length - 5} more active orders.</p>
               )}
               {onReviewOrders && (
                 <button
@@ -402,6 +389,7 @@ export default function OperationalOverview({
                     cash: "Cash",
                     external_pos: "Card / POS",
                     external_transfer: "External transfer",
+                    room_charge: "Room charge",
                   } as any
                 )[method] || "Other recorded method"}
               </span>
@@ -415,6 +403,12 @@ export default function OperationalOverview({
           <p>
             Collections may include deposits and payments for earlier orders.
           </p>
+          {!!products?.length && (
+            <div className="mw-overview-products">
+              <h3>Best sellers</h3>
+              <ProductRanking rows={products} format={money} />
+            </div>
+          )}
         </section>
       </div>
       <OverviewActivity
@@ -439,15 +433,6 @@ export default function OperationalOverview({
       <details className="mw-card">
         <summary>Sales, tax and product breakdown</summary>
         <ReportDetails report={report} />
-      </details>
-      <details className="mw-card" ref={dateReports}>
-        <summary>Reports for another trading day</summary>
-        <ReportExplorer
-          base={base}
-          disabled={disabled}
-          initialDate={report.date}
-          onExportDate={onExportDate}
-        />
       </details>
       <details className="mw-card">
         <summary>Order value and connection details</summary>

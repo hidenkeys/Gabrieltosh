@@ -32,6 +32,7 @@ export type CustomizationProduct = {
 };
 export type CustomizationDialogProps = {
   product: CustomizationProduct;
+  photo?: string;
   addLabel?: string;
   browseOnly?: boolean;
   products?: any[];
@@ -61,6 +62,7 @@ export default function CustomizationDialog(props: CustomizationDialogProps) {
 }
 function SelectedCustomization({
   product,
+  photo,
   browseOnly = false,
   addLabel = "Add to basket",
   products = [],
@@ -116,7 +118,9 @@ function SelectedCustomization({
       >
         <header className="mc-modal-header">
           <div>
-            <p className="mc-customization-eyebrow">Make it yours</p>
+            <p className="mc-customization-eyebrow">
+              {browseOnly ? "Menu details" : "Your selection"}
+            </p>
             <h2 id="mc-customize-title">{product.name}</h2>
           </div>
           <button
@@ -129,9 +133,21 @@ function SelectedCustomization({
           </button>
         </header>
         <div className="mc-modal-content">
+          {photo && (
+            <img
+              className="mc-item-photo"
+              src={photo}
+              alt=""
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+              }}
+            />
+          )}
           <p id="mc-customize-description">
             {product.description ||
-              "Choose your options before adding this item to your basket."}
+              (browseOnly
+                ? "Ask staff for more information about this item."
+                : "Review your selection before adding it to your basket.")}
           </p>
           <ItemContents item={product} products={products} />
           <ComboChoices
@@ -244,30 +260,34 @@ function SelectedCustomization({
             </p>
           )}
         </div>
-        {!browseOnly && <footer className="mc-modal-actions">
-          <div>
-            <p>
-              Item estimate{" "}
-              <strong>{validEstimate ? money(estimate) : "Unavailable"}</strong>
-            </p>
-            <p className="mc-customization-price-note">
-              Final availability and any order-level charges are checked at
-              checkout.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="mc-primary"
-            aria-label={addLabel}
-            disabled={disabled || unavailable || incomplete || !validEstimate}
-            onClick={() => {
-              if (!disabled && !unavailable && !incomplete && validEstimate)
-                onAdd();
-            }}
-          >
-            {addLabel}, {validEstimate ? money(estimate) : "Unavailable"}
-          </button>
-        </footer>}
+        {!browseOnly && (
+          <footer className="mc-modal-actions">
+            <div>
+              <p>
+                Item estimate{" "}
+                <strong>
+                  {validEstimate ? money(estimate) : "Unavailable"}
+                </strong>
+              </p>
+              <p className="mc-customization-price-note">
+                Final availability and any order-level charges are checked at
+                checkout.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="mc-primary"
+              aria-label={addLabel}
+              disabled={disabled || unavailable || incomplete || !validEstimate}
+              onClick={() => {
+                if (!disabled && !unavailable && !incomplete && validEstimate)
+                  onAdd();
+              }}
+            >
+              {addLabel}, {validEstimate ? money(estimate) : "Unavailable"}
+            </button>
+          </footer>
+        )}
       </div>
     </div>
   );

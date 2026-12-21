@@ -29,7 +29,7 @@ test("unconfigured public identity delivery blocks registration before collectin
   try {
     render(<Signup />);
     await screen.findByRole("heading", {
-      name: "Registration is awaiting verification setup",
+      name: "Email signup is unavailable",
     });
     assert.equal(screen.queryByLabelText("Password"), null);
     assert.equal(calls.length, 1);

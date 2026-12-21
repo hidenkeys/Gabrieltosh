@@ -358,22 +358,14 @@ export default function Signup() {
                 </div>
                 <p className="mera-signup-badge">New owner registration</p>
                 <h2 tabIndex={-1}>
-                  Registration is awaiting verification setup
+                  Email signup is unavailable
                 </h2>
                 <p>
-                  Owner email delivery and sender authorization must be
-                  configured before public registration opens.{" "}
-                  {locked
-                    ? "No new registration has been sent from this page; the earlier request still needs review."
-                    : "No account has been created."}
+                  We can’t send verification emails right now. No account has been created.
                 </p>
                 <div className="mera-signup-readiness">
-                  <strong>What this means</strong>
-                  <p>
-                    We will only open registration when we can securely verify
-                    your email. Existing owners and invited staff can still sign
-                    in.
-                  </p>
+                  <strong>Already have access?</strong>
+                  <p>Existing owners and invited staff can still sign in.</p>
                 </div>
                 <a className="primary" href="/mera/workspace">
                   Open existing workspace{" "}

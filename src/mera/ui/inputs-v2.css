@@ -449,3 +449,38 @@
 .mi-unit > button {
   margin-top: 8px;
 }
+
+.mi-sheet {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-padding-top: 5rem;
+}
+.mi-sheet > header {
+  position: sticky;
+  top: -24px;
+  padding-block: 12px;
+  margin-block: -12px 8px;
+  z-index: 2;
+  background: var(--mi-paper);
+}
+.mi-sheet > header button {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.mi-combobox ul {
+  max-height: min(280px, 40dvh);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .mi-sheet > header { top: -20px; }
+  .mi-combobox > input { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mi-sheet-backdrop { animation: mi-appear 140ms ease-out; }
+  .mi-sheet { animation: mi-arrive 200ms cubic-bezier(.2,.7,.2,1); }
+  .mi-combobox ul { animation: mi-appear 120ms ease-out; }
+  @keyframes mi-appear { from { opacity: 0; } }
+  @keyframes mi-arrive { from { transform: translateY(14px); } }
+}
