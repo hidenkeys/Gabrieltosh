@@ -609,12 +609,20 @@ function GuidedSetup({
         </ol>
       </nav>
       <main className="mera-setup-main">
+        <progress className="mera-guide-meter" aria-label="Setup step" value={step + 1} max={steps.length} />
         <p>
           Step {step + 1} of {steps.length}
         </p>
         <h2 ref={heading} tabIndex={-1}>
           {steps[step]}
         </h2>
+        <p className="mera-guide-purpose" key={step}>
+          {["Choose how you serve guests and when you’re open.",
+          "Start with one item guests can order. You can expand your menu later.",
+          "Choose the payments your team can record at each location.",
+          "Preview your colours and logo on the guest menu.",
+          "Check the menu, prepare your QR codes and review any remaining launch requirements."][step]}
+        </p>
         {error && (
           <div role="alert">
             <p>{error}</p>

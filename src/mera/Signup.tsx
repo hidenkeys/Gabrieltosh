@@ -262,29 +262,28 @@ export default function Signup() {
 
           <h1 id="owner-start-title">Create your Mera account</h1>
           <p>
-            One place for your menu, your people and every step of service.
-            Start with your account. Build the rest at your pace.
+            Set up your venue and preview the menu before guests can order.
           </p>
           <ol className="mera-account-steps" aria-label="Getting started">
             <li aria-current="step">
               <span>01</span>
               <div>
                 <strong>Your owner account</strong>
-                <small>A secure starting point for your business.</small>
+                <small>Verify the email you’ll use to sign in.</small>
               </div>
             </li>
             <li>
               <span>02</span>
               <div>
                 <strong>Your organization</strong>
-                <small>Branch, service modes and your own identity.</small>
+                <small>Name your venue and choose how guests order.</small>
               </div>
             </li>
             <li>
               <span>03</span>
               <div>
                 <strong>Ready for service</strong>
-                <small>Menu, team and a considered launch checklist.</small>
+                <small>Check prices, payment methods and QR codes.</small>
               </div>
             </li>
           </ol>

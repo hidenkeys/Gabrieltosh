@@ -917,11 +917,11 @@ test("go live publishes, creates branch QR and offers all three end actions", as
     fireEvent.click(
       screen.getAllByRole("button", { name: "Go live", exact: true }).at(-1)!,
     );
-    await screen.findByRole("link", { name: "Open menu" });
+    await screen.findByText(/Any order you submit/);
     assert.ok(screen.getByRole("link", { name: "Download QR" }));
     assert.equal(
       screen
-        .getByRole("link", { name: "Place a test order" })
+        .getByRole("link", { name: "Open menu" })
         .getAttribute("target"),
       "_blank",
     );
@@ -1093,6 +1093,7 @@ test("table creation reuses existing names and creates a QR for each table", asy
       screen.getByRole("button", { name: "Create tables and QRs" }),
     );
     await waitFor(() => assert.equal(writes.length, 3));
+    await screen.findByText("Tables 1–2 have QR codes.");
     assert.deepEqual(
       writes.map((w) => w.b),
       [
@@ -1196,7 +1197,7 @@ test("uncertain menu publication retries its original reviewed body", async () =
     fail = false;
     render(<OnboardingLaunch {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "Go live" }));
-    await screen.findByRole("link", { name: "Open menu" });
+    await screen.findByText(/Any order you submit/);
     assert.deepEqual(bodies[0], bodies[1]);
   } finally {
     cleanup();

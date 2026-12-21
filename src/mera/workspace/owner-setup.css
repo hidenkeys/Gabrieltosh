@@ -88,13 +88,11 @@
   align-items: center;
   gap: 10px;
   padding: 10px;
-  font:
-    550 12px/1.4 var(--mera-sans);
+  font: 550 12px/1.4 var(--mera-sans);
   color: var(--mera-muted);
 }
 .mera-owner-nav button span {
-  font:
-    600 13px/1 var(--mera-sans);
+  font: 600 13px/1 var(--mera-sans);
   color: var(--mera-muted);
   flex-shrink: 0;
 }
@@ -117,8 +115,7 @@
   background: var(--mera-surface);
 }
 .mera-owner-main > h2 {
-  font:
-    650 28px/1.15 var(--mera-sans);
+  font: 650 28px/1.15 var(--mera-sans);
   letter-spacing: 0;
   margin: 10px 0;
 }
@@ -427,8 +424,7 @@
   margin-top: 40px;
 }
 .mera-create-story > h2 {
-  font:
-    700 38px/1.1 var(--mera-sans);
+  font: 700 38px/1.1 var(--mera-sans);
   letter-spacing: 0;
   margin: 16px 0;
 }
@@ -457,8 +453,7 @@
   min-width: 0;
 }
 .mera-create-form h2 {
-  font:
-    650 25px/1.2 var(--mera-sans);
+  font: 650 25px/1.2 var(--mera-sans);
   letter-spacing: 0;
 }
 .mera-create-form fieldset {
@@ -913,20 +908,119 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.mera-setup-fullscreen .mera-venue-types legend { margin-bottom: 12px; }
-.mera-setup-fullscreen .mera-venue-card { padding: 10px 12px; min-height: 44px; }
-.mera-setup-fullscreen .mera-venue-card strong { font-size: 15px; }
-.mera-setup-fullscreen :is(form,fieldset,section,details) { min-width: 0; }
-.mera-setup-fullscreen input { max-width: 100%; box-sizing: border-box; }
-.mera-setup-fullscreen a { display: inline-block; padding: 12px; overflow-wrap: anywhere; }
+.mera-setup-fullscreen .mera-venue-types legend {
+  margin-bottom: 12px;
+}
+.mera-setup-fullscreen .mera-venue-card {
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.mera-setup-fullscreen .mera-venue-card strong {
+  font-size: 15px;
+}
+.mera-setup-fullscreen :is(form, fieldset, section, details) {
+  min-width: 0;
+}
+.mera-setup-fullscreen input {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.mera-setup-fullscreen a {
+  display: inline-block;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 600px) {
-  .mera-setup-fullscreen .mera-venue-types { grid-template-columns: 1fr; }
+  .mera-setup-fullscreen .mera-venue-types {
+    grid-template-columns: 1fr;
+  }
   .mera-setup-fullscreen .mera-owner-step-footer {
-    position: sticky; bottom: 0; z-index: 3;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
     background: var(--wx-paper, var(--mera-paper));
     padding: 12px 0 max(12px, env(safe-area-inset-bottom));
   }
   .mera-setup-fullscreen section[aria-label="Go live"] > .primary {
-    position: sticky; bottom: 78px; z-index: 3; width: 100%;
+    position: sticky;
+    bottom: 78px;
+    z-index: 3;
+    width: 100%;
+  }
+}
+
+.mera-guide-meter {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  appearance: none;
+  background: var(--mera-border);
+  color: var(--mera-ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.mera-guide-meter::-webkit-progress-bar {
+  background: var(--mera-border);
+}
+.mera-guide-meter::-webkit-progress-value {
+  background: var(--mera-ink);
+}
+.mera-guide-meter::-moz-progress-bar {
+  background: var(--mera-ink);
+}
+.mera-guide-purpose {
+  line-height: 1.55;
+  max-width: 54ch;
+  margin: 8px 0 24px;
+}
+.mera-table-batch {
+  border-block: 1px solid var(--mera-border);
+  margin-block: 20px;
+  padding-block: 12px;
+}
+.mera-table-batch summary {
+  cursor: pointer;
+  padding-block: 14px;
+  font-weight: 650;
+}
+.mera-table-batch p {
+  line-height: 1.5;
+  max-width: 56ch;
+}
+.mera-table-batch label {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+.mera-table-batch :is(input, button) {
+  min-height: 44px;
+  max-width: 100%;
+}
+.mera-table-batch [role="status"]:empty {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .mera-table-batch button {
+    width: 100%;
+  }
+  .mera-setup-progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mera-setup-progress button {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mera-guide-purpose {
+    animation: mera-step-in 180ms ease-out;
+  }
+  @keyframes mera-step-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
 }

@@ -236,8 +236,7 @@ function QRProduct() {
         <div>
           <h1>Guests order from the table. The kitchen gets the ticket.</h1>
           <p>
-            Your menu, guests and team, connected through one service. Built for
-            counters, restaurants, lounges and clubs.
+            Publish your menu and print a QR code for each table. Guests scan and order from their phones. Your team sees what to make and where to take it.
           </p>
           <div className="mt-actions">
             <a className="primary" href={marketingHref("/mera/signup")}>

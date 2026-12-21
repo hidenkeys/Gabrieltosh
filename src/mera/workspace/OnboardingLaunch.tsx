@@ -33,7 +33,10 @@ export default function OnboardingLaunch({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [code, setCode] = useState<any>(null),
-    [count, setCount] = useState("0");
+    [count, setCount] = useState(""),
+    [tableStatus, setTableStatus] = useState(""),
+    [creating, setCreating] = useState(false);
+  const validCount = /^[1-9]\d?$|^100$/.test(count);
   const flight = useRef(false);
   const key = `mera:onboarding-launch:v1:${base}`;
   async function check() {
@@ -123,18 +126,13 @@ export default function OnboardingLaunch({
     }
   }
   async function tables() {
-    if (
-      flight.current ||
-      disabled ||
-      !Number.isInteger(Number(count)) ||
-      Number(count) < 1 ||
-      Number(count) > 100
-    )
-      return;
+    if (flight.current || disabled || !validCount) return;
     flight.current = true;
     setBusy(true);
     setError("");
     try {
+      setCreating(true);
+      setTableStatus("Checking existing tables…");
       const data = await workspaceApi(base + "/workspace");
       const existing = await workspaceApi(base + "/qr-codes");
       // A retry or second click must not print a second QR for the same table.
@@ -144,6 +142,7 @@ export default function OnboardingLaunch({
           .map((c: any) => c.tableId),
       );
       for (let i = 1; i <= Number(count); i++) {
+        setTableStatus(`Preparing table ${i} of ${count}…`);
         const name = `Table ${i}`;
         const table =
           data.tables?.find((t: any) => t.name === name) ||
@@ -162,9 +161,19 @@ export default function OnboardingLaunch({
           "Table QR created.",
         );
       }
+      setTableStatus(
+        count === "1"
+          ? "Table 1 has a QR code."
+          : `Tables 1–${count} have QR codes.`,
+      );
+      await check().catch(() =>
+        setError("Recheck readiness to update the launch list."),
+      );
     } catch (e) {
+      setTableStatus("");
       setError((e as Error).message);
     } finally {
+      setCreating(false);
       flight.current = false;
       setBusy(false);
     }
@@ -201,30 +210,40 @@ export default function OnboardingLaunch({
           </div>
         ))}
       {capabilities.includes("table_service") && (
-        <details>
+        <details className="mera-table-batch">
           <summary>Create tables and QR codes</summary>
+          <p id="batch-help">
+            Enter a total from 1 to 100. New tables seat two on the Main floor.
+            Existing table names and active codes are reused.
+          </p>
           <label>
             Number of tables
             <input
+              aria-describedby="batch-help"
+              disabled={disabled || busy}
+              aria-invalid={!!count && !validCount}
+              placeholder="e.g. 12"
               inputMode="numeric"
               pattern="[0-9]+"
               value={count}
-              onChange={(e) => setCount(e.target.value)}
+              onChange={(e) => {
+                setCount(e.target.value);
+                setTableStatus("");
+              }}
             />
           </label>
           <button
             type="button"
-            disabled={
-              disabled ||
-              busy ||
-              !Number.isInteger(Number(count)) ||
-              Number(count) < 1 ||
-              Number(count) > 100
-            }
+            disabled={disabled || busy || !validCount}
             onClick={tables}
           >
             Create tables and QRs
           </button>
+          <p role="status">
+            {count && !validCount
+              ? "Enter a whole number from 1 to 100."
+              : tableStatus}
+          </p>
         </details>
       )}
       {code ? (
@@ -239,9 +258,10 @@ export default function OnboardingLaunch({
           >
             Download QR
           </a>
-          <a href={code.url} target="_blank" rel="noreferrer">
-            Place a test order
-          </a>
+          <p>
+            Scan the QR code to check the menu and prices. Any order you submit
+            goes to your team as a live order.
+          </p>
           <button type="button" onClick={onFinished}>
             Continue to overview
           </button>
@@ -253,7 +273,7 @@ export default function OnboardingLaunch({
           disabled={disabled || busy}
           onClick={launch}
         >
-          {busy ? "Going live…" : "Go live"}
+          {busy && !creating ? "Going live…" : "Go live"}
         </button>
       )}
       <button
