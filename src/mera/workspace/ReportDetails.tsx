@@ -1,3 +1,4 @@
+import ProductRanking from "../ui/ProductRanking";
 import { useMoney } from "../ui/Currency";
 import { DataRegion, Disclosure, ReadState } from "../ui/OperationalPrimitives";
 const record = (value: unknown): value is Record<string, any> =>
@@ -201,16 +202,16 @@ const accountingFields = [
   ["Non-cash debt write-offs (separate expense)", "writeOffs"],
 ];
 export default function ReportDetails({ report }: { report: unknown }) {
- const formatMoney = useMoney();
-function amount(value: unknown) {
-  return integer(value)
-    ? formatMoney(value)
-    : value === null
-      ? "Not available"
-      : value === undefined
-        ? "Not reported"
-        : "Unavailable";
-}
+  const formatMoney = useMoney();
+  function amount(value: unknown) {
+    return integer(value)
+      ? formatMoney(value)
+      : value === null
+        ? "Not available"
+        : value === undefined
+          ? "Not reported"
+          : "Unavailable";
+  }
   if (!record(report))
     return (
       <ReadState kind="unavailable" title="Trading-day report unavailable">
@@ -278,7 +279,7 @@ function amount(value: unknown) {
                   : "an unreported recognition basis",
               )
               .join(", ")}
-           , rather than assuming a new collection occurred on this date.
+            , rather than assuming a new collection occurred on this date.
             {report.historicalTaxStatus
               ? " Source tax details are not available; totals that depend on tax cannot be shown."
               : ""}
@@ -319,29 +320,32 @@ function amount(value: unknown) {
               title="No products recognized as sold for this trading day."
             />
           ) : (
-            <DataRegion
-              label="Products recognized for the selected trading day"
-              className="mw-report-data"
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Product</th>
-                    <th scope="col">Quantity</th>
-                    <th scope="col">Recorded item value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {products.map((row, index) => (
-                    <tr key={index}>
-                      <th scope="row">{row.name}</th>
-                      <td>{row.quantity}</td>
-                      <td>{amount(row.value)}</td>
+            <>
+              <ProductRanking rows={products} format={amount} />
+              <DataRegion
+                label="Products recognized for the selected trading day"
+                className="mw-report-data"
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Product</th>
+                      <th scope="col">Quantity</th>
+                      <th scope="col">Recorded item value</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </DataRegion>
+                  </thead>
+                  <tbody>
+                    {products.map((row, index) => (
+                      <tr key={index}>
+                        <th scope="row">{row.name}</th>
+                        <td>{row.quantity}</td>
+                        <td>{amount(row.value)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </DataRegion>
+            </>
           )}
         </section>
         <section>

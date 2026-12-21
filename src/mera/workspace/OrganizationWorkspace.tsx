@@ -832,8 +832,10 @@ export default function OrganizationWorkspace({
     };
   }, [refresh]);
   useEffect(() => {
-    setTabForm({});
-  }, [activeSection, organizationId, branchBase]);
+    const paymentOrder = activeSection === "payments" && currentAttention?.section === "payments"
+      ? currentAttention.recordId : undefined;
+    setTabForm(paymentOrder ? {orderId:paymentOrder} : {});
+  }, [activeSection, organizationId, branchBase, currentAttention?.recordId]);
   const roomWrite = useVenueWrite(principal || user.id, branchBase + "/");
   const mutate = async (
     path: string,
@@ -1624,7 +1626,7 @@ export default function OrganizationWorkspace({
   return (
     <CurrencyContext.Provider value={currency}><div className="mera-workspace mw-operational">
       <header className="mw-header">
-        <strong className="mw-phone-location">{branch?.name || "Choose a branch"} <span aria-label={offline ? "Offline" : data ? "Connected" : "Connecting"}>{offline ? "○" : "●"}</span></strong>
+        <strong className="mw-phone-location">{context && !organizations.length ? "Owner setup" : branch?.name || "Choose a branch"} {branch && <span aria-label={offline ? "Offline" : data ? "Connected" : "Connecting"}>{offline ? "○" : "●"}</span>}</strong>
         <a href="/mera" className="mw-brand" aria-label="Mera home">
           mera<span>.</span>
         </a>
@@ -1725,6 +1727,7 @@ export default function OrganizationWorkspace({
           </section>
         </div>
       )}
+      {(!context || organizations.length>0) && (
       <div className="mw-heading">
         <div>
           <div className="mw-eyebrow">
@@ -1748,6 +1751,7 @@ export default function OrganizationWorkspace({
         </div>
         <span className="mw-pill">{sourceLabel(organization?.role)}</span>
       </div>
+      )}
       {error && (
         <div className="mw-note mw-error" role="alert">
           {offline && <WifiOff size={15} />} {error}
@@ -3476,7 +3480,11 @@ export default function OrganizationWorkspace({
                         actions={
                           <div className="mw-actions">
                             {!order.historicalReadOnly && allowed(["accepted", "preparing"].includes(order.status) ? "orders.prepare" : "orders.fulfill") && (
-                              <OrderPrimaryAction order={order} disabled={busy || offline} advance={status => mutate(branchBase + `/orders/${order.id}/status`, "POST", {status, version:order.version}, "Order updated.")} />
+                              <OrderPrimaryAction
+                                order={order}
+                                payLater={!!(order.payLaterAllowed || data.branch?.settings?.payLater || (order.visitId && capabilities.includes("open_tabs")))}
+                                reviewPayment={allowed("payments.record") && visibleSections.some(([id])=>id==="payments") ? ()=>reviewOverviewSection("payments",order.id) : undefined}
+                                disabled={busy || offline} advance={status => mutate(branchBase + `/orders/${order.id}/status`, "POST", {status, version:order.version}, "Order updated.")} />
                             )}
                           </div>
                         }

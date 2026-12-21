@@ -3,7 +3,12 @@ import ChoiceField from "../ui/ChoiceField";
 import React, { useEffect, useRef, useState } from "react";
 import { workspaceApi } from "./api";
 // Counter and takeout venues have no tables, so they only get menu codes.
-type Props = { base: string; tables: any[]; demo: boolean; allowTables?: boolean };
+type Props = {
+  base: string;
+  tables: any[];
+  demo: boolean;
+  allowTables?: boolean;
+};
 const validCode = (value: any) => {
   if (
     !value ||
@@ -22,6 +27,8 @@ export default function QrCodes(props: Props) {
   return <ScopedQrCodes key={props.base} {...props} />;
 }
 function ScopedQrCodes({ base, tables, demo, allowTables = true }: Props) {
+  const sheet = useRef<HTMLDivElement>(null);
+  const [printError, setPrintError] = useState("");
   const [codes, setCodes] = useState<any[]>([]),
     [kind, setKind] = useState("branch"),
     [tableId, setTableId] = useState(""),
@@ -179,41 +186,68 @@ function ScopedQrCodes({ base, tables, demo, allowTables = true }: Props) {
           <p>Create a code below when its destination is ready.</p>
         </div>
       ) : (
-        <div className="mw-qr-code-grid">
-          {visible.map((code) => {
-            const title =
-                code.kind === "organization"
-                  ? "Organization menu"
-                  : code.kind === "table"
-                    ? knownTables.find((table) => table.id === code.tableId)
-                        ?.name || "Table menu"
-                    : "Branch menu",
-              image = `/api/mera/v1${base}/qr-codes/${encodeURIComponent(code.id)}/image`;
-            return (
-              <article className="mw-qr-code" key={code.id}>
-                <h3>{title}</h3>
-                <img
-                  width="180"
-                  height="180"
-                  alt={`${code.kind} menu QR code`}
-                  src={image + ".png"}
-                />
-                <a href={code.url} target="_blank" rel="noreferrer">
-                  Open menu destination
-                </a>
-                <p className="mw-qr-destination">{code.url}</p>
-                <div className="mw-actions">
-                  <a download href={image + ".png"}>
-                    Export PNG
+        <>
+          {!addressBlocked && !demo && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                const images = Array.from(
+                  sheet.current?.querySelectorAll("img") || [],
+                );
+                if (
+                  !images.length ||
+                  images.some((i) => !i.complete || !i.naturalWidth)
+                ) {
+                  setPrintError(
+                    "Wait for every code to load. Refresh menu codes if an image is missing.",
+                  );
+                  return;
+                }
+                setPrintError("");
+                window.print();
+              }}
+            >
+              Print active codes ({visible.length})
+            </button>
+          )}
+          {printError && <p role="alert">{printError}</p>}
+          <div ref={sheet} className="mw-qr-code-grid">
+            {visible.map((code) => {
+              const title =
+                  code.kind === "organization"
+                    ? "Organization menu"
+                    : code.kind === "table"
+                      ? knownTables.find((table) => table.id === code.tableId)
+                          ?.name || "Table menu"
+                      : "Branch menu",
+                image = `/api/mera/v1${base}/qr-codes/${encodeURIComponent(code.id)}/image`;
+              return (
+                <article className="mw-qr-code" key={code.id}>
+                  <h3>{title}</h3>
+                  <img
+                    width="180"
+                    height="180"
+                    alt={`${code.kind} menu QR code`}
+                    src={image + ".png"}
+                  />
+                  <a href={code.url} target="_blank" rel="noreferrer">
+                    Open menu destination
                   </a>
-                  <a download href={image + ".svg"}>
-                    Export SVG
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                  <p className="mw-qr-destination">{code.url}</p>
+                  <div className="mw-actions">
+                    <a download href={image + ".png"}>
+                      Export PNG
+                    </a>
+                    <a download href={image + ".svg"}>
+                      Export SVG
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
       )}
       <section className="mw-qr-create" aria-label="Create a menu code">
         <h3>Create a menu code</h3>
@@ -261,9 +295,7 @@ function ScopedQrCodes({ base, tables, demo, allowTables = true }: Props) {
                   Organization · choose a branch
                 </option>
                 <option value="branch">This branch</option>
-                {allowTables && (
-                  <option value="table">A specific table</option>
-                )}
+                {allowTables && <option value="table">A specific table</option>}
               </ChoiceField>
               {kind === "table" && (
                 <ChoiceField

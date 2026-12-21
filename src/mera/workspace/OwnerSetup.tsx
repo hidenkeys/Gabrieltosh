@@ -95,6 +95,8 @@ type Write = {
   index?: number;
 };
 function GuidedSetup({
+  actorName,
+  permissions,
   organization,
   branches = [],
   branch,
@@ -107,6 +109,8 @@ function GuidedSetup({
   products,
 }: Props & { onClose: () => void }) {
   const [logo, setLogo] = useState<string>(organization.branding?.logo || "");
+  const [uploading, setUploading] = useState(false);
+  const [childBusy, setChildBusy] = useState(false);
   const [logoBusy, setLogoBusy] = useState(false);
   const orgBase = `/organizations/${organization.id}`,
     base = `${orgBase}/branches/${branch.id}`;
@@ -120,6 +124,7 @@ function GuidedSetup({
     recovery = { writes: [], target: -1 };
   }
   const snapshot = recovery?.snapshot;
+  const navigationLocked = uploading || childBusy || logoBusy;
   const [branding, setBranding] = useState<any>(() => {
     const b = organization.branding || {};
     return (
@@ -332,7 +337,7 @@ function GuidedSetup({
     return { path, body, kind, index, method };
   }
   async function move(target: number, forward = true) {
-    if (disabled || flight.current) return;
+    if (disabled || navigationLocked || flight.current) return;
     if (
       !pending &&
       forward &&
@@ -582,11 +587,14 @@ function GuidedSetup({
     >
       <header className="mera-owner-header">
         <MeraBrand />
-        <span>{organization.name} · Owner setup</span>
+        <div>
+          <strong>{organization.name} · Owner setup</strong>
+          <small>Signed in as {actorName}</small>
+        </div>
         <button
           type="button"
           className="secondary"
-          disabled={busy || !!pending}
+          disabled={busy || navigationLocked || !!pending}
           onClick={onClose}
         >
           All settings
@@ -599,7 +607,9 @@ function GuidedSetup({
               <button
                 type="button"
                 aria-current={step === i ? "step" : undefined}
-                disabled={disabled || busy || !!pending || i > step}
+                disabled={
+                  disabled || busy || navigationLocked || !!pending || i >= step
+                }
                 onClick={() => void move(canonicalSteps[i], false)}
               >
                 {title}
@@ -609,7 +619,12 @@ function GuidedSetup({
         </ol>
       </nav>
       <main className="mera-setup-main">
-        <progress className="mera-guide-meter" aria-label="Setup step" value={step + 1} max={steps.length} />
+        <progress
+          className="mera-guide-meter"
+          aria-label="Setup step"
+          value={step + 1}
+          max={steps.length}
+        />
         <p>
           Step {step + 1} of {steps.length}
         </p>
@@ -617,11 +632,15 @@ function GuidedSetup({
           {steps[step]}
         </h2>
         <p className="mera-guide-purpose" key={step}>
-          {["Choose how you serve guests and when you’re open.",
-          "Start with one item guests can order. You can expand your menu later.",
-          "Choose the payments your team can record at each location.",
-          "Preview your colours and logo on the guest menu.",
-          "Check the menu, prepare your QR codes and review any remaining launch requirements."][step]}
+          {
+            [
+              "Choose how you serve guests and when you’re open.",
+              "Start with one item guests can order. You can expand your menu later.",
+              "Choose the payments your team can record at each location.",
+              "Preview your colours and logo on the guest menu.",
+              "Check the menu, prepare your QR codes and review any remaining launch requirements.",
+            ][step]
+          }
         </p>
         {error && (
           <div role="alert">
@@ -724,6 +743,7 @@ function GuidedSetup({
                       </span>
                     )}
                     <MediaUpload
+                      onBusy={setUploading}
                       compact
                       label={logo ? "Change logo" : "Upload logo"}
                       endpoint={`/api/mera/v1${orgBase}/assets`}
@@ -742,6 +762,10 @@ function GuidedSetup({
                               accent: b.accent || "#83ddf7",
                               description: b.description || "",
                               font: b.font || "system",
+                              background: b.background,
+                              surface: b.surface,
+                              text: b.text,
+                              palettePreset: b.palettePreset,
                               logo: asset.url,
                               ...(b.coverImage
                                 ? { coverImage: b.coverImage }
@@ -877,12 +901,51 @@ function GuidedSetup({
                 className="mera-onboarding-brand"
               >
                 <div>
+                  <label>
+                    Menu introduction (optional)
+                    <textarea
+                      maxLength={500}
+                      value={branding.description || ""}
+                      onChange={(e) =>
+                        setBranding({
+                          ...branding,
+                          description: e.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                  <MediaUpload
+                    compact
+                    onBusy={setUploading}
+                    label={
+                      branding.coverImage
+                        ? "Change cover photo"
+                        : "Upload cover photo"
+                    }
+                    endpoint={`/api/mera/v1${orgBase}/assets`}
+                    onUploaded={(asset) =>
+                      setBranding((b: any) => ({ ...b, coverImage: asset.url }))
+                    }
+                  />
+                  {branding.coverImage && (
+                    <button
+                      type="button"
+                      disabled={uploading}
+                      onClick={() =>
+                        setBranding({ ...branding, coverImage: "" })
+                      }
+                    >
+                      Remove cover photo
+                    </button>
+                  )}
                   <BrandPaletteFields
                     branding={branding}
                     onChange={setBranding}
                   />
                 </div>
                 <GuestMenuPreview
+                  itemBase={base}
+                  items={items}
                   organization={{ ...organization, currency }}
                   branding={{ ...branding, logo }}
                 />
@@ -892,6 +955,7 @@ function GuidedSetup({
         </form>
         {canonical === 8 && (
           <OnboardingMenu
+            onBusy={setChildBusy}
             base={base}
             currency={currency}
             save={save}
@@ -929,8 +993,10 @@ function GuidedSetup({
         )}
         {canonical === 6 && (
           <OnboardingLaunch
+            onBusy={setChildBusy}
+            canInvite={permissions?.includes("members.manage")}
             base={base}
-            organization={organization}
+            organization={{ ...organization, currency }}
             branding={{ ...branding, logo }}
             items={items}
             capabilities={capabilities}
@@ -953,7 +1019,9 @@ function GuidedSetup({
           <button
             type="button"
             className="secondary"
-            disabled={step === 0 || busy || !!pending || disabled}
+            disabled={
+              step === 0 || busy || navigationLocked || !!pending || disabled
+            }
             onClick={() => void move(canonicalSteps[step - 1], false)}
           >
             Back
@@ -962,7 +1030,7 @@ function GuidedSetup({
             <button
               type="button"
               className="primary"
-              disabled={busy || !!pending || disabled}
+              disabled={busy || navigationLocked || !!pending || disabled}
               onClick={() => void move(canonicalSteps[step + 1])}
             >
               {busy ? "Saving…" : "Continue"}
@@ -970,7 +1038,7 @@ function GuidedSetup({
           )}
         </footer>
         <p className="mera-owner-note">
-          Visiting a step does not mark it complete.
+          Continue saves this step. You can return to setup from Settings.
         </p>
       </main>
     </section>

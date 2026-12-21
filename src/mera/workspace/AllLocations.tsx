@@ -1,3 +1,4 @@
+import TradingTrend from "./TradingTrend";
 import { formatMoney } from "../../../shared/mera-money.js";
 import { useVenueWrite } from "./StockTransfers";
 import { useEffect, useRef, useState } from "react";
@@ -142,6 +143,7 @@ export default function AllLocations({
                 </div>
               ))}
           </dl>
+          <TradingTrend key={query} branches={data.branches}/>
           <h3>Payment mix</h3>
           {paymentMix.length ? (
             <ul>

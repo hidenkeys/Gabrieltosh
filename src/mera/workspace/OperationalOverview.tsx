@@ -1,5 +1,5 @@
 import { useMoney } from "../ui/Currency";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   serviceState,
   overviewTime,
@@ -56,6 +56,7 @@ export default function OperationalOverview({
       : value === null
         ? "Not available"
         : "Unavailable";
+  const [stage, setStage] = useState("");
   const dateReports = useRef<HTMLDetailsElement>(null);
   const report =
       data.report &&
@@ -218,7 +219,14 @@ export default function OperationalOverview({
           {available && (
             <div className="mw-flow">
               {flow.map((status) => (
-                <div key={status}>
+                <button
+                  type="button"
+                  key={status}
+                  className="mera-stage"
+                  disabled={uncertain}
+                  aria-pressed={stage === status}
+                  onClick={() => setStage(stage === status ? "" : status)}
+                >
                   <strong>
                     {uncertain
                       ? "Unavailable"
@@ -229,8 +237,32 @@ export default function OperationalOverview({
                       ? "New"
                       : status[0].toUpperCase() + status.slice(1)}
                   </span>
-                </div>
+                </button>
               ))}
+            </div>
+          )}
+          {available && !uncertain && stage && (
+            <div className="mera-stage-list">
+              <p role="status">
+                {active.filter((o) => o.status === stage).length}{" "}
+                {stage === "submitted" ? "new" : stage} orders
+              </p>
+              {active
+                .filter((o) => o.status === stage)
+                .map((o) => (
+                  <button
+                    type="button"
+                    key={o.id}
+                    onClick={() =>
+                      onReviewOrders && o.reference
+                        ? onReviewOrders(o.reference, "active")
+                        : onNavigate("orders")
+                    }
+                  >
+                    {o.reference || "Review order"}{" "}
+                    {o.tableName && " · " + o.tableName} →
+                  </button>
+                ))}
             </div>
           )}
           {available && expired.length > 0 && (

@@ -1,3 +1,4 @@
+import PasswordGuide from "./ui/PasswordGuide";
 import ProviderSignup from "./ProviderSignup";
 import { GoogleSignIn } from "./ui/GoogleSignIn";
 import { MeraBrand } from "./ui/MeraBrand";
@@ -468,6 +469,7 @@ export default function Signup() {
                         )}
                       </button>
                     </div>
+                    <PasswordGuide value={password} />
                     <p id="password-help">
                       Use at least 12 characters and a password unique to this
                       demonstration.

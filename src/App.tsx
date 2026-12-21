@@ -1,10 +1,11 @@
 import { store } from "./brand";
 import { ProductImage } from "./ProductImage";
 import { CustomerMenu } from "./CustomerMenu";
-import OrganizationWorkspace from "./mera/workspace/OrganizationWorkspace";
+
 import MeraSignIn from "./mera/MeraSignIn";
 import { MeraBrand } from "./mera/ui/MeraBrand";
 import React, { useEffect, useState, useCallback } from "react";
+const OrganizationWorkspace = React.lazy(() => import("./mera/workspace/WorkspaceEntry"));
 import {
   LayoutGrid,
   ClipboardList,

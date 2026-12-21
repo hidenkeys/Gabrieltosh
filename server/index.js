@@ -1,3 +1,4 @@
+import { staticAssets } from "./mera/static-assets.js";
 import { readFileSync } from "node:fs";
 import https from "node:https";
 import { existsSync } from "node:fs";
@@ -24,6 +25,7 @@ const app = createApp();
 if (existsSync("dist/index.html")) {
   const indexTemplate = readFileSync("dist/index.html", "utf8");
   // index:false so "/" reaches the handler below and gets its server-rendered head.
+  app.use(staticAssets("dist"));
   app.use(express.static("dist", { index: false }));
   app.get("/{*path}", async (req, res, next) => {
     if (req.path.startsWith("/api/"))

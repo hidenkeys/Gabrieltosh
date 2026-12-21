@@ -190,15 +190,8 @@ export default function CreateOrganization({
       <div className="mera-create-story">
         <MeraBrand />
 
-        <h2>
-          Your business.
-          <br />
-          Your way of serving.
-        </h2>
-        <p>
-          Start with one organization and its first branch. You can shape the
-          menu, service and team next.
-        </p>
+        <h1>Set up your first location</h1>
+        <p>Choose the name guests will see and the address they’ll use to open your menu. You can add more locations later.</p>
         <div>
           <Store size={25} aria-hidden="true" />
           <strong>{name || "Your organization"}</strong>

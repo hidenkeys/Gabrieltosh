@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { brandingStyle } from "../branding";
 import { formatMoney } from "../../../shared/mera-money.js";
 type Props = {
@@ -6,6 +7,7 @@ type Props = {
   slug?: string;
   rootDomain?: string | null;
   publicAddress?: string | null;
+  itemBase?: string;
   items?: any[];
 };
 export default function GuestMenuPreview({
@@ -14,18 +16,22 @@ export default function GuestMenuPreview({
   slug = organization.slug,
   rootDomain = organization.rootDomain,
   publicAddress = organization.publicAddress,
+  itemBase,
   items,
 }: Props) {
-  const previewAsset = (url: string) => organization.id
-    ? url.replace("/api/mera/v1/public/assets/", `/api/mera/v1/organizations/${organization.id}/assets/`)
-    : url;
-  const menu = items?.length
-    ? items.slice(0, 3)
-    : [
-        { name: "House special", price: 450000 },
-        { name: "Garden bowl", price: 320000 },
-        { name: "Fresh lemonade", price: 150000 },
-      ];
+  const previewAsset = (url: string) =>
+    organization.id
+      ? url.replace(
+          "/api/mera/v1/public/assets/",
+          `/api/mera/v1/organizations/${organization.id}/assets/`,
+        )
+      : url;
+  const [category, setCategory] = useState("");
+  const menu = items || [];
+  const categories = [
+    ...new Set<string>(menu.map((i) => i.category).filter(Boolean)),
+  ];
+  const selected = categories.includes(category) ? category : "";
   return (
     <section
       className="mera-customer mera-guest-preview"
@@ -38,47 +44,81 @@ export default function GuestMenuPreview({
           : publicAddress || "Your menu address"}
       </div>
       {branding.coverImage && (
-        <img className="mgp-cover" src={previewAsset(branding.coverImage)} alt="" />
+        <img
+          className="mgp-cover"
+          src={previewAsset(branding.coverImage)}
+          alt=""
+        />
       )}
       <header className="mc-hero">
         {branding.logo && (
           <img className="mgp-logo" src={previewAsset(branding.logo)} alt="" />
         )}
         <h2>{organization.name || "Your restaurant"}</h2>
-        <p>{branding.description || "Fresh favourites, made for you."}</p>
+        {branding.description && <p>{branding.description}</p>}
       </header>
-      <nav className="mc-categories" aria-label="Preview categories">
-        <button type="button" aria-pressed="true">
-          Popular
-        </button>
-        <button type="button" aria-pressed="false">
-          Drinks
-        </button>
-      </nav>
-      <div className="mgp-items">
-        {menu.map((item, i) => (
-          <article className="mc-product" key={item.id || i}>
-            <div>
-              <h3>{item.name}</h3>
-              <span className="mc-price">
-                {formatMoney(
-                  Number(item.price ?? item.basePrice ?? item.priceAmount ?? 0),
-                  organization.currency || "NGN",
-                )}
-              </span>
-            </div>
+      <p>Menu preview · Orders are disabled</p>
+      {!menu.length && <p>Saved items will appear here.</p>}
+      {!!categories.length && (
+        <nav className="mc-categories" aria-label="Preview categories">
+          {["", ...categories].map((c) => (
             <button
-              className="mc-primary"
               type="button"
-              aria-label={`Preview add ${item.name}`}
+              key={c}
+              aria-pressed={selected === c}
+              onClick={() => setCategory(c)}
             >
-              +
+              {c || "All items"}
             </button>
-          </article>
-        ))}
-      </div>
-      <div className="mgp-cart">
-        1 item <strong>View basket</strong>
+          ))}
+        </nav>
+      )}
+      <div className="mgp-items">
+        {menu
+          .filter((item) => !selected || item.category === selected)
+          .map((item, i) => (
+            <article className="mc-product" key={item.id || i}>
+              {item.image && (
+                <img
+                  alt=""
+                  loading="lazy"
+                  src={
+                    itemBase
+                      ? item.image.replace(
+                          "/api/mera/v1/public/assets/",
+                          "/api/mera/v1" + itemBase + "/assets/",
+                        )
+                      : previewAsset(item.image)
+                  }
+                />
+              )}
+              <div>
+                <h3>{item.name}</h3>
+                {item.description && <p>{item.description}</p>}
+                {item.available === false && <p>Sold out</p>}
+                {item.variants?.length ? (
+                  item.variants.map((v: any) => (
+                    <p key={v.id}>
+                      {v.name} ·{" "}
+                      {formatMoney(v.price, organization.currency || "NGN")}
+                    </p>
+                  ))
+                ) : (
+                  <span className="mc-price">
+                    {formatMoney(
+                      Number(
+                        item.price ?? item.basePrice ?? item.priceAmount ?? 0,
+                      ),
+                      organization.currency || "NGN",
+                    )}
+                  </span>
+                )}
+                {item.allergens?.length > 0 && (
+                  <p>Allergens: {item.allergens.join(", ")}</p>
+                )}
+              </div>
+            </article>
+          ))}
       </div>
     </section>
   );

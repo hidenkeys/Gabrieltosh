@@ -193,3 +193,13 @@ test("homepage order illustration routes station tickets, waits for both station
   );
   assert.equal(writes, 0);
 });
+
+test("table tent links to the actual sample menu and includes a QR matrix",()=>{
+ window.history.replaceState(null,"","/mera/qr");
+ try {
+ render(<Marketing/>);
+ const card=screen.getByRole("link",{name:/Scan or tap to see the menu/});
+ assert.equal(card.getAttribute("href"),screen.getByRole("link",{name:/Bing Chun test menu/}).getAttribute("href"));
+ assert.ok((card.querySelector("svg path")?.getAttribute("d")?.length || 0)>500);
+ }finally{cleanup()}
+});

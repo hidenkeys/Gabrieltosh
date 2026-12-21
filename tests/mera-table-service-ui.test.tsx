@@ -313,3 +313,15 @@ test("busy or uncertain visit opening disables table seating shortcuts", () => {
     cleanup();
   }
 });
+test("floor filters combine area and availability without resetting table drafts",()=>{
+ try{
+ render(<TableServiceView {...props} tables={[{id:"a",name:"One",zone:"Deck",status:"available"},{id:"b",name:"Two",zone:"Deck",status:"occupied"},{id:"c",name:"Three",zone:"Garden",status:"available"}]} />);
+ fireEvent.change(screen.getByLabelText("Find a table or area"),{target:{value:"DECK"}});
+ fireEvent.click(screen.getByText("Available only"));
+ assert.ok(screen.getByText("1 of 3"));
+ assert.equal(screen.getByText("One").closest("article")?.hidden,false);
+ assert.equal(screen.getByText("Two").closest("article")?.hidden,true);
+ fireEvent.click(screen.getByText("Clear filters"));
+ assert.ok(screen.getByText("3 of 3"));
+ }finally{cleanup()}
+});

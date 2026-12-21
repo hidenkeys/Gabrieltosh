@@ -674,3 +674,18 @@ test('reservation capacity controls and wizard step stay hidden while the capabi
   assert.equal(screen.queryByLabelText('Accept reservations'),null);
   assert.ok(screen.getByRole('button',{name:'5. Review'}),'wizard skips capability-off step');
 }finally{cleanup();}});
+
+test("unpaid orders follow the branch policy and route cashiers to review without recording money",()=>{
+ let reviews=0;
+ const props={order:{status:"accepted",total:1000,effectivePaid:500},disabled:false,advance:async()=>assert.fail("must not advance"),reviewPayment:()=>reviews++};
+ try{
+ const view=render(<PrimaryAction {...props} payLater={false}/>);
+ assert.equal(screen.queryByText("Start preparing"),null);
+ fireEvent.click(screen.getByText("Review payment"));
+ assert.equal(reviews,1);
+ view.rerender(<PrimaryAction {...props} payLater/>);
+ assert.ok(screen.getByText("Start preparing"));
+ view.rerender(<PrimaryAction {...props} payLater={false} order={{...props.order,effectivePaid:1000}}/>);
+ assert.ok(screen.getByText("Start preparing"));
+ }finally{cleanup()}
+});

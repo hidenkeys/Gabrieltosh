@@ -147,6 +147,7 @@ export default function CustomerExperience({
   const [hasGuest, setHasGuest] = useState(false);
   const [menu, setMenu] = useState<any>(null),
     [error, setError] = useState(""),
+    [diet, setDiet] = useState(""),
     [search, setSearch] = useState(""),
     [category, setCategory] = useState("All"),
     [tab, setTab] = useState("menu"),
@@ -688,12 +689,15 @@ export default function CustomerExperience({
   const categoryRank = new Map(
     publishedCategories.map((c: any) => [c.id, c.sortOrder ?? 0]),
   );
+  const diets = [...new Set(products.flatMap(p=>p.dietary || []))].filter(Boolean).sort();
+  const selectedDiet = diets.includes(diet) ? diet : "";
   const visibleProducts = products
+    .filter(p=>!selectedDiet || p.dietary?.includes(selectedDiet))
     .filter(
       (product) =>
         `${product.name} ${product.description} ${product.category} ${categories.find(c => c.key === "id:" + product.categoryId)?.label || ""}`
           .toLowerCase()
-          .includes(search.toLowerCase()),
+          .includes(search.trim().toLowerCase()),
     )
     .sort(
       (a: any, b: any) =>
@@ -1787,10 +1791,7 @@ export default function CustomerExperience({
         <section className="mc-hero" aria-labelledby="mc-menu-title">
           <div>
             <h1 id="mc-menu-title">Menu</h1>
-            <p>
-              {menu?.organization?.branding?.description ||
-                "Choose your favourites and make them your own."}
-            </p>
+            {menu?.organization?.branding?.description && <p>{menu.organization.branding.description}</p>}
             {menu?.branch?.settings?.address && (
               <p className="mc-note mc-address">
                 {menu.branch.settings.address}
@@ -1934,6 +1935,13 @@ export default function CustomerExperience({
                     />
               )}
               {menu.orderingAvailable && fulfillment === "table_service" && !scannedTable && !visit && <p className="mc-checkout-hint">Use Join a table to order to your table.</p>}
+              {!!diets.length && <div className="mera-tools mc-diet-filter">
+                <label><span className="mc-diet-label">Dietary preference</span><select value={selectedDiet} onChange={e=>{setDiet(e.target.value);setCategory("All")}}>
+                  <option value="">All dietary preferences</option>{diets.map(d=><option key={d}>{d}</option>)}
+                </select></label>
+                <span role="status">{visibleProducts.length} {visibleProducts.length===1?"item":"items"}</span>
+                {selectedDiet && <small>Based on the venue’s labels. Ask staff about allergies before ordering.</small>}
+              </div>}
               <Chips
                 className="mc-category-chips"
                 label="Menu categories"
@@ -1947,7 +1955,7 @@ export default function CustomerExperience({
                     });
                   target?.scrollIntoView?.({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
                 }}
-                options={categories.map((c) => ({
+                options={categories.filter(c=>c.key==="All" || (!search && !selectedDiet) || visibleProducts.some(p=>matchesCategory(p,c.key,publishedCategories))).map((c) => ({
                   value: c.key,
                   label: c.label,
                 }))}
@@ -2025,6 +2033,7 @@ export default function CustomerExperience({
                       className="mc-secondary"
                       onClick={() => {
                         setSearch("");
+                        setDiet("");
                         setCategory("All");
                         searchRef.current?.focus();
                       }}

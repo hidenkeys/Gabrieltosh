@@ -423,7 +423,7 @@
 .mera-create-story > p:first-of-type {
   margin-top: 40px;
 }
-.mera-create-story > h2 {
+.mera-create-story > h1 {
   font: 700 38px/1.1 var(--mera-sans);
   letter-spacing: 0;
   margin: 16px 0;
@@ -540,7 +540,7 @@
   .mera-create-story > p:first-of-type {
     margin-top: 20px;
   }
-  .mera-create-story > h2 {
+  .mera-create-story > h1 {
     font-size: 30px;
   }
 }

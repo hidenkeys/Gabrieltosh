@@ -10,9 +10,13 @@ export default function OrderPrimaryAction({
   order,
   disabled,
   advance,
+  payLater,
+  reviewPayment,
 }: {
   order: any;
   disabled: boolean;
+  payLater?: boolean;
+  reviewPayment?: () => void;
   advance: (status: string) => Promise<any>;
 }) {
   const [status, setStatus] = useState(order.status);
@@ -24,6 +28,32 @@ export default function OrderPrimaryAction({
   }, [order.status, order.version]);
   const next = steps[status];
   if (!next) return null;
+  const waiting =
+    status === "collected"
+      ? order.outstandingBalance > 0
+      : payLater === false &&
+        status !== "submitted" &&
+        order.effectivePaid < order.total;
+  if (!busy && waiting)
+    return (
+      <div className="mw-primary-progress">
+        <p role="status">
+          {status === "collected"
+            ? "Settle the outstanding balance to complete this order."
+            : "Awaiting payment confirmation"}
+        </p>
+        {reviewPayment && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={disabled}
+            onClick={reviewPayment}
+          >
+            Review payment
+          </button>
+        )}
+      </div>
+    );
   return (
     <div className="mw-primary-progress">
       <button

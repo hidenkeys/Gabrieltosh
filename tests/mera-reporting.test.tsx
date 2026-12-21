@@ -374,3 +374,28 @@ test("trading-day presets change only the reviewed input and never invent a rang
   assert.equal(paths.length, 1);
   assert.ok(paths[0].endsWith("date=" + chosen));
 });
+
+test("ranking switches from units to item value without reordering the report",async()=>{
+ const {default:Ranking}=await import("../src/mera/ui/ProductRanking");
+ const rows=[{name:"Tea",quantity:5,value:500},{name:"Dinner",quantity:1,value:2000}];
+ try {
+ const view=render(<Ranking rows={rows} format={String}/>);
+ assert.equal(view.container.querySelector("li span")?.textContent,"Tea");
+ fireEvent.click(screen.getByText("Item value"));
+ assert.equal(view.container.querySelector("li span")?.textContent,"Dinner");
+ assert.equal(rows[0].name,"Tea");
+ }finally{cleanup()}
+});
+
+test("daily comparison respects negative sales and changes metric and date",async()=>{
+ const {default:Trend}=await import("../src/mera/workspace/TradingTrend");
+ render(<Trend branches={[{id:"a",name:"Deck",currency:"NGN",series:[
+ {date:"2026-12-01",netSales:2000,grossSales:2000,orders:3,refunds:0},
+ {date:"2026-12-02",netSales:-100,grossSales:100,orders:1,refunds:200}
+ ]}]} />);
+ assert.match(screen.getByRole("status").textContent!,/21.00 less/);
+ fireEvent.change(screen.getByLabelText("Measure"),{target:{value:"orders"}});
+ assert.match(screen.getByRole("status").textContent!,/2 less/);
+ fireEvent.keyDown(screen.getByRole("button",{pressed:true}),{key:"ArrowLeft"});
+ assert.equal((screen.getByLabelText("Inspect trading day") as HTMLSelectElement).value,"0");
+});

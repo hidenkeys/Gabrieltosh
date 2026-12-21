@@ -170,6 +170,12 @@ test("overview uses each cutoff, excludes stock-room sales and preserves unknown
     to: "2026-11-24",
   });
   assert.equal(today.totals.revenue, 1000);
+  for (const branch of today.branches) {
+    assert.equal(branch.series.length,1);
+    assert.equal(branch.series[0].date,"2026-11-24");
+    assert.equal(branch.series[0].netSales,branch.revenue);
+    assert.equal(branch.series[0].orders,branch.orders);
+  }
   assert.equal(today.totals.orders, 1);
   assert.equal(today.totals.roomCharges, 1000);
   assert.equal(today.branches.length, 2);

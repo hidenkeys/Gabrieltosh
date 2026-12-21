@@ -87,7 +87,9 @@ function ScopedTickets({
     [toolError, setToolError] = useState(""),
     [clockTick, setClockTick] = useState(0);
   const [chime, setChime] = useSoundPreference();
-  const [optimisticStatus,setOptimisticStatus] = useState<Record<string,string>>({});
+  const [optimisticStatus, setOptimisticStatus] = useState<
+    Record<string, string>
+  >({});
   const active = useRef(true),
     flight = useRef(false),
     pendingRef = useRef<Intent | null>(null),
@@ -166,6 +168,17 @@ function ScopedTickets({
   const stationTickets = permitted.filter(
     (ticket) => !station || ticket.station === station,
   );
+  const [oldest, setOldest] = useState(false);
+  function received(ticket: any) {
+    const time = Date.parse(
+      ticket.createdAt ||
+        orders?.find((o) => o?.id === ticket.orderId)?.createdAt,
+    );
+    return Number.isFinite(time) ? time : Number.MAX_SAFE_INTEGER;
+  }
+  const ordered = oldest
+    ? [...permitted].sort((a, b) => received(a) - received(b))
+    : permitted;
   const rows = stationTickets.filter(
     (ticket) =>
       shown === "all" ||
@@ -227,7 +240,8 @@ function ScopedTickets({
     try {
       audio.current ||= new AudioContext();
       await audio.current.resume();
-      if (audio.current.state !== "running") throw new Error("Audio requires a gesture");
+      if (audio.current.state !== "running")
+        throw new Error("Audio requires a gesture");
       if (active.current) {
         setChime(true);
         setSoundUnlocked(true);
@@ -268,7 +282,11 @@ function ScopedTickets({
     setBusyTicket(intent.ticketId);
     setError("");
     setErrorTicket(intent.ticketId);
-    if (intent.body.status) setOptimisticStatus(old => ({...old,[intent.ticketId]:intent.body.status}));
+    if (intent.body.status)
+      setOptimisticStatus((old) => ({
+        ...old,
+        [intent.ticketId]: intent.body.status,
+      }));
     if (intent.itemKey && intent.quantity !== undefined)
       setOptimistic((old) => ({
         ...old,
@@ -430,7 +448,9 @@ function ScopedTickets({
             ) : (
               <BellOff size={16} aria-hidden="true" />
             )}{" "}
-            {chime && !soundUnlocked ? "Tap to enable sound" : `New ticket sound ${chime ? "on" : "off"}`}
+            {chime && !soundUnlocked
+              ? "Tap to enable sound"
+              : `New ticket sound ${chime ? "on" : "off"}`}
           </button>
           <button
             type="button"
@@ -502,6 +522,32 @@ function ScopedTickets({
           ]}
         />
       </div>
+      {valid && !loading && !loadError && stationTickets.length > 1 && (
+        <div className="mera-tools">
+          <button
+            type="button"
+            aria-pressed={oldest}
+            onClick={() => setOldest(!oldest)}
+          >
+            Oldest first
+          </button>
+          {Number.isFinite(now) &&
+            stationTickets.every(
+              (t) => received(t) !== Number.MAX_SAFE_INTEGER,
+            ) && (
+              <span role="status">
+                {
+                  stationTickets.filter(
+                    (t) =>
+                      ["queued", "preparing"].includes(t.status) &&
+                      now - received(t) >= 900000,
+                  ).length
+                }{" "}
+                waiting 15 min or more
+              </span>
+            )}
+        </div>
+      )}
       <div className="mw-preparation-phone-filter">
         <Chips
           label="Preparation status"
@@ -572,16 +618,22 @@ function ScopedTickets({
               </span>
             </div>
           ))}
-          {permitted.map((ticket) => {
+          {ordered.map((ticket) => {
             const shownStatus = optimisticStatus[ticket.id] || ticket.status;
             const order = orders?.find((row) => row?.id === ticket.orderId),
               closed = ["ready", "cancelled"].includes(ticket.status);
+            const needsPayment =
+              payLater === false &&
+              (Number.isSafeInteger(order?.effectivePaid) &&
+              Number.isSafeInteger(order?.total)
+                ? order.effectivePaid < order.total
+                : order?.paymentStatus !== "paid");
             const inactive =
               !order ||
               order.historicalReadOnly ||
               !["accepted", "preparing"].includes(order.status) ||
               order.holdExpired ||
-              (payLater === false && order.paymentStatus !== "paid");
+              needsPayment;
             const locked =
               disabled ||
               working ||
@@ -617,7 +669,7 @@ function ScopedTickets({
                     ? "Awaiting order acceptance"
                     : order?.holdExpired
                       ? "Review this order before preparing it."
-                      : payLater === false && order?.paymentStatus !== "paid"
+                      : needsPayment
                         ? "Awaiting payment confirmation"
                         : "This order is not in active preparation."
                   : undefined;
@@ -640,7 +692,9 @@ function ScopedTickets({
                     <h3>{order?.reference || "Order reference unavailable"}</h3>
                     {order?.displayName && <p>{order.displayName}</p>}
                     {order?.tableName && (
-                      <p className="mw-preparation-table">Serve at {order.tableName}</p>
+                      <p className="mw-preparation-table">
+                        Serve at {order.tableName}
+                      </p>
                     )}
                     {!order?.tableName && order?.fulfillment === "takeaway" && (
                       <p className="mw-preparation-table">Takeaway</p>
@@ -661,8 +715,7 @@ function ScopedTickets({
                     <span className="mw-preparation-status" aria-live="polite">
                       {shownStatus === "ready"
                         ? "Ready for service"
-                        : shownStatus[0].toUpperCase() +
-                          shownStatus.slice(1)}
+                        : shownStatus[0].toUpperCase() + shownStatus.slice(1)}
                     </span>
                   </div>
                 </header>

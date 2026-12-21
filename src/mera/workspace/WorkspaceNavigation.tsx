@@ -68,16 +68,8 @@ const groups = [
       "overview",
     ],
   ],
-  [
-    "Menu",
-    [
-      "menu",
-      "transfers",
-
-    ],
-  ],
+  ["Menu", ["menu", "transfers"]],
   ["Team", ["team"]],
-
 ] as const;
 const moreIds = [
   "care",
@@ -114,8 +106,15 @@ export default function WorkspaceNavigation({
   logo?: string;
   connectionState?: "unknown" | "connecting" | "connected" | "offline";
 }) {
-  sections = sections.filter(([id]) => billingEnabled || !["billing", "subscription", "invoices"].includes(id));
-  const [phone, setPhone] = useState(() => typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches);
+  sections = sections.filter(
+    ([id]) =>
+      billingEnabled || !["billing", "subscription", "invoices"].includes(id),
+  );
+  const [phone, setPhone] = useState(
+    () =>
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(max-width: 767px)").matches,
+  );
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(max-width: 767px)");
@@ -123,12 +122,47 @@ export default function WorkspaceNavigation({
     media.addEventListener("change", changed);
     return () => media.removeEventListener("change", changed);
   }, []);
-  const preferred = /owner|manager|admin/.test(role) ? ["overview", "orders", "menu"] : /kitchen|bar/.test(role) ? ["preparation", sections.some(s=>s[0]==="soldout") ? "soldout" : "menu"] : ["orders", "tables", "counter", "help"];
-  const phoneItems = preferred.flatMap(id => {
-    const item = sections.find(s => s[0] === id && !turnedOffSections.includes(id));
-    return item ? [[id, ({soldout: "Sold out", counter: "New order", preparation: "Tickets", menu: /kitchen|bar/.test(role) ? "Sold out" : "Menu", help: "Help requests", tables: "Tables", overview: "Overview"} as Record<string,string>)[id] || item[1]]] : [];
+  const preferred = /owner|manager|admin/.test(role)
+    ? ["overview", "orders", "menu"]
+    : /kitchen|bar/.test(role)
+      ? [
+          "preparation",
+          sections.some((s) => s[0] === "soldout") ? "soldout" : "menu",
+        ]
+      : ["orders", "tables", "counter", "help"];
+  const phoneItems = preferred.flatMap((id) => {
+    const item = sections.find(
+      (s) => s[0] === id && !turnedOffSections.includes(id),
+    );
+    return item
+      ? [
+          [
+            id,
+            (
+              {
+                soldout: "Sold out",
+                counter: "New order",
+                preparation: "Tickets",
+                menu: /kitchen|bar/.test(role) ? "Sold out" : "Menu",
+                help: "Help requests",
+                tables: "Tables",
+                overview: "Overview",
+              } as Record<string, string>
+            )[id] || item[1],
+          ],
+        ]
+      : [];
   });
   const extraMoreIds = [...moreIds, ...turnedOffSections];
+  const [query, setQuery] = useState("");
+
+  const destinations = sections.filter(
+    ([id, name]) =>
+      !turnedOffSections.includes(id) &&
+      (name + " " + id + (id === "counter" ? " point of sale" : ""))
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(() => extraMoreIds.includes(active));
   const moreToggle = useRef<HTMLButtonElement>(null);
@@ -141,6 +175,7 @@ export default function WorkspaceNavigation({
   const navigation = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const closeMenu = () => {
+    setQuery("");
     setOpen(false);
     (bottomMore.current || toggle.current)?.focus();
   };
@@ -215,10 +250,35 @@ export default function WorkspaceNavigation({
   };
   return (
     <>
-      {phone && <nav className="mw-bottom-nav" aria-label="Quick workspace pages">
-        {phoneItems.map(([id,label]) => <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => onSelect(id, {focusDestination:true})}>{label}</button>)}
-        <button ref={bottomMore} type="button" aria-current={!phoneItems.some(([id])=>id===active) ? "page" : undefined} aria-expanded={open} aria-controls="mw-operational-navigation" onClick={() => {setMoreOpen(true); setOpen(!open);}}>More</button>
-      </nav>}
+      {phone && (
+        <nav className="mw-bottom-nav" aria-label="Quick workspace pages">
+          {phoneItems.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={active === id ? "page" : undefined}
+              onClick={() => onSelect(id, { focusDestination: true })}
+            >
+              {label}
+            </button>
+          ))}
+          <button
+            ref={bottomMore}
+            type="button"
+            aria-current={
+              !phoneItems.some(([id]) => id === active) ? "page" : undefined
+            }
+            aria-expanded={open}
+            aria-controls="mw-operational-navigation"
+            onClick={() => {
+              setMoreOpen(true);
+              setOpen(!open);
+            }}
+          >
+            More
+          </button>
+        </nav>
+      )}
       <button
         type="button"
         ref={toggle}
@@ -252,11 +312,10 @@ export default function WorkspaceNavigation({
           }
           if (open && e.key === "Tab") {
             const controls = Array.from(
-              e.currentTarget.querySelectorAll<HTMLElement>(
-                "a,button:not(:disabled)",
-              ),
+              e.currentTarget.querySelectorAll<HTMLElement>("a,button,input"),
             ).filter(
               (el) =>
+                !el.matches(":disabled") &&
                 !el.closest("[hidden]") &&
                 (el.tabIndex >= 0 || el === document.activeElement),
             );
@@ -290,6 +349,52 @@ export default function WorkspaceNavigation({
           >
             <X size={18} />
           </button>
+        </div>
+        <div className="mera-jump">
+          <input
+            type="search"
+            placeholder="Find a page"
+            aria-label="Find a workspace page"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && query) {
+                e.stopPropagation();
+                setQuery("");
+              }
+              if (
+                e.key === "Enter" &&
+                query.trim() &&
+                destinations.length === 1
+              ) {
+                e.preventDefault();
+                setQuery("");
+                if (open) closeMenu();
+                onSelect(destinations[0][0], { focusDestination: true });
+              }
+            }}
+          />
+          {query.trim() && (
+            <div>
+              {destinations.length ? (
+                destinations.map(([id, name]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      if (open) closeMenu();
+                      onSelect(id, { focusDestination: true });
+                    }}
+                  >
+                    {id === "counter" ? "Point of sale" : name}
+                  </button>
+                ))
+              ) : (
+                <p role="status">No matching pages</p>
+              )}
+            </div>
+          )}
         </div>
         <div className="store-label">
           <span className="store-dot" />
@@ -343,38 +448,50 @@ export default function WorkspaceNavigation({
                 ids.filter((id) => !turnedOffSections.includes(id)),
               ),
             )}
-            {phone && onAsk && <button type="button" className="nav-item" onClick={()=>{closeMenu();onAsk();}}>Ask Mera</button>}
-            {phone && renderGroup("Settings", extraMoreIds)}
-          </div>
-          {!phone && extraMoreIds.some((id) =>
-            sections.some((section) => section[0] === id),
-          ) && (
-            <div className="mw-nav-more">
+            {phone && onAsk && (
               <button
-                ref={moreToggle}
                 type="button"
-                className="nav-item mw-more-toggle"
-                aria-expanded={moreOpen}
-                aria-controls="mw-more-workspace-pages"
+                className="nav-item"
                 onClick={() => {
-                  if (moreOpen) moreToggle.current?.focus();
-                  setMoreOpen(!moreOpen);
+                  closeMenu();
+                  onAsk();
                 }}
               >
-                <ChevronDown size={18} aria-hidden="true" />
-                More
+                Ask Mera
               </button>
-              <div
-                id="mw-more-workspace-pages"
-                role="tablist"
-                aria-label="More workspace pages"
-                aria-orientation="vertical"
-                hidden={!moreOpen}
-              >
-                {renderGroup("Settings", extraMoreIds)}
+            )}
+            {phone && renderGroup("Settings", extraMoreIds)}
+          </div>
+          {!phone &&
+            extraMoreIds.some((id) =>
+              sections.some((section) => section[0] === id),
+            ) && (
+              <div className="mw-nav-more">
+                <button
+                  ref={moreToggle}
+                  type="button"
+                  className="nav-item mw-more-toggle"
+                  aria-expanded={moreOpen}
+                  aria-controls="mw-more-workspace-pages"
+                  onClick={() => {
+                    if (moreOpen) moreToggle.current?.focus();
+                    setMoreOpen(!moreOpen);
+                  }}
+                >
+                  <ChevronDown size={18} aria-hidden="true" />
+                  More
+                </button>
+                <div
+                  id="mw-more-workspace-pages"
+                  role="tablist"
+                  aria-label="More workspace pages"
+                  aria-orientation="vertical"
+                  hidden={!moreOpen}
+                >
+                  {renderGroup("Settings", extraMoreIds)}
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
         <div className="mw-side-bottom">
           <span

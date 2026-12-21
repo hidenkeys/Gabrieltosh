@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import GuestMenuPreview from "./GuestMenuPreview";
 import { workspaceApi } from "./api";
 export default function OnboardingLaunch({
+  onBusy,
+  canInvite,
   base,
   organization,
   branding,
@@ -16,6 +18,8 @@ export default function OnboardingLaunch({
   onOpen,
   onFinished,
 }: {
+  canInvite?: boolean;
+  onBusy?: (busy: boolean) => void;
   base: string;
   organization: any;
   branding: any;
@@ -36,7 +40,15 @@ export default function OnboardingLaunch({
     [count, setCount] = useState(""),
     [tableStatus, setTableStatus] = useState(""),
     [creating, setCreating] = useState(false);
+  const [zone, setZone] = useState("Main floor"),
+    [seats, setSeats] = useState("2");
+  const validTable = !!zone.trim() && /^[1-9]\d?$|^100$/.test(seats);
   const validCount = /^[1-9]\d?$|^100$/.test(count);
+  useEffect(() => {
+    onBusy?.(busy);
+    return () => onBusy?.(false);
+  }, [onBusy, busy]);
+  const tableSetup = useRef<HTMLDetailsElement>(null);
   const flight = useRef(false);
   const key = `mera:onboarding-launch:v1:${base}`;
   async function check() {
@@ -126,7 +138,7 @@ export default function OnboardingLaunch({
     }
   }
   async function tables() {
-    if (flight.current || disabled || !validCount) return;
+    if (flight.current || disabled || !validCount || !validTable) return;
     flight.current = true;
     setBusy(true);
     setError("");
@@ -149,7 +161,7 @@ export default function OnboardingLaunch({
           (await save(
             base + "/tables",
             "POST",
-            { name, capacity: 2, zone: "Main floor", x: 0, y: 0 },
+            { name, capacity: Number(seats), zone: zone.trim(), x: 0, y: 0 },
             "Table created.",
           ));
         if (!table?.id) throw Error("Table creation could not be confirmed.");
@@ -182,6 +194,7 @@ export default function OnboardingLaunch({
     <section aria-label="Go live">
       {items.length ? (
         <GuestMenuPreview
+          itemBase={base}
           organization={organization}
           branding={branding}
           items={items}
@@ -192,30 +205,63 @@ export default function OnboardingLaunch({
       {error && <p role="alert">{error}</p>}
       {readiness?.checks
         ?.filter((c: any) => c.status !== "ready")
-        .map((c: any) => (
-          <div key={c.id}>
-            <p>
-              {c.label}: {c.detail}
-            </p>
-            <button
-              type="button"
-              onClick={() =>
-                c.fixTarget in readinessStep
-                  ? onFix(readinessStep[c.fixTarget])
-                  : openReadinessTarget(c.fixTarget || "business", onOpen)
-              }
-            >
-              Fix {c.label}
-            </button>
-          </div>
-        ))}
+        .map((c: any) =>
+          c.id === "menu" && items.some((i) => i.available !== false) ? (
+            <p key="menu">Go live will publish your saved menu.</p>
+          ) : (
+            <div key={c.id}>
+              <p>
+                {c.label}: {c.detail}
+              </p>
+              <button
+                type="button"
+                disabled={busy || disabled}
+                onClick={() => {
+                  if (c.id === "table_service" && tableSetup.current) {
+                    tableSetup.current.open = true;
+                    tableSetup.current.querySelector("input")?.focus();
+                    return;
+                  }
+                  c.fixTarget in readinessStep
+                    ? onFix(readinessStep[c.fixTarget])
+                    : openReadinessTarget(c.fixTarget || "business", onOpen);
+                }}
+              >
+                Fix {c.label}
+              </button>
+            </div>
+          ),
+        )}
       {capabilities.includes("table_service") && (
-        <details className="mera-table-batch">
+        <details ref={tableSetup} className="mera-table-batch">
           <summary>Create tables and QR codes</summary>
           <p id="batch-help">
-            Enter a total from 1 to 100. New tables seat two on the Main floor.
-            Existing table names and active codes are reused.
+            Enter a total from 1 to 100. Area and seats apply only to new
+            tables. Existing table names and active codes are reused.
           </p>
+          <label>
+            Dining area
+            <input
+              disabled={disabled || busy}
+              maxLength={80}
+              value={zone}
+              onChange={(e) => setZone(e.target.value)}
+            />
+          </label>
+          <label>
+            Seats per table
+            <input
+              inputMode="numeric"
+              disabled={disabled || busy}
+              value={seats}
+              onChange={(e) => setSeats(e.target.value)}
+            />
+          </label>
+          {!validTable && (
+            <p role="status">
+              Name the area and enter 1 to 100 seats per table.
+            </p>
+          )}
           <label>
             Number of tables
             <input
@@ -234,7 +280,7 @@ export default function OnboardingLaunch({
           </label>
           <button
             type="button"
-            disabled={disabled || busy || !validCount}
+            disabled={disabled || busy || !validCount || !validTable}
             onClick={tables}
           >
             Create tables and QRs
@@ -245,6 +291,24 @@ export default function OnboardingLaunch({
               : tableStatus}
           </p>
         </details>
+      )}
+      {!code && (
+        <section className="mera-review">
+          <h3>Before you open</h3>
+          <p>
+            Go live publishes your menu for guests. Check item prices and
+            confirm your team can see incoming orders before sharing the codes.
+          </p>
+          {canInvite && onOpen && (
+            <button
+              disabled={disabled || busy}
+              type="button"
+              onClick={() => onOpen("team")}
+            >
+              Invite staff and choose roles
+            </button>
+          )}
+        </section>
       )}
       {code ? (
         <div role="status">

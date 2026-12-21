@@ -1990,6 +1990,10 @@ test(
       assert.equal((await call("/organizations/"+foreignOrg.data.organizationId+"/policy","PATCH",{...unresolvedPolicyBody,trialDays:3651})).status,400);
       assert.equal((await call("/organizations/"+foreignOrg.data.organizationId+"/policy","PATCH",{...unresolvedPolicyBody,graceDays:366})).status,400);
       const currentVenueGuest=(await call(P+"/guest","GET",undefined,null,multiVenueCookies,{"X-Mera-Organization-Slug":"bing-chun"})).data;
+      // Start the independent feature-flag scenario with a fresh router, like
+      // reservation recovery below. Earlier scenarios consume the order quota.
+      app.use("/api/mera/flags-phase", createMeraRouter(db));
+      callBase = base.replace("/api/mera/v1", "/api/mera/flags-phase");
       const flagOrderIntent={requestKey:randomUUID(),menuVersion:freePublication.data.version,displayName:currentVenueGuest.displayName,items:[{productId:freeProduct.data.id,quantity:1,modifiers:[]}]};
       const flagContinuityOrder=await call(P+"/orders","POST",flagOrderIntent,null,multiVenueCookies,{"X-Mera-Organization-Slug":"bing-chun"});
       assert.equal(flagContinuityOrder.status,201,JSON.stringify(flagContinuityOrder.data));
@@ -2395,14 +2399,14 @@ test(
       const priorOnboarding=(await db.query("SELECT onboarding FROM mera_organizations WHERE id=$1",[org])).rows[0].onboarding;
       const securedOnboarding={...priorOnboarding,status:"published",verification:{state:"verified",verifiedAt:"2026-11-01T00:00:00Z",mode:"fixture_metadata"},reviewedPolicy:{version:"retained-fixture"},data:{...priorOnboarding.data,previousSection:"Keep this unrelated saved detail",businessName:"Before fixture save"}};
       await db.query("UPDATE mera_organizations SET onboarding=$1 WHERE id=$2",[JSON.stringify(securedOnboarding),org]);
-      const savedBusiness=await call("/organizations/"+org+"/onboarding","PATCH",{step:4,data:{businessName:"After fixture save",contact:"Contact fixture"}});
+      const savedBusiness=await call("/organizations/"+org+"/onboarding","PATCH",{step:4,data:{businessName:"After fixture save",contact:"venue@example.com"}});
       assert.equal(savedBusiness.status,200,JSON.stringify(savedBusiness.data));
       assert.equal(savedBusiness.data.onboarding.status,"published");assert.deepEqual(savedBusiness.data.onboarding.verification,securedOnboarding.verification);assert.deepEqual(savedBusiness.data.onboarding.reviewedPolicy,securedOnboarding.reviewedPolicy);
       assert.equal(savedBusiness.data.onboarding.data.previousSection,"Keep this unrelated saved detail");assert.equal(savedBusiness.data.onboarding.data.businessName,"After fixture save");
       assert.equal((await call("/organizations/"+org+"/onboarding","PATCH",{step:4,data:{},status:"draft",verification:"override"})).status,400);
       assert.equal((await call("/organizations/"+org+"/onboarding","PATCH",{step:4,data:{}},other)).status,403);
       await db.query("UPDATE mera_memberships SET permissions=$1 WHERE user_id=$2 AND organization_id=$3",[JSON.stringify(["menu.publish","organization.manage"]),publishingPeer,org]);
-      assert.equal((await call("/organizations/"+org+"/onboarding","PATCH",{step:4,data:{contact:"Unauthorized scoped overwrite"}},publishingPeer)).status,403);
+      assert.equal((await call("/organizations/"+org+"/onboarding","PATCH",{step:4,data:{contact:"other@example.com"}},publishingPeer)).status,403);
       const concurrentBusiness=await Promise.all([call("/organizations/"+org+"/onboarding","PATCH",{step:5,data:{concurrentOne:"retained"}}),call("/organizations/"+org+"/onboarding","PATCH",{step:6,data:{concurrentTwo:"retained"}})]);
       assert.deepEqual(concurrentBusiness.map(r=>r.status),[200,200]);
       const storedBusiness=(await db.query("SELECT onboarding FROM mera_organizations WHERE id=$1",[org])).rows[0].onboarding;

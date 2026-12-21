@@ -605,7 +605,7 @@ export default function BranchSettings({
               }
             />
           </label>
-          <GuestMenuPreview organization={{ ...organization, currency: branch.currency }} branding={branding} items={items} />
+          <GuestMenuPreview itemBase={base} organization={{ ...organization, currency: branch.currency }} branding={branding} items={items} />
           <div className="mw-wide">
             <button className="primary" disabled={disabled}>
               Save branding

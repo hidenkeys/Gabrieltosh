@@ -1,3 +1,4 @@
+import PasswordGuide from "./ui/PasswordGuide";
 import { useRef, useState } from "react";
 import { workspaceApi } from "./workspace/api";
 import { GoogleSignIn } from "./ui/GoogleSignIn";
@@ -448,9 +449,8 @@ export default function ProviderSignup({
         >
           {visible ? "Hide password" : "Show password"}
         </button>
-        <p>
-          Use at least 12 characters.
-        </p>
+        <PasswordGuide value={password} />
+        {!password && <p>Use at least 12 characters.</p>}
         <button type="submit" className="primary" disabled={busy}>
           Create owner account
         </button>

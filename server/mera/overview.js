@@ -82,6 +82,7 @@ export function buildOverview(
           threshold: p.lowStockThreshold ?? p.threshold ?? 5,
         });
     if (b.settings?.role === "stock_room") continue;
+    const series = [];
     let revenue = 0,
       orders = 0,
       refunds = 0;
@@ -91,6 +92,7 @@ export function buildOverview(
       day = new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10)
     ) {
       const daily = report(rows, b, day);
+      series.push({date:day,netSales:daily.netSales,grossSales:daily.grossSales,orders:daily.orders,refunds:daily.refunds});
       revenue += daily.netSales;
       orders += daily.orders;
       refunds += daily.refunds;
@@ -130,6 +132,7 @@ export function buildOverview(
       venueType: deriveVenueType(b.settings),
       capabilities: effectiveCapabilities(b.settings),
       range,
+      series,
       revenue,
       orders,
       averageOrder: orders ? Math.round(revenue / orders) : 0,

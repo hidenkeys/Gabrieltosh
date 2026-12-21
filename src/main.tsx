@@ -1,6 +1,3 @@
-import "./mera/workspace/ask-mera.css";
-import "./mera/workspace/multi-location.css";
-import "./mera/workspace/go-live-checklist.css";
 import React from "react";
 import { createRoot } from "react-dom/client";
 const App = React.lazy(() => import("./App"));
@@ -22,26 +19,8 @@ const Signup = React.lazy(() => import("./mera/Signup"));
 import "./mera/marketing/marketing.css";
 import "./mera/marketing/marketing-v2.css";
 import "./mera/customer/customer.css";
-import "./mera/workspace/workspace.css";
-import "./mera/workspace/management.css";
-import "./mera/workspace/setup.css";
-import "./mera/workspace/owner-setup.css";
-import "./mera/workspace/branch-admin.css";
-import "./mera/workspace/menu-management.css";
-import "./mera/workspace/publication.css";
-import "./mera/workspace/preparation.css";
-import "./mera/workspace/staff-management.css";
 import "./mera/customer/visit-summary.css";
-import "./mera/workspace/billing-management.css";
 import "./mera/ui/operational-primitives.css";
-import "./mera/workspace/support-cases.css";
-import "./mera/workspace/order-history.css";
-import "./mera/workspace/help-requests.css";
-import "./mera/workspace/live-orders.css";
-import "./mera/workspace/printing-qr.css";
-import "./mera/workspace/print-studio-v2.css";
-import "./mera/workspace/reservation-request.css";
-import "./mera/workspace/shift-operation.css";
 import "./mera/customer/help-requests.css";
 const Marketing = React.lazy(() => import("./mera/marketing/Marketing"));
 const LegalInformation = React.lazy(() =>
@@ -171,39 +150,22 @@ createRoot(document.getElementById("root")!).render(
 if ("serviceWorker" in navigator && window.isSecureContext)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 
-import "./mera/workspace/finance-records.css";
 
-import "./mera/workspace/finance-operations.css";
-import "./mera/workspace/management-utilities.css";
-import "./mera/workspace/customer-care.css";
 
-import "./mera/workspace/service-attention.css";
-import "./mera/workspace/waitlist.css";
 
 import "./mera/customer/customization-dialog.css";
 import "./mera/marketing/marketing-secondary.css";
 
-import "./mera/workspace/table-service.css";
-import "./mera/workspace/bills.css";
-import "./mera/workspace/visit-tools.css";
 
-import "./mera/workspace/responsibility.css";
 
-import "./mera/workspace/item-fulfillment.css";
 
 import "./mera/customer/checkout.css";
 import "./mera/customer/customer-v2.css";
 import "./mera/account-v2.css";
-import "./mera/workspace/workspace-v2.css";
 
-import "./mera/workspace/reporting.css";
 
-import "./mera/workspace/people.css";
 
-import "./mera/workspace/reservation-desk.css";
-import "./mera/workspace/shift-workspace.css";
 
 import "./mera/ui/inputs-v2.css";
-import "./mera/workspace/stock-inputs.css";
 
-import "./mera/workspace/settings-inputs.css";
+import "./mera/ui/service.css";

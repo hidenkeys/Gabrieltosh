@@ -63,11 +63,13 @@ export async function prepareImage(
 export default function MediaUpload({
   endpoint,
   onUploaded,
+  onBusy,
   disabled = false,
   compact = false,
   label = "Upload image",
 }: {
   endpoint: string;
+  onBusy?: (busy:boolean)=>void;
   onUploaded: (media: UploadedMedia) => void;
   disabled?: boolean;
   /** The caller shows the result itself: a styled button, no preview or publish note. */
@@ -93,6 +95,7 @@ export default function MediaUpload({
   async function upload(file: File) {
     const currentGeneration = generation.current;
     setBusy(true);
+    onBusy?.(true);
     setError("");
     try {
       if (
@@ -155,7 +158,7 @@ export default function MediaUpload({
           : (e as Error).message,
       );
     } finally {
-      if (generation.current === currentGeneration) setBusy(false);
+      if (generation.current === currentGeneration) {setBusy(false); onBusy?.(false)}
       if (generation.current === currentGeneration && input.current)
         input.current.value = "";
     }

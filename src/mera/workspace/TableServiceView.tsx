@@ -54,6 +54,17 @@ export default function TableServiceView({
   const knownTables = records(tables),
     knownVisits = records(visits),
     [view, setView] = useState("open");
+  const [query, setQuery] = useState(""),
+    [free, setFree] = useState(false);
+  const matches = knownTables?.filter(
+    (t) =>
+      (!free || t.status === "available") &&
+      [t.name, t.zone || "Main floor"].some((v) =>
+        String(v || "")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+      ),
+  );
   const open = knownVisits?.filter((visit) => visit.status === "open");
   const shown = knownVisits?.filter(
     (visit) => view === "all" || visit.status === view,
@@ -97,6 +108,40 @@ export default function TableServiceView({
               </p>
             )}
           </header>
+          {!!knownTables?.length && (
+            <div className="mera-tools">
+              <label>
+                Find a table or area
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Table number or area"
+                />
+              </label>
+              <button
+                type="button"
+                aria-pressed={free}
+                onClick={() => setFree(!free)}
+              >
+                Available only
+              </button>
+              <span role="status">
+                {matches?.length} of {knownTables.length}
+              </span>
+              {(query || free) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFree(false);
+                    setQuery("");
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          )}
           {!knownTables ? (
             <ReadState
               kind="unavailable"
@@ -108,12 +153,17 @@ export default function TableServiceView({
             </ReadState>
           ) : (
             <div className="mw-table-grid">
+              {!matches?.length && <p>No tables match these filters.</p>}
               {knownTables.map((table) => {
                 const parties = open?.filter((visit) =>
                   (visit.tableIds || [visit.tableId]).includes(table.id),
                 );
                 return (
-                  <article className="mw-table-card" key={table.id}>
+                  <article
+                    hidden={!matches?.includes(table)}
+                    className="mw-table-card"
+                    key={table.id}
+                  >
                     <header>
                       <h3>{table.name || "Table name unavailable"}</h3>
                       <span className="mw-pill">

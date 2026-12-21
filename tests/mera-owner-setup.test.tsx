@@ -1045,8 +1045,12 @@ test("quick-add posts generated code and station", async () => {
     fireEvent.change(screen.getByLabelText("Category"), {
       target: { value: "Drinks" },
     });
+    fireEvent.change(screen.getByLabelText("Allergens"),{target:{value:"Milk, Wheat, Milk"}});
+    fireEvent.change(screen.getByLabelText("Dietary labels"),{target:{value:"Vegetarian"}});
     fireEvent.click(screen.getByRole("button", { name: "Add item" }));
     await screen.findByText("Lemonade");
+    assert.deepEqual(bodies[0].allergens,["Milk","Wheat"]);
+    assert.deepEqual(bodies[0].dietary,["Vegetarian"]);
     assert.equal(bodies[0].station, "bar");
     assert.match(bodies[0].code, /ITEM-/);
     assert.equal(bodies[0].stockMode, "unlimited");

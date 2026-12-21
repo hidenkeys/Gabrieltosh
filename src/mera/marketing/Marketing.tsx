@@ -1,3 +1,5 @@
+import {create} from "qrcode";
+import {useMemo} from "react";
 import {
   ArrowUpRight,
   Compass,
@@ -185,49 +187,17 @@ function Products() {
     </MarketingShell>
   );
 }
-/** A stylised table tent. It is a picture of a QR card, not a scannable code. */
-const tentSize = 15;
-const tentCells = (() => {
-  const cells: [number, number][] = [];
-  let seed = 11;
-  for (let y = 0; y < tentSize; y++)
-    for (let x = 0; x < tentSize; x++) {
-      const finder =
-        (x < 7 && y < 7) ||
-        (x >= tentSize - 7 && y < 7) ||
-        (x < 7 && y >= tentSize - 7);
-      if (finder) continue;
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      if ((seed >> 16) & 1) cells.push([x, y]);
-    }
-  return cells;
-})();
 function TableTent() {
-  const finders: [number, number][] = [
-    [0, 0],
-    [tentSize - 7, 0],
-    [0, tentSize - 7],
-  ];
-  return (
-    <figure className="mx-tent" aria-hidden="true">
-      <div className="mx-tent-card">
-        <span>Table 04</span>
-        <svg viewBox={`0 0 ${tentSize} ${tentSize}`} focusable="false">
-          {finders.map(([x, y]) => (
-            <g key={`${x}-${y}`}>
-              <rect x={x} y={y} width="7" height="7" />
-              <rect x={x + 1} y={y + 1} width="5" height="5" className="gap" />
-              <rect x={x + 2} y={y + 2} width="3" height="3" />
-            </g>
-          ))}
-          {tentCells.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
-          ))}
-        </svg>
-        <strong>Scan to see the menu</strong>
-      </div>
-    </figure>
-  );
+  const {modules}=useMemo(()=>create(new URL(marketingHref(actualDemo),window.location.href).href),[]);
+  const size=modules.size+8;
+  const path=Array.from(modules.data,(bit,i)=>bit?`M${4+i%modules.size} ${4+Math.floor(i/modules.size)}h1v1h-1z`:"").join("");
+  return <figure className="mx-tent">
+    <a className="mx-tent-card" href={marketingHref(actualDemo)}>
+      <span>Demo menu</span>
+      <svg aria-hidden="true" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges"><path d={path}/></svg>
+      <strong>Scan or tap to see the menu</strong>
+    </a>
+  </figure>
 }
 function QRProduct() {
   return (
@@ -242,7 +212,7 @@ function QRProduct() {
             <a className="primary" href={marketingHref("/mera/signup")}>
               Set up Mera QR
             </a>
-            <a className="mx-link" href={actualDemo}>
+            <a className="mx-link" href={marketingHref(actualDemo)}>
               Try the Bing Chun test menu
               <ArrowUpRight aria-hidden="true" />
             </a>
