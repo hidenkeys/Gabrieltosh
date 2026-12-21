@@ -54,6 +54,9 @@ async function fixture(env = {}) {
   memory.public.none(
     "CREATE TABLE sessions(token TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at TIMESTAMPTZ NOT NULL)",
   );
+  memory.public.none(
+    "CREATE TABLE audit(id TEXT PRIMARY KEY,user_id TEXT,user_name TEXT NOT NULL,action TEXT NOT NULL,order_id TEXT,details JSONB NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+  );
   const { Pool } = memory.adapters.createPg();
   const pool = new Pool();
   const db = {
@@ -133,6 +136,9 @@ test("a new Google user becomes a verified owner with a session", async () => {
   const again = await f.call("POST", "/identity/google", { credential: sign({ email: "renamed@example.invalid" }) });
   assert.equal(again.body.created, false);
   assert.equal(again.body.user.id, result.body.user.id);
+  const signIns = (await f.db.query("SELECT user_id,action,details FROM audit ORDER BY created_at")).rows;
+  assert.equal(signIns.length, 2);
+  assert.ok(signIns.every((row) => row.action === "signed_in" && row.user_id === result.body.user.id && row.details.method === "google"));
 });
 
 test("an existing password account signs in with Google and keeps its role", async () => {

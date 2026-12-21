@@ -234,6 +234,10 @@ export function mountGoogleIdentity(router, { db, env = process.env, verifier, l
           "INSERT INTO mera_google_accounts(user_id,google_sub,email,last_sign_in_at) VALUES($1,$2,$3,CURRENT_TIMESTAMP)",
           [user.id, profile.sub, profile.email],
         );
+      await c.query(
+        "INSERT INTO audit(id,user_id,user_name,action,order_id,details) VALUES($1,$2,$3,'signed_in',NULL,$4)",
+        [randomUUID(), user.id, user.name, JSON.stringify({ method: "google", created })],
+      );
       const token = randomBytes(32).toString("hex");
       await c.query("INSERT INTO sessions(token,user_id,expires_at) VALUES($1,$2,$3)", [
         hash(token),

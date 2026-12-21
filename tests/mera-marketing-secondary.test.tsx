@@ -59,6 +59,9 @@ test("M2 legal contents navigate to actual sections without asserting final cons
 test("M2 blocked signup offers existing workspace without commercial copy or credentials", async () => {
   const calls: string[] = [];
   globalThis.fetch = (async (input: any) => {
+    // The Google option asks whether it is configured; it isn't part of the readiness check.
+    if (String(input).endsWith("/identity/google/config"))
+      return Response.json({ enabled: false });
     calls.push(String(input));
     return Response.json({ registration: "blocked" });
   }) as any;
