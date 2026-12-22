@@ -48,6 +48,17 @@ export function staticAssets(directory) {
       return next();
     res.type(req.path.endsWith(".css") ? "text/css" : "application/javascript");
     res.set("Content-Encoding", "br");
-    res.sendFile(file, { immutable: true, maxAge: "1y" });
+    // Relative to root: an absolute path through a dot-folder (e.g. a
+    // .claude/worktrees checkout) is refused by send's dotfile rule.
+    res.sendFile(
+      req.path.slice(1) + ".br",
+      { root, immutable: true, maxAge: "1y" },
+      (err) => {
+        if (err && !res.headersSent) {
+          res.removeHeader("Content-Encoding");
+          next();
+        }
+      },
+    );
   };
 }

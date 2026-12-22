@@ -45,3 +45,34 @@ test("only hashed, negotiated frontend assets get Brotli; APIs and writes pass t
     "</assets/signup-abcdef01.js>; rel=modulepreload",
   );
 });
+
+test("Brotli assets are served when the build lives under a dot-folder", async (t) => {
+  const { default: express } = await import("express");
+  const root = join(
+    mkdtempSync(join(tmpdir(), "mera-assets-")),
+    ".claude",
+    "dist",
+  );
+  t.after(() => rmSync(join(root, "..", ".."), { recursive: true, force: true }));
+  mkdirSync(join(root, "assets"), { recursive: true });
+  writeFileSync(join(root, "assets/main-abc12345.js"), "plain");
+  const { brotliCompressSync } = await import("node:zlib");
+  writeFileSync(
+    join(root, "assets/main-abc12345.js.br"),
+    brotliCompressSync("compressed"),
+  );
+  const app = express();
+  app.use(staticAssets(root));
+  app.use(express.static(root));
+  const server = app.listen(0);
+  t.after(() => server.close());
+  await new Promise((done) => server.once("listening", done));
+  const url = `http://127.0.0.1:${server.address().port}/assets/main-abc12345.js`;
+  const br = await fetch(url, { headers: { "accept-encoding": "br" } });
+  assert.equal(br.status, 200);
+  assert.equal(br.headers.get("content-encoding"), "br");
+  assert.equal(await br.text(), "compressed");
+  const plain = await fetch(url, { headers: { "accept-encoding": "identity" } });
+  assert.equal(plain.status, 200);
+  assert.equal(await plain.text(), "plain");
+});
