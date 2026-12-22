@@ -1,9 +1,10 @@
+import { MeraBrand } from "../ui/MeraBrand";
+import { dialogTabStops, useDialogFocus } from "../ui/useDialogFocus";
 import { useState, useEffect, useRef } from "react";
 import {
   Menu,
   Search,
   Ellipsis,
-  Store,
   BookOpen,
   X,
   LayoutGrid,
@@ -88,9 +89,6 @@ export default function WorkspaceNavigation({
   turnedOffSections = [],
   active,
   onSelect,
-  organization,
-  branch,
-  logo,
   connectionState = "unknown",
   billingEnabled = false,
   role = "",
@@ -102,9 +100,6 @@ export default function WorkspaceNavigation({
   turnedOffSections?: string[];
   active: string;
   onSelect: (id: string, options?: { focusDestination: boolean }) => void;
-  organization: string;
-  branch: string;
-  logo?: string;
   connectionState?: "unknown" | "connecting" | "connected" | "offline";
 }) {
   sections = sections.filter(
@@ -184,44 +179,33 @@ export default function WorkspaceNavigation({
   useEffect(() => {
     if (extraMoreIds.includes(active)) setMoreOpen(true);
   }, [active, turnedOffSections.join("|")]);
-  const [logoFailed, setLogoFailed] = useState(false);
-  useEffect(() => setLogoFailed(false), [logo]);
   const bottomMore = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const closeMenu = () => {
     setQuery("");
     setOpen(false);
-    (bottomMore.current || toggle.current)?.focus();
   };
+  const sheet = useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    dialogRef: sheet,
+    open,
+    onClose: closeMenu,
+    returnFocusRef: phone ? bottomMore : toggle,
+    fallbackFocus: () =>
+      navigation.current
+        ?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]')
+        ?.focus(),
+  });
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(max-width: 1000px)");
     const changed = () => {
-      if (media.matches) return;
-      setOpen(false);
-      if (
-        document.activeElement ===
-        navigation.current?.querySelector(".mw-close-nav")
-      )
-        navigation.current
-          ?.querySelector<HTMLButtonElement>(
-            '[role="tab"][aria-selected="true"]',
-          )
-          ?.focus();
+      if (!media.matches) closeMenu();
     };
     media.addEventListener("change", changed);
     return () => media.removeEventListener("change", changed);
   }, []);
-  useEffect(() => {
-    if (!open) return;
-    const selected = navigation.current?.querySelector<HTMLButtonElement>(
-      '[role="tab"][aria-selected="true"]',
-    );
-    (
-      selected || navigation.current?.querySelector<HTMLInputElement>("input")
-    )?.focus();
-  }, [open]);
   const renderGroup = (label: string, ids: readonly string[]) => {
     const items = ids
       .map((id) => sections.find((s) => s[0] === id))
@@ -291,6 +275,7 @@ export default function WorkspaceNavigation({
               !phoneItems.some(([id]) => id === active) ? "page" : undefined
             }
             aria-expanded={open}
+            aria-haspopup="dialog"
             aria-controls="mw-operational-navigation"
             onClick={() => {
               setMoreOpen(true);
@@ -307,6 +292,7 @@ export default function WorkspaceNavigation({
         ref={toggle}
         className="secondary mw-mobile-nav-toggle"
         aria-expanded={open}
+        aria-haspopup="dialog"
         aria-controls="mw-operational-navigation"
         onClick={() => {
           if (!open && extraMoreIds.includes(active)) setMoreOpen(true);
@@ -315,221 +301,210 @@ export default function WorkspaceNavigation({
       >
         <Menu size={18} /> Workspace menu
       </button>
-      {open && (
-        <button
-          type="button"
-          className="mw-nav-backdrop"
-          aria-label="Close workspace menu"
-          onClick={closeMenu}
-        />
-      )}
-      <nav
-        ref={navigation}
-        id="mw-operational-navigation"
-        className={"mw-side-nav" + (open ? " is-open" : "")}
-        aria-label="Organization workspace"
-        onKeyDown={(e) => {
-          if (open && e.key === "Escape") {
-            e.preventDefault();
-            closeMenu();
-          }
-          if (open && e.key === "Tab") {
-            const controls = Array.from(
-              e.currentTarget.querySelectorAll<HTMLElement>("a,button,input"),
-            ).filter(
-              (el) =>
-                !el.matches(":disabled") &&
-                !el.closest("[hidden]") &&
-                (el.tabIndex >= 0 || el === document.activeElement),
-            );
-            const first = controls[0],
-              last = controls.at(-1);
-            if (e.shiftKey && document.activeElement === first) {
-              e.preventDefault();
-              last?.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-              e.preventDefault();
-              first?.focus();
-            }
-          }
-        }}
+      <div
+        ref={sheet}
+        className="mw-nav-layer"
+        role={open ? "dialog" : undefined}
+        aria-label={open ? "Workspace pages" : undefined}
       >
-        <div className="mw-side-brand">
-          <div className="mw-organization-brand">
-            {logo && !logoFailed ? (
-              <img src={logo} alt="" onError={() => setLogoFailed(true)} />
-            ) : (
-              <Store size={24} aria-hidden="true" />
-            )}
-            <span>
-              <strong>{organization}</strong>
-              <small>{branch}</small>
-            </span>
-          </div>
-          <button
-            type="button"
-            className="secondary mw-close-nav"
-            aria-label="Close workspace menu"
+        {open && (
+          <div
+            className="mw-nav-backdrop"
+            aria-hidden="true"
             onClick={closeMenu}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="mera-jump">
-          <Search aria-hidden="true" size={16} />
-          <input
-            type="search"
-            placeholder="Find a page"
-            aria-label="Find a workspace page"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" && query) {
-                e.stopPropagation();
-                setQuery("");
-              }
-              if (
-                e.key === "Enter" &&
-                query.trim() &&
-                destinations.length === 1
-              ) {
-                e.preventDefault();
-                setQuery("");
-                if (open) closeMenu();
-                onSelect(destinations[0][0], { focusDestination: true });
-              }
-            }}
           />
-          {query.trim() && (
-            <div>
-              {destinations.length ? (
-                destinations.map(([id, name]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      if (open) closeMenu();
-                      onSelect(id, { focusDestination: true });
-                    }}
-                  >
-                    {id === "counter"
-                      ? "Point of sale"
-                      : id === "overview"
-                        ? "Overview"
-                        : name}
-                  </button>
-                ))
-              ) : (
-                <p role="status">No matching pages</p>
-              )}
-            </div>
-          )}
-        </div>
-        <div
-          className="mw-side-links"
-          onKeyDown={(e) => {
-            const keys = [
-              "ArrowDown",
-              "ArrowUp",
-              "ArrowRight",
-              "ArrowLeft",
-              "Home",
-              "End",
-            ];
-            if (!keys.includes(e.key)) return;
-            const buttons = Array.from(
-              e.currentTarget.querySelectorAll<HTMLButtonElement>(
-                '[role="tab"]',
-              ),
-            ).filter((button) => !button.closest("[hidden]"));
-            const current = buttons.indexOf(
-              document.activeElement as HTMLButtonElement,
-            );
-            if (current < 0) return;
-            e.preventDefault();
-            const next =
-              e.key === "Home"
-                ? 0
-                : e.key === "End"
-                  ? buttons.length - 1
-                  : (current +
-                      (["ArrowDown", "ArrowRight"].includes(e.key) ? 1 : -1) +
-                      buttons.length) %
-                    buttons.length;
-            buttons[next]?.focus();
+        )}
+        <nav
+          ref={navigation}
+          id="mw-operational-navigation"
+          className={"mw-side-nav" + (open ? " is-open" : "")}
+          aria-label="Organization workspace"
+          onKeyDown={(event) => {
+            // Arrow navigation can place focus beyond the last normal tab stop.
+            if (
+              open &&
+              event.key === "Tab" &&
+              !event.shiftKey &&
+              document.activeElement?.matches('[role="tab"][tabindex="-1"]')
+            ) {
+              const stops = dialogTabStops(event.currentTarget);
+              const last = stops.at(-1);
+              if (
+                last &&
+                last.compareDocumentPosition(document.activeElement) &
+                  last.DOCUMENT_POSITION_FOLLOWING
+              ) {
+                event.preventDefault();
+                stops[0]?.focus();
+              }
+            }
           }}
         >
-          <div
-            role="tablist"
-            aria-label="Workspace pages"
-            aria-orientation="vertical"
-          >
-            {destinationsByGroup.map(([label, ids]) =>
-              renderGroup(
-                label,
-                ids.filter((id) => !turnedOffSections.includes(id)),
-              ),
-            )}
-            {phone && onAsk && (
-              <button
-                type="button"
-                className="nav-item"
-                onClick={() => {
-                  closeMenu();
-                  onAsk();
-                }}
-              >
-                Ask Mera
-              </button>
-            )}
-            {phone && renderGroup("Settings", extraMoreIds)}
+          <div className="mw-side-brand">
+            {open ? <strong>Workspace pages</strong> : <MeraBrand />}
+            <button
+              type="button"
+              className="secondary mw-close-nav"
+              aria-label="Close workspace menu"
+              onClick={closeMenu}
+            >
+              <X size={18} />
+            </button>
           </div>
-          {!phone &&
-            extraMoreIds.some((id) =>
-              sections.some((section) => section[0] === id),
-            ) && (
-              <div className="mw-nav-more">
-                <button
-                  ref={moreToggle}
-                  type="button"
-                  className="nav-item mw-more-toggle"
-                  aria-expanded={moreOpen}
-                  aria-controls="mw-more-workspace-pages"
-                  onClick={() => {
-                    if (moreOpen) moreToggle.current?.focus();
-                    setMoreOpen(!moreOpen);
-                  }}
-                >
-                  <ChevronDown size={18} aria-hidden="true" />
-                  More
-                </button>
-                <div
-                  id="mw-more-workspace-pages"
-                  role="tablist"
-                  aria-label="More workspace pages"
-                  aria-orientation="vertical"
-                  hidden={!moreOpen}
-                >
-                  {renderGroup("Settings", extraMoreIds)}
-                </div>
+          <div className="mera-jump">
+            <Search aria-hidden="true" size={16} />
+            <input
+              type="search"
+              placeholder="Find a page"
+              aria-label="Find a workspace page"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && query) {
+                  e.stopPropagation();
+                  setQuery("");
+                }
+                if (
+                  e.key === "Enter" &&
+                  query.trim() &&
+                  destinations.length === 1
+                ) {
+                  e.preventDefault();
+                  setQuery("");
+                  if (open) closeMenu();
+                  onSelect(destinations[0][0], { focusDestination: true });
+                }
+              }}
+            />
+            {query.trim() && (
+              <div>
+                {destinations.length ? (
+                  destinations.map(([id, name]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setQuery("");
+                        if (open) closeMenu();
+                        onSelect(id, { focusDestination: true });
+                      }}
+                    >
+                      {id === "counter"
+                        ? "Point of sale"
+                        : id === "overview"
+                          ? "Overview"
+                          : name}
+                    </button>
+                  ))
+                ) : (
+                  <p role="status">No matching pages</p>
+                )}
               </div>
             )}
-        </div>
-        <div className="mw-side-bottom">
-          <span
-            className={"online-dot mw-connection-" + connectionState}
-            aria-hidden="true"
-          />
-          {connectionState === "connected"
-            ? "Service connected"
-            : connectionState === "offline"
-              ? "Connection interrupted"
-              : connectionState === "connecting"
-                ? "Connecting…"
-                : "Mera workspace"}
-        </div>
-      </nav>
+          </div>
+          <div
+            className="mw-side-links"
+            onKeyDown={(e) => {
+              const keys = [
+                "ArrowDown",
+                "ArrowUp",
+                "ArrowRight",
+                "ArrowLeft",
+                "Home",
+                "End",
+              ];
+              if (!keys.includes(e.key)) return;
+              const buttons = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  '[role="tab"]',
+                ),
+              ).filter((button) => !button.closest("[hidden]"));
+              const current = buttons.indexOf(e.target as HTMLButtonElement);
+              if (current < 0) return;
+              e.preventDefault();
+              const next =
+                e.key === "Home"
+                  ? 0
+                  : e.key === "End"
+                    ? buttons.length - 1
+                    : (current +
+                        (["ArrowDown", "ArrowRight"].includes(e.key) ? 1 : -1) +
+                        buttons.length) %
+                      buttons.length;
+              buttons[next]?.focus();
+            }}
+          >
+            <div
+              role="tablist"
+              aria-label="Workspace pages"
+              aria-orientation="vertical"
+            >
+              {destinationsByGroup.map(([label, ids]) =>
+                renderGroup(
+                  label,
+                  ids.filter((id) => !turnedOffSections.includes(id)),
+                ),
+              )}
+              {phone && onAsk && (
+                <button
+                  type="button"
+                  className="nav-item"
+                  onClick={() => {
+                    closeMenu();
+                    onAsk();
+                  }}
+                >
+                  Ask Mera
+                </button>
+              )}
+              {phone && renderGroup("Settings", extraMoreIds)}
+            </div>
+            {!phone &&
+              extraMoreIds.some((id) =>
+                sections.some((section) => section[0] === id),
+              ) && (
+                <div className="mw-nav-more">
+                  <button
+                    ref={moreToggle}
+                    type="button"
+                    className="nav-item mw-more-toggle"
+                    aria-expanded={moreOpen}
+                    aria-controls="mw-more-workspace-pages"
+                    onClick={() => {
+                      if (moreOpen) moreToggle.current?.focus();
+                      setMoreOpen(!moreOpen);
+                    }}
+                  >
+                    <ChevronDown size={18} aria-hidden="true" />
+                    More
+                  </button>
+                  <div
+                    id="mw-more-workspace-pages"
+                    role="tablist"
+                    aria-label="More workspace pages"
+                    aria-orientation="vertical"
+                    hidden={!moreOpen}
+                  >
+                    {renderGroup("Settings", extraMoreIds)}
+                  </div>
+                </div>
+              )}
+          </div>
+          <div className="mw-side-bottom" role="status">
+            <span
+              className={"online-dot mw-connection-" + connectionState}
+              aria-hidden="true"
+            />
+            {connectionState === "connected"
+              ? "Service connected"
+              : connectionState === "offline"
+                ? "Connection interrupted"
+                : connectionState === "connecting"
+                  ? "Connecting…"
+                  : "Mera workspace"}
+          </div>
+        </nav>
+      </div>
     </>
   );
 }

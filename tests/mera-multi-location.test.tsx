@@ -107,7 +107,7 @@ test("venue navigation hides tables/reservations for quick service and exposes D
       screen.queryByRole("tab", { name: "Door & guest list" }),
       null,
     );
-    fireEvent.focus(screen.getByRole("combobox", { name: "Location" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Location: / }));
     fireEvent.click(screen.getByRole("option", { name: /Nightclub/ }));
     await screen.findByRole("tab", { name: "Door & guest list" });
     assert(screen.getByRole("tab", { name: "Tables & visits" }));
@@ -141,7 +141,7 @@ test("selected branch permissions override membership grants including explicit 
       null,
     );
     assert.equal(screen.queryByRole("tab", { name: "Transactions" }), null);
-    fireEvent.focus(screen.getByRole("combobox", { name: "Location" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Location: / }));
     fireEvent.click(screen.getByRole("option", { name: /No access/ }));
     await screen.findByText("No tasks assigned");
   } finally {
@@ -577,9 +577,32 @@ test("workspace names both switchers and identifies the location overview", asyn
       ["reports.view"],
     );
     render(<Workspace user={user} onLogout={() => {}} />);
-    await screen.findByRole("heading", { name: "Surulere overview", level: 1 });
-    assert.ok(screen.getByRole("combobox", { name: "Organization" }));
-    assert.ok(screen.getByRole("combobox", { name: "Location" }));
+    await screen.findByRole("heading", { name: "Overview", level: 1 });
+    await screen.findByRole("button", { name: "Location: Surulere" });
+    const header = within(screen.getByRole("banner", { name: "Workspace" }));
+    assert.equal(header.queryByRole("combobox"), null);
+    assert.equal(screen.getAllByText("Surulere").length, 1);
+    for (const [label, name] of [
+      ["Organization", "Test venues"],
+      ["Location", "Surulere"],
+    ]) {
+      const trigger = header.getByRole("button", { name: `${label}: ${name}` });
+      assert.equal(trigger.getAttribute("aria-haspopup"), "listbox");
+      assert.equal(trigger.getAttribute("aria-expanded"), "false");
+      fireEvent.keyDown(trigger, { key: "ArrowDown" });
+      const list = header.getByRole("listbox", { name: label + " options" });
+      assert.equal(trigger.getAttribute("aria-controls"), list.id);
+      assert.equal(trigger.getAttribute("aria-expanded"), "true");
+      const search = header.getByRole("combobox");
+      assert.equal(document.activeElement, search);
+      assert.equal(
+        search.getAttribute("aria-activedescendant"),
+        within(list).getByRole("option", { selected: true }).id,
+      );
+      fireEvent.keyDown(search, { key: "Escape" });
+      assert.equal(document.activeElement, trigger);
+      assert.equal(header.queryByRole("listbox"), null);
+    }
   } finally {
     cleanup();
     globalThis.fetch = originalFetch;
@@ -601,17 +624,19 @@ test("All locations navigation and switcher require two outlets, excluding centr
       ]);
       render(<Workspace user={user} onLogout={() => {}} />);
       await screen.findByRole("heading", {
-        name: "Outlet A overview",
+        name: "Overview",
         level: 1,
+      });
+      const location = await screen.findByRole("button", {
+        name: "Location: Outlet A",
+        exact: true,
       });
       const expected = branches.some((b) => b.id === "b");
       assert.equal(
         !!screen.queryByRole("tab", { name: "All locations", exact: true }),
         expected,
       );
-      fireEvent.focus(
-        screen.getByRole("combobox", { name: "Location", exact: true }),
-      );
+      fireEvent.click(location);
       assert.equal(
         !!screen.queryByRole("option", { name: /All locations/ }),
         expected,
@@ -800,6 +825,52 @@ test("daily organization export keeps its chosen date apart from overview filter
   } finally {
     cleanup();
     window.sessionStorage.clear();
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("All locations and service pages never mount the branch launch checklist", async () => {
+  try {
+    const branches = [
+      { id: "outlet-1", name: "Surulere", settings: { code: "SUR" } },
+      { id: "outlet-2", name: "Ikeja", settings: { code: "IKJ" } },
+    ];
+    workspaceFetch(branches, [
+      "reports.view",
+      "organization.manage",
+      "organization.overview",
+      "orders.view",
+      "menu.edit",
+      "members.manage",
+    ]);
+    const fetchBase = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      if (String(input).endsWith("/readiness"))
+        return Response.json({ checks: [{ id: "menu", status: "blocked" }] });
+      return fetchBase(input, init);
+    };
+    render(<Workspace user={user} notify={() => {}} />);
+    await screen.findByText(/^0 of 1 done/);
+    assert.equal(screen.getAllByText("Ready to go live").length, 1);
+    for (const name of ["All locations", "Orders", "Menu & stock", "People"]) {
+      fireEvent.click(screen.getByRole("tab", { name, exact: true }));
+      assert.equal(screen.getAllByRole("heading", { level: 1 }).length, 1);
+      assert.equal(screen.queryByText("Ready to go live"), null);
+      assert.ok(
+        screen.getByRole("button", {
+          name: "0 of 1 launch steps done · Continue setup",
+        }),
+      );
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Location: Surulere" }));
+    const search = screen.getByRole("combobox", { name: "Search locations" });
+    fireEvent.change(search, { target: { value: "ikj" } });
+    assert.equal(screen.getAllByRole("option").length, 1);
+    fireEvent.keyDown(search, { key: "Enter" });
+    await screen.findByRole("button", { name: "Location: Ikeja" });
+    assert.equal(screen.queryByRole("listbox"), null);
+  } finally {
+    cleanup();
     globalThis.fetch = originalFetch;
   }
 });

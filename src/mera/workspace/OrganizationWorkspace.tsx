@@ -6,7 +6,7 @@ import GoLiveChecklist from "./GoLiveChecklist";
 import AllLocations from "./AllLocations";
 import StockTransfers, { useVenueWrite } from "./StockTransfers";
 import DoorGuestList from "./DoorGuestList";
-import LocationSwitcher from "./LocationSwitcher";
+import LocationSwitcher, { OrganizationSwitcher } from "./LocationSwitcher";
 // @ts-expect-error Shared venue contract is plain JavaScript.
 import * as venues from "../../../shared/mera-venues.js";
 const { effectiveCapabilities, sectionEnabled } = venues;
@@ -249,14 +249,6 @@ export default function OrganizationWorkspace({
   const error = writeError || readError;
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [phoneHeader, setPhoneHeader] = useState(() => typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches);
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia("(max-width: 767px)");
-    const changed = () => setPhoneHeader(media.matches);
-    media.addEventListener("change", changed);
-    return () => media.removeEventListener("change", changed);
-  }, []);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [offline, setOffline] = useState(false);
   const [productEdit, setProductEdit] = useState<RecordData | null>(null);
@@ -472,7 +464,11 @@ export default function OrganizationWorkspace({
         title:
           visibleSections.find(([id]) => id === activeSection)?.[1] ||
           "Workspace",
-        description: "",
+        description: {
+          organization: "Compare sales and service across locations.",
+          transfers: "Track stock moving between locations.",
+          door: "Check the guest list and record arrivals.",
+        }[activeSection],
       }
     : getSectionPresentation(activeSection);
   useEffect(() => {
@@ -1596,45 +1592,71 @@ export default function OrganizationWorkspace({
   const branch =
     data?.branch || branches.find((row: any) => row.id === branchId);
 
-  const workspaceSwitchers = <>
-          <ChoiceField
-            label="Organization"
-            id="mw-organization-switcher"
-            searchable
-            value={organizationId}
-            disabled={busy}
-            onChange={(value) => setOrganizationId(value)}
-          >
-            {organizations.map((org: any) => (
-              <option value={org.id} key={org.id}>
-                {org.name}
-              </option>
-            ))}
-          </ChoiceField>
-          <LocationSwitcher
-            branches={branches}
-            value={branchId}
-            disabled={busy}
-            allLocations={membershipPermissions.includes(
-              "organization.overview",
-            )}
-            onChange={setBranchId}
-            onAllLocations={() => selectSection("organization")}
-          />
-  </>;
+  const refreshButton = (
+    <button
+      type="button"
+      className="secondary mw-refresh"
+      onClick={() => {
+        accessDenied.current = false;
+        void loadContext();
+        void refresh();
+      }}
+      aria-label="Refresh workspace"
+      title={offline ? "Offline · Refresh workspace" : "Refresh workspace"}
+    >
+      {offline ? <WifiOff size={16} aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}
+    </button>
+  );
+  const canReviewLaunch =
+    allowed("organization.manage") &&
+    visibleSections.some(([id]) => id === "overview") &&
+    branch?.settings?.role !== "stock_room";
 
   return (
     <CurrencyContext.Provider value={currency}><div className="mera-workspace mw-operational">
-      <header className="mw-header">
-        <strong className="mw-phone-location">{context && !organizations.length ? "Owner setup" : branch?.name || "Choose a branch"} {branch && <span aria-label={offline ? "Offline" : data ? "Connected" : "Connecting"}>{offline ? "○" : "●"}</span>}</strong>
-        <a href="/mera" className="mw-brand" aria-label="Mera home">
-          mera<span>.</span>
-        </a>
+      <header className="mw-header" aria-label="Workspace">
         <div className="mw-context">
-          {!phoneHeader && workspaceSwitchers}
-          {organizationId && branchId && canAskMera(permissions) && <button className="secondary mw-ask-trigger" onClick={()=>setAskOpen(true)}>Ask Mera</button>}
+          {context && !organizations.length && (
+            <>
+              <strong className="mw-setup-title">Owner setup</strong>
+              {refreshButton}
+            </>
+          )}
+          {!!organizations.length && (
+            <div className="mw-switchers">
+              <OrganizationSwitcher
+                choices={organizations}
+                value={organizationId}
+                logo={organization?.branding?.logo}
+                disabled={busy}
+                onChange={setOrganizationId}
+              />
+              <LocationSwitcher
+                key={organizationId}
+                branches={branches}
+                value={branchId}
+                disabled={busy}
+                allLocations={membershipPermissions.includes("organization.overview")}
+                onChange={setBranchId}
+                onAllLocations={() => selectSection("organization", { focusDestination: true })}
+              />
+            </div>
+          )}
+          {organizationId && branchId && canAskMera(permissions) && (
+            <button className="secondary mw-ask-trigger" onClick={() => setAskOpen(true)}>
+              Ask Mera
+            </button>
+          )}
           <WorkspaceAccount
-            secondary={<>{phoneHeader && <div className="mw-account-switchers">{workspaceSwitchers}</div>}<WorkspaceSound key={branchBase} orders={list(data?.orders)} enabled={activeSection !== "preparation"} /><p>{organization?.name} · {branch?.name}</p><p>{updatedAt ? (Date.now() - updatedAt < 60000 ? "Updated just now" : "Update pending") : "Connecting…"}</p><button type="button" className="secondary" onClick={() => void refresh()}>Refresh workspace data</button></>}
+            secondary={
+              <>
+                <WorkspaceSound key={branchBase} orders={list(data?.orders)} enabled={activeSection !== "preparation"} />
+                <p>{updatedAt ? (Date.now() - updatedAt < 60000 ? "Updated just now" : "Update pending") : "Connecting…"}</p>
+                <button type="button" className="secondary" onClick={() => void refresh()}>
+                  Refresh workspace data
+                </button>
+              </>
+            }
             triggerRef={accountTrigger}
             name={context?.user?.name || user?.name || "Staff member"}
             role={sourceLabel(organization?.role)}
@@ -1671,17 +1693,6 @@ export default function OrganizationWorkspace({
                 : undefined
             }
           />
-          <button
-            className="secondary"
-            onClick={() => {
-              accessDenied.current = false;
-              void loadContext();
-              void refresh();
-            }}
-            aria-label="Refresh workspace"
-          >
-            <RefreshCw size={16} />
-          </button>
         </div>
       </header>
       {askOpen && organizationId && branchId && canAskMera(permissions) && <AskMera key={String(context?.user?.id || user?.id)+branchBase} actorId={context?.user?.id || user?.id} base={branchBase} permissions={permissions} onClose={()=>setAskOpen(false)} onChanged={refresh} />}
@@ -1732,7 +1743,7 @@ export default function OrganizationWorkspace({
         <div>
           <h1 ref={taskHeading} tabIndex={-1}>
             {activeSection === "overview"
-              ? `${branch?.name || "Location"} overview`
+              ? "Overview"
               : activeSection === "counter" ? "Point of sale" : pagePresentation.title}
           </h1>
           <p>
@@ -1740,8 +1751,12 @@ export default function OrganizationWorkspace({
           </p>
         </div>
         <div className="mw-page-meta">
-          <span className="mw-pill">{sourceLabel(organization?.role)}</span>
-          {updatedAt && <span className="mw-update-indicator" role="status">{offline ? "Offline · update pending" : Date.now() - updatedAt < 60000 ? "Updated just now" : "Update pending"}</span>}
+          {updatedAt && (
+            <span className="mw-update-indicator" role="status">
+              {offline ? "Offline · update pending" : Date.now() - updatedAt < 60000 ? "Updated just now" : "Update pending"}
+            </span>
+          )}
+          {refreshButton}
         </div>
       </div>
       )}
@@ -2174,14 +2189,14 @@ export default function OrganizationWorkspace({
       {!!organizations.length && (
         <>
           {branchId && branches.some((row: any) => row.id === branchId) && (
-            <WorkspaceNavigation onAsk={organizationId && branchId && canAskMera(permissions)?()=>setAskOpen(true):undefined} role={organization?.role || ""} billingEnabled={billingEnabled}
+            <WorkspaceNavigation
+              onAsk={organizationId && branchId && canAskMera(permissions) ? () => setAskOpen(true) : undefined}
+              role={organization?.role || ""}
+              billingEnabled={billingEnabled}
               sections={visibleSections}
               turnedOffSections={turnedOffSections}
               active={activeSection}
               onSelect={selectSection}
-              organization={organization?.name || "Organization"}
-              branch={branch?.name || "Choose a branch"}
-              logo={organization?.branding?.logo}
               connectionState={
                 offline ? "offline" : data ? "connected" : "connecting"
               }
@@ -2204,11 +2219,36 @@ export default function OrganizationWorkspace({
           ) : (
             <main
               id="mw-workspace-panel"
+              data-section={activeSection}
               role="tabpanel"
               aria-labelledby={"mw-tab-" + activeSection}
               tabIndex={0}
             >
-              {["overview", "organization"].includes(activeSection) && allowed("organization.manage") && branch?.settings?.role !== "stock_room" && <GoLiveChecklist onboarding={data?.onboarding || organization?.onboarding} onImportMenu={allowed("menu.edit") ? () => {setMenuImportRequested(true);selectSection("menu", {focusDestination:true});} : undefined} key={branchBase} base={branchBase} settings={{...branch?.settings, publicContact: branch?.settings?.publicContact || data?.onboarding?.data?.contact || organization?.onboarding?.data?.contact || organization?.branding?.contact || organization?.branding?.phone || organization?.branding?.email}} disabled={busy || offline} accessBlocked={offline || !allowed("organization.manage")} save={mutate} onOpen={section => selectSection(section, {focusDestination: true})} />}
+              {canReviewLaunch && (
+                <GoLiveChecklist
+                  key={navigationScope}
+                  compact={activeSection !== "overview"}
+                  onboarding={data?.onboarding || organization?.onboarding}
+                  onImportMenu={allowed("menu.edit") ? () => {
+                    setMenuImportRequested(true);
+                    selectSection("menu", { focusDestination: true });
+                  } : undefined}
+                  base={branchBase}
+                  settings={{
+                    ...branch?.settings,
+                    publicContact: branch?.settings?.publicContact ||
+                      data?.onboarding?.data?.contact ||
+                      organization?.onboarding?.data?.contact ||
+                      organization?.branding?.contact ||
+                      organization?.branding?.phone ||
+                      organization?.branding?.email,
+                  }}
+                  disabled={busy || offline}
+                  accessBlocked={offline || !allowed("organization.manage")}
+                  save={mutate}
+                  onOpen={section => selectSection(section, { focusDestination: true })}
+                />
+              )}
               {roomWrite.pending && (
                 <section className="mw-card" role="alert">
                   <h2>Room charge needs checking</h2>

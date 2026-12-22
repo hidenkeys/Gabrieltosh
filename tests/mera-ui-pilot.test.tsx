@@ -143,13 +143,9 @@ test("grouped workspace navigation supports explicit keyboard selection without 
     assert.deepEqual(selected, []);
     fireEvent.click(screen.getByRole("tab", { name: "Orders" }));
     assert.deepEqual(selected, ["orders"]);
-    fireEvent.click(screen.getByRole("button", { name: "Workspace menu" }));
-    assert.equal(
-      screen
-        .getByRole("button", { name: "Workspace menu" })
-        .getAttribute("aria-expanded"),
-      "true",
-    );
+    const toggle = screen.getByRole("button", { name: "Workspace menu" });
+    fireEvent.click(toggle);
+    assert.equal(toggle.getAttribute("aria-expanded"), "true");
     fireEvent.keyDown(screen.getByRole("navigation"), { key: "Escape" });
     assert.equal(
       screen
@@ -322,40 +318,47 @@ test("date reports reject a different business date and recover without relabeli
   }
 });
 
-test("workspace navigation uses the current organization branding and a truthful connection state", () => {
-  try {
-    const { container, rerender } = render(
+test("the switcher owns venue branding and the sidebar reports connection status", async () => {
+  const { OrganizationSwitcher } =
+    await import("../src/mera/workspace/LocationSwitcher");
+  const shell = (
+    name: string,
+    logo: string,
+    connectionState: "connected" | "offline",
+  ) => (
+    <>
+      <OrganizationSwitcher
+        choices={[{ id: "org", name }]}
+        value="org"
+        logo={logo}
+        onChange={() => {}}
+      />
       <WorkspaceNavigation
         sections={[["counter", "Counter"]]}
         active="counter"
         onSelect={() => {}}
-        organization="Bing Chun"
-        branch="Surulere"
-        logo="/brand/brand-logo.png"
-        connectionState="offline"
-      />,
+        connectionState={connectionState}
+      />
+    </>
+  );
+  try {
+    const { rerender } = render(
+      shell("Bing Chun", "/brand/brand-logo.png", "offline"),
     );
+    const trigger = screen.getByRole("button", {
+      name: "Organization: Bing Chun",
+    });
     assert.equal(
-      container.querySelector("img")?.getAttribute("src"),
+      trigger.querySelector("img")?.getAttribute("src"),
       "/brand/brand-logo.png",
     );
     assert.ok(screen.getByText("Connection interrupted"));
     assert.equal(screen.queryByText("Service connected"), null);
-    fireEvent.error(container.querySelector("img")!);
-    assert.equal(container.querySelector("img"), null);
-    rerender(
-      <WorkspaceNavigation
-        sections={[["counter", "Counter"]]}
-        active="counter"
-        onSelect={() => {}}
-        organization="Another venue"
-        branch="Main"
-        logo="/uploads/another-venue.png"
-        connectionState="connected"
-      />,
-    );
+    fireEvent.error(trigger.querySelector("img")!);
+    assert.equal(trigger.querySelector("img"), null);
+    rerender(shell("Another venue", "/uploads/another-venue.png", "connected"));
     assert.equal(
-      container.querySelector("img")?.getAttribute("src"),
+      trigger.querySelector("img")?.getAttribute("src"),
       "/uploads/another-venue.png",
     );
     assert.ok(screen.getByText("Service connected"));
@@ -448,10 +451,11 @@ test("mobile navigation selection requests destination focus and every dismissal
       if (dismissal === "escape")
         fireEvent.keyDown(screen.getByRole("navigation"), { key: "Escape" });
       else {
-        const controls = screen.getAllByRole("button", {
-          name: "Close workspace menu",
-        });
-        fireEvent.click(controls[dismissal === "backdrop" ? 0 : 1]);
+        fireEvent.click(
+          dismissal === "backdrop"
+            ? document.querySelector(".mw-nav-backdrop")!
+            : screen.getByRole("button", { name: "Close workspace menu" }),
+        );
       }
       assert(document.activeElement === toggle);
       assert.equal(toggle.getAttribute("aria-expanded"), "false");

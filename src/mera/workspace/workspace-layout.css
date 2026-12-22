@@ -1,22 +1,23 @@
 /* Operational surfaces share a neutral scale. The guest preview keeps its own palette. */
 .mera-workspace.mw-operational {
-  --brand: #116b60;
-  --brand-dark: #0d594f;
+  --brand: var(--mera-green-900);
+  --brand-dark: var(--mera-green-900);
   --brand-ink: var(--mera-ink);
-  --brand-cyan: #147b6c;
+  --brand-cyan: var(--mera-green-700);
   --line: var(--mera-line);
   --muted: var(--mera-muted);
-  --mera-info: #345e56;
+  --mera-info: var(--mera-green-700);
   --wx-ink: var(--mera-ink);
   --wx-accent: var(--brand);
   --wx-line: var(--mera-line);
-  --wx-bone: #fff;
-  --wx-paper: #f6f8f6;
-  --wx-tint: #e3f3ed;
+  --wx-bone: var(--mera-surface);
+  --wx-paper: var(--mera-paper);
+  --wx-tint: var(--mera-green-100);
   --mw-accent: var(--wx-accent);
   --mw-line: var(--wx-line);
   background: var(--wx-paper);
   line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 .mw-operational > :is(.mw-heading, .mw-header, main, .mw-card, .mw-note) {
   max-width: 1580px;
@@ -55,7 +56,7 @@
 .mw-operational :is(.primary, .secondary) {
   padding: 10px 15px;
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   line-height: 1.35;
   gap: 8px;
@@ -65,11 +66,14 @@
   color: var(--wx-ink);
   border: 1px solid var(--wx-line);
 }
+.mw-operational :where(small, .text-button) {
+  font-size: 13px;
+}
 .mw-operational .text-button {
   color: var(--brand-dark);
 }
 .mw-operational .mw-heading h1 {
-  font-size: clamp(25px, 2.3vw, 32px);
+  font-size: clamp(24px, 2.1vw, 30px);
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
@@ -89,61 +93,6 @@
   font-size: 14px;
   line-height: 1.55;
 }
-.mw-operational .mw-page-meta {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: end;
-  flex-wrap: wrap;
-}
-.mw-operational .mw-update-indicator {
-  font-size: 13px;
-  color: var(--wx-muted);
-}
-.mw-operational .mw-context {
-  justify-content: start;
-  gap: 12px;
-  align-items: end;
-}
-.mw-operational
-  .mw-context
-  > :is(.mi-control, .mi-choice-field, .mw-location-switcher) {
-  flex: 0 1 235px;
-  min-width: 0;
-}
-.mw-operational .mw-context > :first-child {
-  max-width: 240px;
-  min-width: 0;
-}
-.mw-operational .mw-context > :is(.mw-ask-trigger, .mw-account) {
-  margin-left: auto;
-}
-.mw-operational .mw-ask-trigger + .mw-account {
-  margin-left: 0;
-}
-.mw-operational .mw-account summary {
-  min-height: 44px;
-  padding: 4px;
-}
-.mw-operational .mw-location-options [data-active="true"] {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
-}
-.mw-operational .mw-location-options p {
-  padding: 12px;
-}
-.mw-operational .mw-location-switcher {
-  min-width: 0;
-}
-.mw-operational .mw-location-options {
-  max-width: 100%;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.mw-operational .mw-location-tag {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 .mw-operational .mw-dialog-backdrop {
   overflow: auto;
   padding: 12px;
@@ -154,94 +103,348 @@
   overflow: auto;
 }
 
-/* Navigation and focus */
-.mw-operational .mw-side-nav {
-  padding: 18px 12px 12px;
+/* A single context bar, independent of the active page and screen width. */
+.mera-workspace.mw-operational header.mw-header {
+  min-height: 66px;
+  padding: 8px 0;
+  border-bottom-color: var(--wx-line);
 }
-.mw-operational .mw-side-brand {
-  padding: 0 6px;
-  gap: 6px;
+.mw-operational .mw-context {
+  align-items: center;
+  justify-content: end;
+  gap: 16px;
+  flex-wrap: nowrap;
 }
-.mw-operational .mw-organization-brand > svg {
+.mw-operational .mw-setup-title {
+  margin-right: auto;
+}
+.mw-operational .mw-switchers {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+  margin-right: auto;
+}
+.mw-operational .mw-location-switcher {
+  min-width: 0;
+  max-width: 265px;
+}
+.mw-operational .mw-switch-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--wx-ink);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 4px 8px;
+}
+.mw-operational .mw-switch-trigger > img {
+  width: 32px;
+  height: 32px;
   flex: none;
+  object-fit: contain;
+}
+.mw-switch-value {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.mw-switch-value > span {
+  font-size: 12px;
+  color: var(--wx-muted);
+  font-weight: 550;
+}
+.mw-switch-value strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 680;
+}
+.mw-operational .mw-location-tag {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  flex: none;
+  font-size: 12px;
+  font-weight: 650;
+}
+.mw-switch-trigger .mw-location-tag {
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--wx-tint);
   color: var(--brand);
 }
-.mw-operational .mw-organization-brand img {
-  width: 36px;
-  height: 40px;
+.mw-operational .mw-location-dot {
+  width: 7px;
+  height: 7px;
+  border: 0;
 }
-.mw-operational .mw-organization-brand strong {
-  font-size: 16px;
-  line-height: 1.2;
+.mw-operational .mw-switch-trigger[aria-expanded="true"],
+.mw-operational .mw-location-options [data-active="true"] {
+  background: var(--wx-tint);
 }
-.mw-operational .mw-organization-brand small {
-  color: var(--wx-muted);
-  margin-top: 2px;
+.mw-operational .mw-location-options,
+.mw-operational .mw-account-panel,
+.mw-operational .mera-jump > div {
+  border: 1px solid var(--wx-line);
+  border-radius: var(--radius-md);
+  background: var(--wx-bone);
+  box-shadow: none;
+}
+.mw-operational .mw-location-options {
+  top: calc(100% + 5px);
+  width: max(100%, 300px);
+  padding: 6px;
+  max-height: none;
+  overflow: visible;
   overflow-wrap: anywhere;
 }
+.mw-location-options [role="listbox"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(320px, 45dvh);
+}
+.mw-operational .mw-location-options input {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.mw-operational .mw-location-options [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+.mw-location-options [role="option"] svg {
+  margin-left: auto;
+  flex: none;
+}
+.mw-operational .mw-location-options small {
+  color: var(--wx-muted);
+  margin: 0;
+}
+.mw-operational .mw-location-options p {
+  padding: 12px;
+}
+.mw-operational .mw-ask-trigger,
+.mw-operational .mw-account {
+  flex: none;
+}
+.mw-operational .mw-account summary {
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+/* Shared page frame */
+.mw-operational > .mw-heading {
+  margin-block: 20px 16px;
+  gap: 12px;
+}
+.mw-operational > .mw-heading p {
+  color: var(--wx-muted);
+  margin-top: 4px;
+  max-width: none;
+}
+.mw-operational .mw-page-meta {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 12px;
+  flex: none;
+}
+.mw-operational .mw-update-indicator {
+  font-size: 13px;
+  color: var(--wx-muted);
+}
+.mw-operational .mw-refresh,
+.mw-operational .mw-close-nav {
+  width: 44px;
+  padding: 0;
+  flex: none;
+}
+.mw-operational .mw-launch-link {
+  padding: 0;
+  display: block;
+  background: none;
+  color: var(--brand);
+  font-size: 13px;
+  margin-bottom: 12px;
+  text-align: start;
+}
+.mw-launch-link strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* These section headers already have a title in the shared page frame.
+   Keep their explanatory copy, toolbar actions and recovery headings. */
+.mw-operational
+  main[data-section="qr"]
+  > .mw-printing-qr
+  > .mw-print-heading
+  h2,
+.mw-operational
+  main[data-section="exports"]
+  > .mw-management-utility
+  > .mw-utility-heading
+  h2,
+.mw-operational
+  main[data-section="care"]
+  > .mw-customer-care
+  > .mw-care-heading
+  h2,
+.mw-operational main[data-section="soldout"] .mw-menu-products > h2:first-child,
+.mw-operational
+  main[data-section="orders"]
+  > section.mw-card
+  > h2:first-child:has(+ .mw-note + details) {
+  display: none;
+}
+.mw-operational main > .mw-card:has(> .mw-card) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.mw-operational .mgl {
+  gap: 12px;
+  padding: 16px 20px;
+}
+.mw-operational .mgl-head h2 {
+  margin: 0;
+}
+.mw-operational .mgl-bar {
+  height: 5px;
+}
+.mw-operational .mgl-list {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.mw-operational .mgl-row {
+  padding: 9px 0;
+  background: transparent;
+}
+.mw-operational .mgl-text p {
+  margin: 0;
+}
+.mw-operational .mgl-row.is-done button {
+  color: var(--brand);
+  border-color: transparent;
+}
+.mw-operational .mgl-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--wx-line);
+}
+.mw-operational .mgl-foot .mw-actions {
+  margin: 0;
+}
+
+/* Navigation and focus */
+.mw-operational .mw-side-nav {
+  padding: 0 12px;
+  background: var(--wx-bone);
+  border-right-color: var(--wx-line);
+  color: var(--wx-ink);
+}
+.mw-operational .mw-side-brand {
+  min-height: 66px;
+  padding: 0 10px;
+  flex: none;
+}
+.mw-side-brand .mera-brand {
+  width: 76px;
+}
 .mw-operational .mera-jump {
-  margin: 18px 2px 10px;
+  margin: 4px 2px 8px;
 }
 .mw-operational .mera-jump > svg {
   position: absolute;
-  top: 14px;
-  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 11px;
   color: var(--wx-muted);
   pointer-events: none;
 }
 .mw-operational .mera-jump input {
   background: var(--wx-paper);
-  padding-left: 34px;
-  border-radius: 8px;
+  padding: 8px 8px 8px 34px;
+  min-height: 38px;
+  font-size: 14px;
 }
 .mw-operational .mera-jump > div {
-  border-radius: 8px;
-  background: white;
   padding: 4px;
+  top: calc(100% + 4px);
 }
 .mw-operational .mera-jump button {
   border: none;
-  background: white;
-}
-.mw-operational .mera-jump button:hover {
-  background: var(--wx-tint);
-  color: var(--brand-dark);
+  background: transparent;
+  font-size: 14px;
 }
 .mw-operational .mw-side-links {
   overscroll-behavior: contain;
-  padding-inline: 2px;
+  padding: 0 2px 12px;
 }
 .mw-operational .mw-side-links .nav-item {
-  min-height: 44px;
+  min-height: 36px;
   font-size: 14px;
   font-weight: 540;
-  padding: 8px 10px;
+  padding: 7px 10px;
   margin: 0;
   justify-content: start;
-  border-radius: 8px;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  color: var(--wx-ink);
   gap: 10px;
 }
 .mw-operational .mw-side-links .nav-item:focus-visible {
   outline-offset: -3px;
 }
-.mw-operational .mw-side-links .nav-item.active::before {
-  display: none;
-}
 .mw-operational .mw-side-links .nav-label {
+  color: var(--wx-muted);
   font-size: 12px;
-  font-weight: 680;
-  padding-left: 10px;
-  margin: 16px 0 3px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0 10px;
+  margin: 15px 0 4px;
 }
 .mw-operational .mw-side-links .nav-item.active {
+  background: var(--wx-tint);
+  color: var(--brand);
   font-weight: 700;
 }
+.mw-operational .mw-nav-more {
+  border-top: 1px solid var(--wx-line);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.mw-operational .mw-more-toggle svg {
+  transition: transform 150ms var(--wx-move);
+}
+.mw-more-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
 .mw-operational .mw-side-bottom {
-  padding: 12px 6px 0;
+  flex: none;
+  padding: 14px 10px;
+  font-size: 13px;
+  color: var(--wx-muted);
   border-top: 1px solid var(--wx-line);
 }
 .mw-operational .mw-side-bottom .mw-connection-connected {
-  background: var(--brand);
+  background: var(--mera-green-600);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mw-operational .mw-side-links .nav-item:not(.active):hover,
+  .mw-operational .mera-jump button:hover,
+  .mw-operational .mw-location-options [role="option"]:hover,
+  .mw-operational .mw-switch-trigger:hover,
+  .mw-operational .mw-account summary:hover {
+    background: var(--mera-green-50);
+    color: var(--brand);
+  }
 }
 
 /* Dashboard */
@@ -440,7 +643,7 @@
   font-weight: 450;
 }
 .mw-operational :is(input, select, textarea) {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   accent-color: var(--brand);
 }
 .mw-operational :is(input, select, textarea):user-invalid {
@@ -543,48 +746,78 @@
   .mw-operational .mw-import-trigger {
     float: none;
   }
-  .mw-operational .mw-context > .mw-location-switcher {
-    flex-basis: 190px;
-  }
-  .mw-operational .mw-context > :first-child {
-    max-width: 190px;
-  }
   .mw-operational .mw-account-name {
     max-width: 95px;
   }
 }
+@media (max-width: 1000px), (pointer: coarse) {
+  .mw-operational .mw-side-links .nav-item,
+  .mw-operational .mera-jump input {
+    min-height: 44px;
+  }
+}
+@media (max-width: 1000px) {
+  .mw-operational .mw-side-nav.is-open {
+    z-index: 60;
+  }
+  .mw-operational .mw-nav-backdrop {
+    z-index: 59;
+  }
+  .mw-operational .mw-side-brand {
+    min-height: 54px;
+    padding-right: 0;
+  }
+}
 @media (max-width: 767px) {
-  .mw-operational header.mw-header {
-    flex-direction: row;
-    align-items: center;
-    padding-inline: 0;
+  .mera-workspace.mw-operational {
+    padding-top: 0;
   }
-  .mw-operational .mw-header .mw-context > .mw-account {
-    margin-left: 0;
-  }
-  .mw-operational .mw-phone-location {
-    font-size: 16px;
-  }
-  .mw-operational .mw-phone-location span[aria-label="Connected"] {
-    color: var(--brand);
-  }
-  .mw-operational .mw-phone-location span[aria-label="Offline"] {
-    color: var(--mera-danger);
-  }
-  .mw-operational .mw-heading {
-    gap: 10px;
-  }
-  .mw-operational > .mw-heading {
-    flex-direction: column;
-    align-items: start;
-    margin: 14px 0 18px;
-  }
-  .mw-operational .mw-page-meta {
-    justify-content: start;
+  .mw-operational .mw-context {
     gap: 8px;
   }
-  .mw-operational .mw-page-meta .mw-pill {
-    padding: 2px 8px;
+  .mw-operational .mw-switchers {
+    position: relative;
+    flex: 1;
+    gap: 4px;
+  }
+  .mw-operational .mw-location-switcher {
+    position: static;
+    flex: 1;
+  }
+  .mw-operational .mw-switch-trigger {
+    padding-inline: 2px;
+    gap: 4px;
+  }
+  .mw-switch-value strong {
+    font-size: 14px;
+  }
+  .mw-operational .mw-location-options {
+    left: 0;
+    width: min(340px, calc(100vw - 40px));
+    max-width: none;
+  }
+  .mw-operational .mw-header .mw-ask-trigger,
+  .mw-operational .mw-account summary > svg:last-child {
+    display: none;
+  }
+  .mw-operational .mw-update-indicator {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mw-operational > .mw-heading {
+    margin-block: 14px;
+    flex-direction: row;
+    align-items: start;
+  }
+  .mw-operational .mw-launch-link {
+    min-height: 44px;
+    margin: -10px 0 4px;
+  }
+  .mw-operational .mw-next-steps label {
+    min-height: 44px;
   }
   .mw-operational .mw-bottom-nav button {
     display: flex;
@@ -600,11 +833,12 @@
   }
   .mw-operational .mw-side-nav.is-open {
     inset: auto 0 0;
+    width: 100%;
+    height: auto;
     max-height: 88dvh;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  }
-  .mw-operational .mw-nav-backdrop {
-    z-index: 48;
+    border: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .mw-operational .mw-side-links [role="tablist"] > div {
     display: grid;
@@ -671,10 +905,27 @@
   .mw-operational .mgl-row {
     grid-template-columns: 22px minmax(0, 1fr);
     gap: 8px;
-    padding: 12px;
+    padding: 12px 0;
+  }
+  .mw-operational .mgl-row > :is(.mgl-status, button) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .mw-operational .mgl-foot .mw-actions {
+    flex-wrap: wrap;
   }
   .mw-operational .mw-overview .mw-flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .mw-operational
+    .mw-switch-trigger
+    > :is(.mw-location-tag, svg:first-child, img) {
+    display: none;
+  }
+  .mw-operational .mw-launch-link {
+    font-size: 12px;
   }
 }
 @media (max-width: 420px) {
@@ -710,20 +961,26 @@
     :is(
       .mw-side-nav.is-open,
       .mw-account-panel,
+      .mw-location-options,
+      .mera-jump > div,
+      #mw-more-workspace-pages,
       .ma-drawer,
       .mw-dialog-backdrop > section
     ) {
     animation: mw-enter 155ms ease-out;
+  }
+  .mw-operational .mw-nav-backdrop {
+    animation: mw-fade 155ms ease-out;
+  }
+  @keyframes mw-fade {
+    from {
+      opacity: 0;
+    }
   }
   @keyframes mw-enter {
     from {
       transform: translateY(7px);
       opacity: 0.5;
     }
-  }
-}
-@media (max-width: 1000px) {
-  body:has(.mw-side-nav.is-open) {
-    overflow: hidden;
   }
 }

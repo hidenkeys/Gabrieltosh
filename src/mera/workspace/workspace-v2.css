@@ -1,8 +1,4 @@
-/*
- * Workspace v2 — the owner and staff operating surface.
- * Loaded last. A working tool, so this changes type, surfaces and motion and
- * leaves layout alone. The organization's own colour (--brand) stays the accent.
- */
+/* Workspace typography, surfaces and interaction states. */
 .mera-workspace {
   --wx-paper: var(--mera-paper);
   --wx-bone: var(--mera-surface);
@@ -60,7 +56,7 @@
 .mera-workspace .mw-eyebrow {
   text-transform: none;
   letter-spacing: 0;
-  font-size: 0.8125rem;
+  font-size: 13px;
   font-weight: 650;
   color: var(--wx-muted);
 }
@@ -70,68 +66,6 @@
   font-size: 13px;
   font-weight: 650;
   padding: 5px 11px;
-}
-
-/* ---- Header ---- */
-.mera-workspace header.mw-header {
-  border-bottom-color: var(--wx-line);
-}
-.mera-workspace .mw-header select,
-.mera-workspace .mw-header .secondary {
-  border-radius: var(--radius-md);
-}
-
-/* ---- Side navigation: the active place is marked, and the mark moves with you ---- */
-.mera-workspace .mw-side-nav {
-  background: var(--wx-bone);
-  border-right-color: var(--wx-line);
-}
-.mera-workspace .mw-side-links .nav-label {
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--wx-muted);
-}
-.mera-workspace .mw-side-links .nav-item {
-  position: relative;
-  border-radius: var(--radius-md);
-  color: var(--wx-ink);
-  font-size: 0.9375rem;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    transform 160ms var(--wx-move);
-}
-.mera-workspace .mw-side-links .nav-item svg {
-  transition: transform 260ms var(--wx-move);
-}
-.mera-workspace .mw-side-links .nav-item.active {
-  background: var(--wx-tint);
-  color: var(--brand-dark, var(--wx-accent));
-  font-weight: 650;
-}
-.mera-workspace .mw-side-links .nav-item.active::before {
-  content: "";
-  position: absolute;
-  left: -18px;
-  top: 9px;
-  bottom: 9px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
-  background: var(--wx-accent);
-  animation: none;
-}
-.mera-workspace .mw-side-links .nav-item:active {
-  transform: scale(0.98);
-}
-@media (hover: hover) and (pointer: fine) {
-  .mera-workspace .mw-side-links .nav-item:not(.active):hover {
-    background: color-mix(in srgb, var(--wx-ink) 6%, transparent);
-  }
-  .mera-workspace .mw-side-links .nav-item:hover svg {
-    transform: translateX(2px);
-  }
 }
 
 /* ---- Surfaces ---- */
@@ -157,7 +91,7 @@
 }
 .mera-workspace .mw-stat small {
   color: var(--wx-muted);
-  font-size: 0.8125rem;
+  font-size: 13px;
   line-height: 1.5;
 }
 .mera-workspace .mw-note {
@@ -191,15 +125,14 @@
   transition:
     transform 160ms var(--wx-move),
     background-color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 220ms var(--wx-move);
+    border-color 160ms ease;
 }
 .mera-workspace button:active:not(:disabled) {
   transform: scale(0.97);
 }
 .mera-workspace .primary,
 .mera-workspace .secondary {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   font-weight: 650;
 }
 .mera-workspace .secondary {
@@ -208,9 +141,8 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .mera-workspace .primary:hover:not(:disabled) {
-    box-shadow: 0 8px 18px -8px
-      color-mix(in srgb, var(--wx-accent) 70%, transparent);
-    transform: translateY(-1px);
+    background: var(--mera-green-700);
+    box-shadow: none;
   }
   .mera-workspace .secondary:hover:not(:disabled) {
     border-color: color-mix(in srgb, var(--wx-ink) 40%, var(--wx-line));
@@ -219,10 +151,9 @@
 .mera-workspace input,
 .mera-workspace select,
 .mera-workspace textarea {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   transition:
-    border-color 180ms ease,
-    box-shadow 220ms var(--wx-move);
+    border-color 160ms ease;
 }
 .mera-workspace input:focus,
 .mera-workspace select:focus,
@@ -234,19 +165,6 @@
   outline: 3px solid var(--wx-accent);
   outline-offset: 2px;
 }
-
-/* ---- Moving between places: the heading and first row settle in once ---- */
-.mera-workspace .mw-heading {
-  animation: none;
-}
-.mera-workspace .mw-heading + * {
-  animation: none;
-}
-.mera-workspace [role="dialog"],
-.mera-workspace .mw-account-panel {
-  animation: none;
-}
-
 
 @media (prefers-reduced-motion: reduce) {
   .mera-workspace *,
@@ -311,7 +229,7 @@
 .mera-workspace .mera-guest-preview .mc-product :is(p, small) { color: var(--mc-surface-muted, var(--mc-muted)); }
 
 /* Phone service controls use existing workspace surfaces and venue accent. */
-.mw-bottom-nav, .mw-phone-location { display: none; }
+.mw-bottom-nav { display: none; }
 .mw-menu-quick { margin-block: 12px; }
 .mw-menu-quick .mw-row { gap: 12px; flex-wrap: wrap; }
 .mw-menu-quick label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
@@ -320,21 +238,13 @@
 .mw-table-qr-preview { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 767px) {
   .mera-workspace.mw-operational { padding-bottom: calc(84px + env(safe-area-inset-bottom)); min-width: 0; }
-  .mw-operational header.mw-header { display: flex; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; min-height: 60px; }
-  .mw-operational header.mw-header > .mw-brand { display: none; }
-  .mw-phone-location { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .mw-phone-location span { font-size: 13px; }
-  .mw-operational .mw-header .mw-context { display: contents; }
-  .mw-operational .mw-header .mw-context > :not(.mw-account) { display: none; }
   .mw-header .mw-account-name { display: none; }
   .mw-header .mw-account summary { min-height: 44px; min-width: 44px; }
   .mw-account-panel { position: absolute; right: 8px; max-width: calc(100vw - 24px); }
   .mw-operational .mw-mobile-nav-toggle { display: none; }
   .mw-bottom-nav { display: flex; position: fixed; z-index: 45; inset: auto 0 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--wx-bone); border-top: 1px solid var(--wx-line); }
-  .mw-bottom-nav button { flex: 1; min-width: 0; min-height: 56px; padding: 6px 3px; font-size: 13px; background: transparent; color: var(--wx-ink); border: 0; border-radius: var(--radius-md); }
+  .mw-bottom-nav button { flex: 1; min-width: 0; min-height: 56px; padding: 6px 3px; font-size: 13px; background: transparent; color: var(--wx-ink); border: 0; border-radius: var(--radius-sm); }
   .mw-bottom-nav button[aria-current="page"] { background: var(--wx-tint); color: var(--wx-accent); font-weight: 700; }
-  .mw-operational .mw-side-nav.is-open { inset: auto 0 calc(74px + env(safe-area-inset-bottom)); width: 100%; height: auto; max-height: 75dvh; border-radius: 18px 18px 0 0; z-index: 50; }
-  .mw-operational .mw-side-nav.is-open .mw-side-links { overflow-y: auto; }
   .mera-workspace :is(button, summary, input:not([type="checkbox"]), select) { min-height: 44px; }
   .mera-workspace :is(.mw-live-order, .mw-card, .mw-pos-container, .mw-menu-management) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   .mw-live-order-facts { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -348,10 +258,6 @@
 }
 @media (max-width: 767px) {
   .mw-operational .mw-account-panel { max-height: calc(100dvh - 150px); overflow-y: auto; }
-  .mw-account-switchers { display: grid; gap: 12px; min-width: 0; }
-  .mw-operational > .mw-heading > .mw-pill { display: none; }
 }
-.mw-menu-feedback { position: fixed; z-index: 55; right: 16px; bottom: 16px; max-width: min(480px, calc(100vw - 32px)); max-height: 35dvh; overflow-y: auto; background: var(--wx-bone); border: 1px solid var(--wx-line); box-shadow: 0 8px 24px color-mix(in srgb, var(--mera-info) 7.06%, transparent); }
+.mw-menu-feedback { position: fixed; z-index: 55; right: 16px; bottom: 16px; max-width: min(480px, calc(100vw - 32px)); max-height: 35dvh; overflow-y: auto; background: var(--wx-bone); border: 1px solid var(--wx-line); }
 @media (max-width: 767px) { .mw-menu-feedback { bottom: calc(84px + env(safe-area-inset-bottom)); left: 16px; } }
-
-.mw-side-nav { opacity: 1; transform: none; }

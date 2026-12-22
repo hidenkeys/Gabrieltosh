@@ -6,8 +6,13 @@ export function chooseField(
   value: string,
 ) {
   const combo = screen.queryByRole("combobox", { name: label });
-  if (combo) {
-    fireEvent.focus(combo);
+  const switcher =
+    label === "Location" || label === "Organization"
+      ? screen.queryByRole("button", { name: new RegExp("^" + label + ": ") })
+      : null;
+  if (combo || switcher) {
+    if (switcher) fireEvent.click(switcher);
+    else fireEvent.focus(combo);
     const list = screen.getByRole("listbox", { name: `${label} options` });
     const option = Array.from(list.querySelectorAll('[role="option"]')).find(
       (node: any) => node.dataset.value === value,

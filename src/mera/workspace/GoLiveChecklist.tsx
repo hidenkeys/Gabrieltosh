@@ -1,5 +1,5 @@
 import { openReadinessTarget } from "./readinessTargets";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { effectiveCapabilities, CAPABILITY_LABELS } from "./setup/venues";
 import LaunchReadiness from "./LaunchReadiness";
 const checks: Record<string, [string, string, string?, string?]> = {
@@ -56,8 +56,38 @@ const checks: Record<string, [string, string, string?, string?]> = {
     "Mera reviews new businesses before the first launch. We'll enable this for you.",
   ],
 };
+// Remember only the last confirmed count for this workspace scope. Other pages
+// must not mount the readiness controller or make their own launch requests.
+function LaunchProgress({
+  done,
+  total,
+  onSummary,
+}: {
+  done: number;
+  total: number;
+  onSummary: (summary: string) => void;
+}) {
+  useEffect(() => {
+    onSummary(done < total ? `${done} of ${total} launch steps done` : "");
+  }, [done, total, onSummary]);
+  if (!total) return null;
+  return (
+    <div
+      className="mgl-bar"
+      role="progressbar"
+      aria-label="Go-live progress"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={done}
+    >
+      <span style={{ width: `${(done / total) * 100}%` }} />
+    </div>
+  );
+}
+
 export default function GoLiveChecklist(
   props: Omit<React.ComponentProps<typeof LaunchReadiness>, "checklist"> & {
+    compact?: boolean;
     onImportMenu?: () => void;
     onboarding?: any;
   },
@@ -70,6 +100,7 @@ export default function GoLiveChecklist(
       return false;
     }
   });
+  const [summary, setSummary] = useState("");
   const [dismissed, setDismissed] = useState(
     !!props.onboarding?.data?.nextStepsDismissed,
   );
@@ -101,6 +132,27 @@ export default function GoLiveChecklist(
       nextFlight.current = false;
       setSavingNext(false);
     }
+  }
+  function toggleChecklist(next: boolean) {
+    setCollapsed(next);
+    try {
+      window.localStorage.setItem(key, String(next));
+    } catch {}
+  }
+  if (props.compact) {
+    if (!summary || props.settings?.launchState === "published") return null;
+    return (
+      <button
+        className="mw-launch-link"
+        type="button"
+        onClick={() => {
+          toggleChecklist(false);
+          props.onOpen?.("overview");
+        }}
+      >
+        {summary} · <strong>Continue setup</strong>
+      </button>
+    );
   }
   const nextSteps = (
     <section className="mw-card mw-next-steps" aria-label="Next steps">
@@ -191,36 +243,29 @@ export default function GoLiveChecklist(
               <div>
                 <h2>Ready to go live</h2>
                 <p>
-                  {done === rows.length
-                    ? "Everything is ready. Go live to start taking orders."
-                    : `${done} of ${rows.length} done. Finish these to start taking orders.`}
+                  {!rows.length
+                    ? actions.checking
+                      ? "Checking launch steps…"
+                      : "Launch steps unavailable."
+                    : done === rows.length
+                      ? "Everything is ready. Go live to start taking orders."
+                      : `${done} of ${rows.length} done. Finish these to start taking orders.`}
                 </p>
               </div>
               <button
+                type="button"
                 className="secondary"
                 aria-expanded={!collapsed}
-                onClick={() => {
-                  setCollapsed(!collapsed);
-                  try {
-                    window.localStorage.setItem(key, String(!collapsed));
-                  } catch {}
-                }}
+                onClick={() => toggleChecklist(!collapsed)}
               >
                 {collapsed ? "Show checklist" : "Hide checklist"}
               </button>
             </header>
-            <div
-              className="mgl-bar"
-              role="progressbar"
-              aria-label="Go-live progress"
-              aria-valuemin={0}
-              aria-valuemax={rows.length || 1}
-              aria-valuenow={done}
-            >
-              <span
-                style={{ width: `${(done / (rows.length || 1)) * 100}%` }}
-              />
-            </div>
+            <LaunchProgress
+              done={done}
+              total={rows.length}
+              onSummary={setSummary}
+            />
             {!collapsed && (
               <>
                 <ol className="mgl-list">

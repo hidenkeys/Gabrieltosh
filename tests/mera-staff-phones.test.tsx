@@ -107,6 +107,21 @@ test("phone More exposes full filtered section list, selects a destination and r
     const full = screen.getByRole("navigation", {
       name: "Organization workspace",
     });
+    const dialog = screen.getByRole("dialog", { name: "Workspace pages" });
+    assert.equal(dialog.getAttribute("aria-modal"), "true");
+    const close = within(dialog).getByRole("button", {
+      name: "Close workspace menu",
+    });
+    assert.equal(document.activeElement, close);
+    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
+    const orders = within(full).getByRole("tab", { name: "Orders" });
+    assert.equal(document.activeElement, orders);
+    fireEvent.keyDown(orders, { key: "Tab" });
+    assert.equal(document.activeElement, close);
+    assert.equal(
+      screen.queryByRole("navigation", { name: "Quick workspace pages" }),
+      null,
+    );
     assert.ok(full.classList.contains("is-open"), "sheet opened");
     assert.equal(
       within(full).queryByRole("tab", { name: "Menu", exact: true }),
@@ -371,6 +386,8 @@ function installWorkspace(
     "orders.fulfill",
     "tables.manage",
   ],
+  role = "waiter",
+  checks: { id: string; status: string }[] = [],
 ) {
   const calls: { path: string; method: string; body: any }[] = [];
   const settings = { capabilities };
@@ -380,7 +397,7 @@ function installWorkspace(
       {
         id: "o",
         name: "Juniper",
-        role: "waiter",
+        role,
         permissions,
         branches: [{ id: "b", name: "Main", settings }],
       },
@@ -434,11 +451,63 @@ function installWorkspace(
       return Response.json({ id: "sent" });
     if (path.endsWith("/help-requests")) return Response.json({ requests: [] });
     if (path.endsWith("/readiness"))
-      return Response.json({ checks: [], canPublish: false });
+      return Response.json({ checks, canPublish: false });
     return Response.json({});
   }) as typeof fetch;
   return calls;
 }
+test("phone has one launch checklist on Overview and only a setup link on Orders", async () => {
+  const original = globalThis.fetch;
+  try {
+    const checks = [
+      { id: "menu", status: "ready" },
+      { id: "printing", status: "blocked" },
+    ];
+    const calls = installWorkspace(
+      [],
+      ["reports.view", "organization.manage", "orders.view"],
+      "owner",
+      checks,
+    );
+    render(<Workspace user={{ id: "u", name: "Owner" }} notify={() => {}} />);
+    await screen.findByText(/^1 of 2 done/);
+    const header = within(screen.getByRole("banner", { name: "Workspace" }));
+    assert.ok(header.getByRole("button", { name: "Organization: Juniper" }));
+    assert.ok(header.getByRole("button", { name: "Location: Main" }));
+    const quick = within(
+      screen.getByRole("navigation", { name: "Quick workspace pages" }),
+    );
+    const checklist = () =>
+      screen.queryAllByRole("region", {
+        name: "Go-live checklist",
+        hidden: true,
+      });
+    assert.equal(checklist().length, 1);
+    assert.equal(screen.getAllByText("Ready to go live").length, 1);
+    fireEvent.click(screen.getByRole("button", { name: "Hide checklist" }));
+    fireEvent.click(quick.getByRole("button", { name: "Orders" }));
+    assert.equal(checklist().length, 0);
+    assert.equal(screen.queryByText("Ready to go live"), null);
+    assert.equal(calls.filter((c) => c.path.endsWith("/readiness")).length, 1);
+    checks[1].status = "ready";
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "1 of 2 launch steps done · Continue setup",
+      }),
+    );
+    await screen.findByText(/^Everything is ready/);
+    assert.equal(checklist().length, 1);
+    assert.ok(screen.getByRole("button", { name: "Hide checklist" }));
+    fireEvent.click(quick.getByRole("button", { name: "Orders" }));
+    assert.equal(screen.queryByText("Continue setup"), null);
+    assert.equal(checklist().length, 0);
+  } finally {
+    cleanup();
+    window.localStorage.clear();
+    globalThis.fetch = original;
+  }
+});
+
 test("returning visible and coming online immediately refresh workspace and show updated indicator", async () => {
   const original = globalThis.fetch;
   try {
