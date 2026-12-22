@@ -153,7 +153,7 @@ test("C1 persistent basket access retains customization, quantities and keyboard
   fireEvent.click(screen.getByRole("button", { name: "Add to basket" }));
   assert(screen.getByText("Regular · Less sugar"));
   fireEvent.click(
-    screen.getByRole("button", { name: "View basket, 1 item, ₦3,800.00" }),
+    screen.getByRole("button", { name: "View basket, 1 item, ₦3,800" }),
   );
   assert.equal(
     document.activeElement,
@@ -165,7 +165,7 @@ test("C1 persistent basket access retains customization, quantities and keyboard
     }),
   );
   assert.equal(
-    screen.queryByRole("button", { name: "View basket, 2 items, ₦7,600.00" }),
+    screen.queryByRole("button", { name: "View basket, 2 items, ₦7,600" }),
     null,
   );
   fireEvent.click(screen.getByRole("button", { name: "Back to menu" }));
@@ -173,7 +173,7 @@ test("C1 persistent basket access retains customization, quantities and keyboard
     document.activeElement,
     screen.getByRole("textbox", { name: "Search menu" }),
   );
-  assert(screen.getByRole("button", { name: "View basket, 2 items, ₦7,600.00" }));
+  assert(screen.getByRole("button", { name: "View basket, 2 items, ₦7,600" }));
   assert.equal(writes.length, 0);
   cleanup();
 });
@@ -242,7 +242,7 @@ test("C1 basket visibility suppresses the fixed shortcut during ordinary scrolli
   const { act } = await import("@testing-library/react");
   await act(() => callback([{ isIntersecting: true }]));
   assert.equal(
-    screen.queryByRole("button", { name: "View basket, 0 items, ₦0.00" }),
+    screen.queryByRole("button", { name: "View basket, 0 items, ₦0" }),
     null,
   );
   await act(() => callback([{ isIntersecting: false }]));

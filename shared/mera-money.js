@@ -17,11 +17,16 @@ const locales = {
   ZAR: "en-ZA",
 };
 /** All supported currencies use 100 integer minor units per major unit. */
-export function formatMoney(minorUnits, currency = "NGN") {
+export function formatMoney(
+  minorUnits,
+  currency = "NGN",
+  { wholeNaira = false } = {},
+) {
   return new Intl.NumberFormat(locales[currency] || "en", {
     style: "currency",
     currency,
-    minimumFractionDigits: 2,
+    minimumFractionDigits:
+      wholeNaira && currency === "NGN" && minorUnits % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(minorUnits / 100);
 }

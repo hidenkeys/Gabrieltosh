@@ -127,7 +127,7 @@ function ScopedSessionOrders({
       >
         Refresh session orders
       </button>
-      {loading && <p role="status">Loading your orders…</p>}
+      {loading && <p className="mc-loading" role="status">Loading your orders…</p>}
       {orders.map((order) => (
         <article key={order.id}>
           <p>

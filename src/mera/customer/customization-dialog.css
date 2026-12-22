@@ -173,3 +173,35 @@
     width: 100%;
   }
 }
+
+.mera-customer .mc-item-quantity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.mera-customer .mc-item-quantity .mi-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 0 auto;
+  gap: 12px;
+}
+.mera-customer .mc-item-quantity .mi-stepper > label {
+  font-size: 16px;
+  margin: 0;
+}
+.mera-customer .mc-item-quantity .mc-customization-price-note {
+  flex: 1 1 172px;
+}
+.mera-customer .mc-customization-dialog .mc-modal-actions .mc-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.mera-customer .mc-modal-actions .mc-primary strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,7 +1,8 @@
-import { useMoney } from "../ui/Currency";
+import { useGuestMoney } from "./guestMoney";
 import ItemContents, { ComboChoices, choiceComplete } from "./ItemContents";
 import { Chips } from "../ui/Chips";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Stepper } from "../ui/Stepper";
 import { useDialogFocus } from "../ui/useDialogFocus";
 type Choice = { id: string; name: string; price: number };
 type Variant = Choice & { stockMode?: string; stock?: number };
@@ -48,7 +49,7 @@ export type CustomizationDialogProps = {
   onVariantChange: (id: string) => void;
   onModifierToggle: (id: string, checked: boolean) => void;
   onClose: () => void;
-  onAdd: () => void;
+  onAdd: (quantity: number) => void;
   registerGroup?: (id: string, node: HTMLFieldSetElement | null) => void;
   fallbackFocus?: () => void;
 };
@@ -82,7 +83,7 @@ function SelectedCustomization({
   registerGroup,
   fallbackFocus,
 }: CustomizationDialogProps) {
-  const money = useMoney();
+  const money = useGuestMoney();
   const dialog = useRef<HTMLDivElement>(null),
     callbacks = useRef({ onClose, fallbackFocus });
   callbacks.current = { onClose, fallbackFocus };
@@ -104,7 +105,12 @@ function SelectedCustomization({
   const incomplete =
     !choiceComplete(product.choiceGroups || [], choiceKeys) ||
     !!(product.requiresTable && !hasTable);
-  const validEstimate = Number.isSafeInteger(estimate) && estimate >= 0;
+  const [quantity, setQuantity] = useState(1);
+  const total = estimate * quantity;
+  const validEstimate =
+    Number.isSafeInteger(estimate) &&
+    estimate >= 0 &&
+    Number.isSafeInteger(total);
   return (
     <div className="mc-modal-backdrop">
       <div
@@ -262,16 +268,20 @@ function SelectedCustomization({
         </div>
         {!browseOnly && (
           <footer className="mc-modal-actions">
-            <div>
-              <p>
-                Item estimate{" "}
-                <strong>
-                  {validEstimate ? money(estimate) : "Unavailable"}
-                </strong>
-              </p>
+            <div className="mc-item-quantity">
+              <Stepper
+                label="Quantity"
+                value={quantity}
+                min={1}
+                max={100}
+                disabled={disabled || unavailable}
+                onChange={(next) => {
+                  if (Number.isInteger(next) && next >= 1 && next <= 100)
+                    setQuantity(next);
+                }}
+              />
               <p className="mc-customization-price-note">
-                Final availability and any order-level charges are checked at
-                checkout.
+                Availability and charges are checked at checkout.
               </p>
             </div>
             <button
@@ -281,10 +291,13 @@ function SelectedCustomization({
               disabled={disabled || unavailable || incomplete || !validEstimate}
               onClick={() => {
                 if (!disabled && !unavailable && !incomplete && validEstimate)
-                  onAdd();
+                  onAdd(quantity);
               }}
             >
-              {addLabel}, {validEstimate ? money(estimate) : "Unavailable"}
+              {addLabel}
+              <strong aria-live="polite">
+                {validEstimate ? money(total) : "Unavailable"}
+              </strong>
             </button>
           </footer>
         )}

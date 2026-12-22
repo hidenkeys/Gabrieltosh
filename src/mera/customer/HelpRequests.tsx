@@ -499,7 +499,7 @@ function ScopedHelpRequests({
               </button>
             )}
           </header>
-          {loading && <p role="status">Checking your help requests…</p>}
+          {loading && <p className="mc-loading" role="status">Checking your help requests…</p>}
           {readError && (
             <p role="alert" className="mc-help-error">
               {readError}

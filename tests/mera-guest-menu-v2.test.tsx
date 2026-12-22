@@ -252,21 +252,17 @@ test("table QR plain item is placed in three clicks with tracking next steps", a
   assert.equal(writes[0].tableId, tableId);
   assert.ok(screen.getByRole("button", { name: "Order more" }));
 });
-test("fulfilment is asked once up front and retains the choice at basket", async (t) => {
+test("fulfilment is asked once in the basket and retained through quantity changes", async (t) => {
   mockApi(t);
   await mount();
-  assert.equal(screen.getAllByRole("group", { name: "Enjoy it" }).length, 1);
-  assert.ok(
-    document
-      .querySelector(".mc-menu")
-      ?.contains(screen.getByRole("group", { name: "Enjoy it" })) ||
-      !document
-        .querySelector(".mc-cart")
-        ?.contains(screen.getByRole("group", { name: "Enjoy it" })),
-  );
-  fireEvent.click(screen.getByRole("radio", { name: "Takeaway", exact: true }));
+  assert.equal(screen.queryByRole("group", { name: "Enjoy it" }), null);
   add();
   fireEvent.click(screen.getByRole("button", { name: /View basket,/ }));
+  const choice = screen.getByRole("group", { name: "Enjoy it" });
+  assert.ok(document.querySelector(".mc-cart")?.contains(choice));
+  assert.equal(document.querySelector(".mc-menu")?.contains(choice), false);
+  fireEvent.click(screen.getByRole("radio", { name: "Takeaway", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Add one Tea" }));
   assert.equal(
     (
       screen.getByRole("radio", {
@@ -332,28 +328,12 @@ test("tracking shows next steps for every stage and help includes the known tabl
   assert.match(writes[0].message, /^Table 2:/);
 });
 test("195-item menu keeps category sections navigable and follows the visible section", async (t) => {
-  let observeSection: ((entries: any[]) => void) | undefined;
-  const original = Object.getOwnPropertyDescriptor(
-    globalThis,
-    "IntersectionObserver",
-  );
-  Object.defineProperty(globalThis, "IntersectionObserver", {
-    configurable: true,
-    value: class {
-      constructor(
-        private callback: (entries: any[]) => void,
-        private options: any,
-      ) {
-        if (options.rootMargin) observeSection = callback;
-      }
-      observe() {}
-      disconnect() {}
-    },
-  });
+  const original = window.requestAnimationFrame;
+  window.requestAnimationFrame = (callback) =>
+    window.setTimeout(() => callback(performance.now()), 0);
   t.after(() => {
-    if (original)
-      Object.defineProperty(globalThis, "IntersectionObserver", original);
-    else delete (globalThis as any).IntersectionObserver;
+    window.requestAnimationFrame = original;
+    window.scrollY = 0;
   });
   mockApi(t, {
     ...menu,
@@ -366,26 +346,23 @@ test("195-item menu keeps category sections navigable and follows the visible se
   });
   render(<CustomerExperience />);
   await screen.findByRole("heading", { name: "Category 12" });
+  await screen.findByRole("heading", { name: "Your basket" });
   assert.equal(document.querySelectorAll(".mc-product").length, 195);
   assert.equal(document.querySelectorAll(".mc-section-heading").length, 13);
-  const { act } = await import("@testing-library/react");
-  await act(() =>
-    observeSection?.([
-      {
-        isIntersecting: true,
-        target: screen.getByRole("heading", { name: "Category 12" }),
-      },
-    ]),
-  );
-  assert.equal(
-    (
-      screen.getByRole("radio", {
-        name: "Category 12",
-        exact: true,
-      }) as HTMLInputElement
-    ).checked,
-    true,
-  );
+  const headings = document.querySelectorAll<HTMLElement>(".mc-section-heading");
+  const bar = document.querySelector<HTMLElement>(".mc-menu-controls")!;
+  bar.getBoundingClientRect = () => ({ bottom: 120 }) as DOMRect;
+  Object.defineProperty(document.documentElement, "scrollHeight", { value: 30000, configurable: true });
+  t.after(() => Reflect.deleteProperty(document.documentElement, "scrollHeight"));
+  headings.forEach((heading, i) => {
+    heading.getBoundingClientRect = () => ({ top: 120 + i * 1500 - window.scrollY }) as DOMRect;
+  });
+  window.scrollY = 12 * 1500;
+  fireEvent.scroll(window);
+  assert.ok(await screen.findByRole("radio", { name: "Category 12", checked: true }));
+  window.scrollY -= 10;
+  fireEvent.scroll(window);
+  assert.ok(await screen.findByRole("radio", { name: "Category 11", checked: true }));
 });
 test("phone basket traps focus, closes with Escape, and places a table order in three clicks", async (t) => {
   const original = Object.getOwnPropertyDescriptor(window, "matchMedia");
@@ -472,6 +449,7 @@ test("only supported fulfilment modes are offered", async (t) => {
     branch: { ...menu.branch, settings: { serviceModes: ["table_service"] } },
   });
   await mount();
+  add();
   assert.equal(
     screen.queryByRole("radio", { name: "Takeaway", exact: true }),
     null,
@@ -580,8 +558,81 @@ test("starting price and initial size both skip sold out variants", async (t) =>
   });
   render(<CustomerExperience />);
   await screen.findByRole("heading", { name: "Your basket" });
-  assert(screen.getByText("From ₦2,100.00"));
+  assert(screen.getByText("From ₦2,100"));
   fireEvent.click(screen.getByRole("button", { name: "Choose: Tea" }));
-  const large = screen.getByRole("radio", { name: "Large, ₦2,100.00" });
+  const large = screen.getByRole("radio", { name: "Large, ₦2,100" });
   assert.equal((large as HTMLInputElement).checked, true);
+});
+
+
+test("guest prices keep real kobo and quantity totals merge with a quick add", async (t) => {
+  mockApi(t, { ...menu, products: [{ ...plain, price: 250050 }] });
+  await mount();
+  assert.ok(screen.getByText("₦2,500.50"));
+  add();
+  fireEvent.click(screen.getByRole("button", { name: "View details: Tea" }));
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.click(dialog.getByRole("button", { name: "Increase Quantity" }));
+  assert.ok(dialog.getByText("₦5,001"));
+  fireEvent.click(dialog.getByRole("button", { name: "Add to basket" }));
+  assert.ok(screen.getByRole("button", { name: "View basket, 3 items, ₦7,501.50" }));
+  assert.equal(document.querySelectorAll(".mc-checkout-items .mc-line").length, 1);
+});
+
+test("phone header opens the basket and keeps search and guest services accessible", async (t) => {
+  const original = Object.getOwnPropertyDescriptor(window, "matchMedia");
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: (query: string) => ({
+      matches: query.includes("max-width"),
+      addEventListener() {},
+      removeEventListener() {},
+    }),
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(window, "matchMedia", original);
+    else Reflect.deleteProperty(window, "matchMedia");
+  });
+  mockApi(t);
+  render(<CustomerExperience />);
+  const tea = await screen.findByRole("button", { name: "Add: Tea" });
+  await waitFor(() => assert.equal((tea as HTMLButtonElement).disabled, false));
+  const header = within(screen.getByRole("banner"));
+  fireEvent.click(header.getByRole("button", { name: "Open basket, 0 items" }));
+  assert.ok(screen.getByText(/Your basket is empty/));
+  fireEvent.click(screen.getByRole("button", { name: "Back to menu" }));
+  const toggle = screen.getByRole("button", { name: "Search and filter menu" });
+  fireEvent.click(toggle);
+  const search = screen.getByRole("textbox", { name: "Search menu" });
+  assert.equal(document.activeElement, search);
+  fireEvent.change(search, { target: { value: "Tea" } });
+  assert.equal(screen.queryByRole("button", { name: "Add: Toast" }), null);
+  fireEvent.keyDown(search, { key: "Escape" });
+  assert.equal(document.activeElement, toggle);
+  fireEvent.click(tea);
+  assert.equal(screen.queryByRole("group", { name: "Enjoy it" }), null);
+  fireEvent.click(header.getByRole("button", { name: "Open basket, 1 item" }));
+  const basket = within(screen.getByRole("dialog", { name: "Your basket" }));
+  fireEvent.click(basket.getByRole("radio", { name: "Takeaway" }));
+  fireEvent.click(basket.getByRole("button", { name: "Close basket" }));
+  fireEvent.click(screen.getByRole("button", { name: "View basket, 1 item, ₦1,000" }));
+  assert.equal((screen.getByRole("radio", { name: "Takeaway" }) as HTMLInputElement).checked, true);
+  fireEvent.keyDown(document, { key: "Escape" });
+  fireEvent.click(header.getByRole("button", { name: "More" }));
+  assert.ok(screen.getByRole("menuitem", { name: "Join a table" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Your order" }));
+  fireEvent.click(screen.getByRole("button", { name: "Browse menu" }));
+  assert.ok(screen.getByRole("button", { name: "Open basket, 1 item" }));
+});
+
+test("tracking identifies the current and completed steps and handles interrupted orders", () => {
+  const view = render(<OrderProgress order={{ status: "preparing", fulfillment: "table_service" }} />);
+  assert.match(document.querySelector('[aria-current="step"]')!.textContent!, /Preparing/);
+  assert.equal(document.querySelectorAll('[data-complete="true"]').length, 1);
+  view.rerender(<OrderProgress order={{ status: "served", fulfillment: "table_service" }} />);
+  assert.match(document.querySelector('[aria-current="step"]')!.textContent!, /Served/);
+  assert.equal(document.querySelectorAll('[data-complete="true"]').length, 3);
+  view.rerender(<OrderProgress order={{ status: "cancelled" }} />);
+  assert.equal(screen.queryByRole("list"), null);
+  assert.ok(screen.getByText(/Ask the team for help/));
 });

@@ -1,4 +1,4 @@
-import { useMoney } from "../ui/Currency";
+import { useGuestMoney } from "./guestMoney";
 import { useEffect, useRef, useState } from "react";
 import ReasonInput from "../ui/ReasonInput";
 import { customerRequest, requestId } from "./client";
@@ -34,7 +34,7 @@ function ScopedGuestActivity({
   prefix: string;
   timeZone?: string;
 }) {
-  const money = useMoney();
+  const money = useGuestMoney();
   const [activity, setActivity] = useState<any>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -179,7 +179,7 @@ function ScopedGuestActivity({
       >
         Refresh your activity
       </button>
-      {loading && <p role="status">Loading your activity…</p>}
+      {loading && <p className="mc-loading" role="status">Loading your activity…</p>}
       {error && <p role="alert">{error}</p>}
       {pendingJournal.current && (
         <p role="status">

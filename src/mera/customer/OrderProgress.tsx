@@ -18,7 +18,23 @@ export default function OrderProgress({ order }: { order: any }) {
       served: 3,
     } as Record<string, number>
   )[order.status];
-  if (index === undefined) return null;
+  if (index === undefined) {
+    const stopped = order.status === "cancelled" || order.status === "rejected";
+    if (!stopped && order.status !== "pending") return null;
+    return (
+      <section
+        className="mc-progress"
+        aria-label="Order progress"
+        aria-live="polite"
+      >
+        <p>
+          {stopped
+            ? "Ask the team for help before ordering again."
+            : "Waiting for the venue to confirm your order. Check here for updates."}
+        </p>
+      </section>
+    );
+  }
   const next = [
     "Your order is with the team. Wait here for updates.",
     "The team is preparing your order. We’ll update this page when it’s ready.",
@@ -30,7 +46,11 @@ export default function OrderProgress({ order }: { order: any }) {
       : "Your order has been collected. Enjoy your meal.",
   ];
   return (
-    <section aria-label="Order progress" aria-live="polite">
+    <section
+      className="mc-progress"
+      aria-label="Order progress"
+      aria-live="polite"
+    >
       <ol className="mc-order-steps">
         {steps.map((step, i) => (
           <li
@@ -38,8 +58,9 @@ export default function OrderProgress({ order }: { order: any }) {
             data-complete={i < index}
             aria-current={i === index ? "step" : undefined}
           >
+            <span aria-hidden="true">{i < index ? "✓" : i + 1}</span>
             {step}
-            {i < index ? " ✓" : ""}
+            {i < index && <span className="mc-sr-only"> complete</span>}
           </li>
         ))}
       </ol>

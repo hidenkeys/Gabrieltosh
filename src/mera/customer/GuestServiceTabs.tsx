@@ -1,3 +1,4 @@
+import { Ellipsis } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 export function showBranchPicker(branchCount: number, branchPinned: boolean) {
   return branchCount > 1 && !branchPinned;
@@ -9,6 +10,7 @@ export function GuestServiceTabs({
   tableService,
   visit,
   reservations,
+  compact = false,
 }: {
   tab: string;
   onChange: (tab: string) => void;
@@ -16,6 +18,7 @@ export function GuestServiceTabs({
   tableService: boolean;
   visit: boolean;
   reservations: boolean;
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null),
@@ -25,7 +28,15 @@ export function GuestServiceTabs({
     onChange(value);
     trigger.current?.focus();
   };
+  const tabs = [
+    ["menu", "Menu"],
+    ["track", "Your order"],
+    ...(!tableKnown && (tableService || visit)
+      ? [["visit", visit ? "Your table" : "Join a table"]]
+      : []),
+  ];
   const actions = [
+    ...(compact ? tabs.slice(1) : []),
     ["help", "Ask for help"],
     ...(reservations ? [["reserve", "Reserve a table"]] : []),
   ];
@@ -42,21 +53,16 @@ export function GuestServiceTabs({
   }, [open]);
   return (
     <nav className="mc-tabs" aria-label="Customer services">
-      {[
-        ["menu", "Menu"],
-        ["track", "Your order"],
-        ...(!tableKnown && (tableService || visit)
-          ? [["visit", visit ? "Your table" : "Join a table"]]
-          : []),
-      ].map(([value, label]) => (
-        <button
-          key={value}
-          aria-pressed={tab === value}
-          onClick={() => onChange(value)}
-        >
-          {label}
-        </button>
-      ))}
+      {!compact &&
+        tabs.map(([value, label]) => (
+          <button
+            key={value}
+            aria-pressed={tab === value}
+            onClick={() => onChange(value)}
+          >
+            {label}
+          </button>
+        ))}
       <div
         className="mc-more"
         ref={root}
@@ -67,6 +73,7 @@ export function GuestServiceTabs({
       >
         <button
           ref={trigger}
+          aria-label="More"
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls="mc-more-menu"
@@ -79,7 +86,7 @@ export function GuestServiceTabs({
             }
           }}
         >
-          More
+          {compact ? <Ellipsis aria-hidden="true" /> : "More"}
         </button>
         {open && (
           <div

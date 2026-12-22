@@ -4,7 +4,7 @@ import { useDialogFocus } from "../ui/useDialogFocus";
 import { readBasket, saveBasket } from "./basketStorage";
 import OrderProgress from "./OrderProgress";
 import { orderingStatus } from "./orderingStatus";
-import { MapPin, Search, ShoppingBag, ArrowLeft, X } from "lucide-react";
+import { ChevronDown, MapPin, ShoppingBag, ArrowLeft } from "lucide-react";
 import MenuProduct, { type Product, inStock } from "./MenuProduct";
 import ItemContents, {
   choiceKey,
@@ -15,10 +15,9 @@ import ItemContents, {
 import ReasonInput from "../ui/ReasonInput";
 import { Combobox } from "../ui/Combobox";
 import ReservationOptions from "./ReservationOptions";
-import { Chips } from "../ui/Chips";
 import { Segmented } from "../ui/Segmented";
 import { Stepper } from "../ui/Stepper";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MeraLoading } from "../ui/MeraEntry";
 import { brandingStyle } from "../branding";
 import {
@@ -27,7 +26,7 @@ import {
   activityLabel,
   customerDate,
 } from "./orderPresentation";
-import { categoryNavigation, matchesCategory } from "./categories";
+import { categoryNavigation } from "./categories";
 import { quoteDeadline, quoteReviewExpired } from "./quoteClock";
 import {
   assertCheckoutSession,
@@ -60,9 +59,13 @@ import {
   reservationStatusLabel,
   reservationDateLabel,
 } from "./reservationPresentation";
-import { formatMoney } from "../../../shared/mera-money.js";
+import { useGuestMoney } from "./guestMoney";
+import MenuControls from "./MenuControls";
 import { CurrencyContext } from "../ui/Currency";
 import { customerRequest, requestId } from "./client";
+
+const sectionKey = (p: Product) =>
+  p.categoryId ? "id:" + p.categoryId : "legacy:" + p.category;
 
 type CartLine = {
   choices?: any[];
@@ -114,7 +117,8 @@ export default function CustomerExperience({
     [error, setError] = useState(""),
     [diet, setDiet] = useState(""),
     [search, setSearch] = useState(""),
-    [category, setCategory] = useState("All"),
+    [searchOpen, setSearchOpen] = useState(false),
+    [venueOpen, setVenueOpen] = useState(false),
     [tab, setTab] = useState("menu"),
     [cart, setCart] = useState<CartLine[]>([]),
     [selected, setSelected] = useState<Product | null>(null),
@@ -135,7 +139,7 @@ export default function CustomerExperience({
       ? value
       : undefined;
   const currency = menu?.branch?.currency || "NGN";
-  const money = (minor: number) => formatMoney(minor, currency);
+  const money = useGuestMoney(currency);
   const logo = assetUrl(menu?.organization?.branding?.logo);
   const photoFor = (product: Product) => {
     const file = (bingChun || product.imageCode) && productPhotos[product.imageCode || product.code]?.src;
@@ -232,7 +236,10 @@ export default function CustomerExperience({
     onClose: () => setBasketOpen(false),
   });
   useEffect(() => {
-    if (tab !== "menu") setBasketOpen(false);
+    if (tab !== "menu") {
+      setBasketOpen(false);
+      setSearchOpen(false);
+    }
   }, [tab]);
   const basketRestored = useRef("");
   const basketMenuVersion = useRef(0);
@@ -642,39 +649,43 @@ export default function CustomerExperience({
       window.removeEventListener("online", refresh);
     };
   }, [visit?.visit?.id]);
-  const products: Product[] = menu?.products || [];
+  const products: Product[] = useMemo(() => menu?.products || [], [menu]);
   const bookedReservationId =
     reservation &&
     ["confirmed", "arrived", "seated"].includes(reservation.status)
       ? reservation.id
       : undefined;
   const hasTableContext = !!visit?.visit?.id || !!bookedReservationId;
-  const publishedCategories = menu?.categories || [];
-  const categories = [
-    { key: "All", label: "All", depth: 0 },
-    ...categoryNavigation(publishedCategories, products),
-  ];
-  // Show items in menu order: by their category's position, then by name.
-  const categoryRank = new Map(
-    publishedCategories.map((c: any) => [c.id, c.sortOrder ?? 0]),
-  );
-  const diets = [...new Set(products.flatMap(p=>p.dietary || []))].filter(Boolean).sort();
-  const selectedDiet = diets.includes(diet) ? diet : "";
-  const visibleProducts = products
-    .filter(p=>!selectedDiet || p.dietary?.includes(selectedDiet))
-    .filter(
-      (product) =>
-        `${product.name} ${product.description} ${product.category} ${categories.find(c => c.key === "id:" + product.categoryId)?.label || ""}`
+  const publishedCategories = useMemo(() => menu?.categories || [], [menu]);
+  const { categories, diets, selectedDiet, visibleProducts } = useMemo(() => {
+    const categories = [
+      { key: "All", label: "All", depth: 0 },
+      ...categoryNavigation(publishedCategories, products),
+    ];
+    const rank = new Map(categories.map((item, i) => [item.key, i]));
+    const diets = [...new Set(products.flatMap((p) => p.dietary || []))]
+      .filter(Boolean)
+      .sort();
+    const selectedDiet = diets.includes(diet) ? diet : "";
+    const query = search.trim().toLowerCase();
+    const visibleProducts = products
+      .filter((p) => !selectedDiet || p.dietary?.includes(selectedDiet))
+      .filter((p) => {
+        if (!query) return true;
+        const label = categories[rank.get(sectionKey(p)) ?? -1]?.label || "";
+        return `${p.name} ${p.description} ${p.category} ${label}`
           .toLowerCase()
-          .includes(search.trim().toLowerCase()),
-    )
-    .sort(
-      (a: any, b: any) =>
-        ((categoryRank.get(a.categoryId) as number) ?? 9999) -
-          ((categoryRank.get(b.categoryId) as number) ?? 9999) ||
-        String(a.categoryId || a.category).localeCompare(String(b.categoryId || b.category)) ||
-        String(a.name).localeCompare(String(b.name)),
-    );
+          .includes(query);
+      })
+      .sort(
+        (a, b) =>
+          (rank.get(sectionKey(a)) ?? categories.length) -
+            (rank.get(sectionKey(b)) ?? categories.length) ||
+          sectionKey(a).localeCompare(sectionKey(b)) ||
+          a.name.localeCompare(b.name),
+      );
+    return { categories, diets, selectedDiet, visibleProducts };
+  }, [products, publishedCategories, diet, search]);
   function needsChoices(p: Product) {
     return (
       !!p.variants?.length ||
@@ -728,31 +739,6 @@ export default function CustomerExperience({
     checkoutKey.current = requestId();
   }
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined" || tab !== "menu") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries.find((entry) => entry.isIntersecting);
-        if (entry?.target)
-          setCategory((entry.target as HTMLElement).dataset.menuSection || "All");
-      },
-      { rootMargin: "-10% 0px -70% 0px" },
-    );
-    document
-      .querySelectorAll("[data-menu-section]")
-      .forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [menu, search, selectedDiet, tab]);
-  // Keep the active category in view without scrolling the document.
-  useEffect(() => {
-    const chip = document.querySelector<HTMLInputElement>(".mc-category-chips input:checked")?.closest<HTMLElement>(".mi-choice-option");
-    const strip = chip?.parentElement;
-    if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return;
-    const bounds = strip.getBoundingClientRect();
-    const rect = chip.getBoundingClientRect();
-    if (rect.left < bounds.left || rect.right > bounds.right)
-      strip.scrollLeft += rect.left - bounds.left - (bounds.width - rect.width) / 2;
-  }, [category, tab, selectedDiet, search]);
-  useEffect(() => {
     if (!menu || scannedTable || visit) return;
     const settings = menu.branch.settings;
     const counter = settings?.capabilities
@@ -778,6 +764,7 @@ export default function CustomerExperience({
   function returnToMenu() {
     setBasketOpen(false);
     setBasketViewed(false);
+    if (phone) return;
     searchRef.current?.scrollIntoView?.({ block: "start", behavior: "auto" });
     searchRef.current?.focus({ preventScroll: true });
   }
@@ -850,7 +837,7 @@ export default function CustomerExperience({
     });
     if (generation === checkoutGeneration.current) setHasGuest(true);
   }
-  function addProduct() {
+  function addProduct(quantity: number) {
     if (checkoutIntentRef.current || checkoutInFlight.current) return;
     if (
       !selected ||
@@ -904,10 +891,16 @@ export default function CustomerExperience({
       ...[...modifiers].sort(),
       ...[...choiceKeys].sort(),
     ].join(":");
+    const existing = cart.find((line) => line.key === key)?.quantity ?? 0;
+    if (existing + quantity > 100) {
+      setModifierError(null);
+      setCustomizationError(`You already have ${existing} in your basket. You can order up to 100 of this selection.`);
+      return;
+    }
     setCart((old) =>
       old.some((l) => l.key === key)
         ? old.map((l) =>
-            l.key === key ? { ...l, quantity: l.quantity + 1 } : l,
+            l.key === key ? { ...l, quantity: l.quantity + quantity } : l,
           )
         : [
             ...old,
@@ -915,7 +908,7 @@ export default function CustomerExperience({
               key,
               productId: selected.id,
               name: selected.name,
-              quantity: 1,
+              quantity,
               variantId: variant || undefined,
               modifiers: [...modifiers],
               choices: selectedChoices(selected.choiceGroups || [], choiceKeys),
@@ -1677,19 +1670,84 @@ export default function CustomerExperience({
   ) : null;
   if (!menu)
     return (
-      <MeraLoading
-        retryLabel="Refresh menu"
-        title="Opening the menu…"
-        description="Finding your venue and its current menu."
-        error={error}
-        onRetry={() => void load()}
-      />
+      <div className={error ? "mc-entry-error" : "mc-entry-loading"}>
+        <MeraLoading
+          retryLabel="Refresh menu"
+          title="Opening the menu…"
+          description="Finding your venue and its current menu."
+          error={error}
+          onRetry={() => void load()}
+        />
+      </div>
     );
+  const compactMenu = phone && tab === "menu";
+  const settings = menu.branch.settings;
+  const pickupOffered = settings?.capabilities
+    ? settings.capabilities.includes("counter_ordering")
+    : !settings?.serviceModes || settings.serviceModes.includes("counter_takeaway");
+  const tableOffered =
+    menu.tableService === true ||
+    settings?.serviceModes?.includes("table_service") ||
+    settings?.capabilities?.includes("table_service") ||
+    checkoutIntent?.fulfillment === "table_service";
+  const services = (
+    <GuestServiceTabs
+      compact={compactMenu}
+      tab={tab}
+      onChange={(value) => {
+        setTab(value);
+        setVenueOpen(false);
+        setError("");
+        setSuccess("");
+      }}
+      tableKnown={!!scannedTable}
+      tableService={menu.tableService !== false}
+      visit={!!visit}
+      reservations={menu.reservationsOffered !== false || tab === "reserve"}
+    />
+  );
+  const branchPicker = showBranchPicker(branches.length, branchPinned) && (
+    <div className="mc-branch-selector">
+      <Combobox
+        label="Choose branch"
+        value={branch}
+        disabled={checkoutLocked}
+        options={branches.map((option: any) => ({
+          value: option.id,
+          label: option.name,
+        }))}
+        onChange={(value) => {
+          if (!value) return;
+          if (
+            cart.length &&
+            !window.confirm("Changing branch clears this basket. Continue?")
+          )
+            return;
+          window.location.assign(
+            `/mera/menu/${encodeURIComponent(slug)}/${encodeURIComponent(value)}`,
+          );
+        }}
+      />
+    </div>
+  );
+  const hasVenueDetails =
+    phone &&
+    !!(
+      branchPicker ||
+      cover ||
+      menu.organization?.branding?.description ||
+      menu.branch?.settings?.address
+    );
+  const Brand = hasVenueDetails ? "button" : "div";
   return (
     <CurrencyContext.Provider value={currency}><div
       className={"mera-customer" + (tab === "menu" ? " mc-menu-view" : "")}
       style={{
-        ...brandingStyle(menu?.organization?.branding),
+        ...brandingStyle({
+          primary: "#153f32",
+          accent: "#e4ebe5",
+          ...menu.organization?.branding,
+        }),
         fontFamily: "var(--mera-sans)",
       }}
     >
@@ -1705,7 +1763,19 @@ export default function CustomerExperience({
         aria-hidden={selected ? true : undefined}
       >
         <div className="mc-wrap">
-          <div className="mc-brand">
+          <Brand
+            className="mc-brand"
+            {...(hasVenueDetails
+              ? {
+                  "aria-expanded": venueOpen,
+                  "aria-controls": "mc-venue-details",
+                  onClick: () => {
+                    setVenueOpen(!venueOpen);
+                    window.scrollTo({ top: 0 });
+                  },
+                }
+              : {})}
+          >
             {logo || bingChun ? (
               <img
                 src={logo || "/brand/brand-logo.png"}
@@ -1721,41 +1791,52 @@ export default function CustomerExperience({
             )}
             <span>
               {menu?.organization?.name || "Mera"}
-              <small>
-                {menu?.branch?.name || "Customer menu"}
-              </small>
+              <small>{menu?.branch?.name || "Customer menu"}</small>
             </span>
-          </div>
+            {hasVenueDetails && <ChevronDown size={16} aria-hidden="true" />}
+          </Brand>
 
-          {menu.orderingAvailable && !previewToken && !showBranchPicker(branches.length, branchPinned) && (
-            <span className="mc-service-status">Taking orders</span>
+          {scannedTable ? (
+            <button
+              type="button"
+              className="mc-service-chip"
+              aria-label="Join table bill"
+              aria-describedby="mc-table-description"
+              onClick={() => setTab("visit")}
+            >
+              <span>{scannedTable.name}</span>
+            </button>
+          ) : (
+            tab === "menu" &&
+            menu.orderingAvailable &&
+            !previewToken && (
+              <span className="mc-service-chip">
+                <span>
+                  {visit?.visit?.tableName ||
+                    (fulfillment === "table_service"
+                      ? "Dine in"
+                      : fulfillment === "takeaway"
+                        ? "Takeaway"
+                        : "Pickup")}
+                </span>
+              </span>
+            )
           )}
-          {showBranchPicker(branches.length, branchPinned) && (
-            <div className="mc-branch-selector">
-              <Combobox
-                label="Choose branch"
-                value={branch}
-                disabled={checkoutLocked}
-                options={branches.map((option: any) => ({
-                  value: option.id,
-                  label: option.name,
-                }))}
-                onChange={(value) => {
-                  if (!value) return;
-                  if (
-                    cart.length &&
-                    !window.confirm(
-                      "Changing branch clears this basket. Continue?",
-                    )
-                  )
-                    return;
-                  window.location.assign(
-                    `/mera/menu/${encodeURIComponent(slug)}/${encodeURIComponent(value)}`,
-                  );
-                }}
-              />
-            </div>
+          {!phone && branchPicker}
+          {compactMenu && (menu.orderingAvailable || checkoutIntent) && (
+            <button
+              type="button"
+              className="mc-header-basket"
+              aria-label={`Open basket, ${basketQuantity} ${basketQuantity === 1 ? "item" : "items"}`}
+              aria-haspopup="dialog"
+              aria-controls="mc-basket"
+              onClick={openBasket}
+            >
+              <ShoppingBag size={22} aria-hidden="true" />
+              {basketQuantity > 0 && <span>{basketQuantity}</span>}
+            </button>
           )}
+          {compactMenu && services}
         </div>
       </header>
       <main
@@ -1763,54 +1844,61 @@ export default function CustomerExperience({
         inert={!!selected}
         aria-hidden={selected ? true : undefined}
       >
-              {!menu.orderingAvailable && (
-                <p className="mc-ordering-status" role="status">
-                  {orderingStatus(menu.branch)}
-                </p>
-              )}
-        <h1 className="mc-sr-only" id="mc-menu-title">Menu</h1>
-        {tab === "menu" && (cover || menu.organization?.branding?.description || menu.branch?.settings?.address) && (
-        <section className="mc-hero" aria-labelledby="mc-menu-title">
-          <div>
-            {menu?.organization?.branding?.description && <p>{menu.organization.branding.description}</p>}
-            {menu?.branch?.settings?.address && (
-              <p className="mc-note mc-address">
-                <MapPin size={16} aria-hidden="true" />{menu.branch.settings.address}
-              </p>
+        {!menu.orderingAvailable && (
+          <p className="mc-ordering-status" role="status">
+            {orderingStatus(menu.branch)}
+          </p>
+        )}
+        <h1 className="mc-sr-only" id="mc-menu-title">
+          Menu
+        </h1>
+        <div id="mc-venue-details" hidden={phone && !venueOpen}>
+          {phone && branchPicker}
+          {(phone || tab === "menu") &&
+            (cover ||
+              menu.organization?.branding?.description ||
+              menu.branch?.settings?.address) && (
+              <section className="mc-hero" aria-labelledby="mc-menu-title">
+                <div>
+                  {menu?.organization?.branding?.description && (
+                    <p>{menu.organization.branding.description}</p>
+                  )}
+                  {menu?.branch?.settings?.address && (
+                    <p className="mc-note mc-address">
+                      <MapPin size={16} aria-hidden="true" />
+                      {menu.branch.settings.address}
+                    </p>
+                  )}
+                </div>
+                {cover && (
+                  <img
+                    className="mc-uploaded-cover"
+                    src={cover}
+                    alt={`${menu.organization.name} welcome`}
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                    }}
+                  />
+                )}
+              </section>
             )}
-          </div>
-          {cover && (
-            <img
-              className="mc-uploaded-cover"
-              src={cover}
-              alt={`${menu.organization.name} welcome`}
-              onError={(event) => {
-                event.currentTarget.hidden = true;
-              }}
-            />
-          )}
-        </section>)}
-        {requestedTable && menu && (
+        </div>
+        {scannedTable && (
+          <p className="mc-sr-only" id="mc-table-description">
+            {scannedTable.name},{" "}
+            {menu.orderingAvailable ? "ordering to your " : "your "}
+            {scannedTable.zone?.trim().toLowerCase() === "rooms"
+              ? "room"
+              : "table"}
+          </p>
+        )}
+        {requestedTable && !scannedTable && (
           <div className="mc-alert mc-table-context" role="status">
-            {scannedTable ? (
-              <>
-                {scannedTable.name}, {menu.orderingAvailable ? "ordering to your " : "your "}{scannedTable.zone?.trim().toLowerCase() === "rooms" ? "room" : "table"}{" "}
-                <button
-                  className="mc-secondary"
-                  onClick={() => setTab("visit")}
-                >
-                  Join table bill
-                </button>
-              </>
-            ) : (
-              <>
-                This table context is not available at this branch. Ask staff to
-                check the QR code; the counter menu remains available.
-              </>
-            )}
+            This table context is not available at this branch. Ask staff to
+            check the QR code. The counter menu remains available.
           </div>
         )}
-        <GuestServiceTabs tab={tab} onChange={value => { setTab(value); setError(""); setSuccess(""); }} tableKnown={!!scannedTable} tableService={menu.tableService !== false} visit={!!visit} reservations={menu.reservationsOffered !== false || tab === "reserve"} />
+        {!compactMenu && services}
         {error && (
           <div className="mc-alert" role="alert">
             {error}{" "}
@@ -1856,115 +1944,56 @@ export default function CustomerExperience({
             )}
           </div>
         )}
-        {!menu && !error && (
-          <div className="mc-empty" role="status">
-            Opening the menu…
-          </div>
-        )}
         {menu && tab === "menu" && (
           <div className="mc-columns">
             <section className="mc-menu" aria-label="Products">
-              <div className="mc-menu-toolbar">
-                <div className="mc-search-wrap">
-                  <Search size={19} aria-hidden="true" />
-                  <input
-                    enterKeyHint="search"
-                    ref={searchRef}
-                    className="mc-search"
-                    aria-label="Search menu"
-                    placeholder="Search the menu"
-                    value={search}
-                    onChange={(e) => { setSearch(e.target.value); setCategory("All"); }}
-                  />
-                  {search && (
-                    <button
-                      className="mc-clear-search"
-                      aria-label="Clear menu search"
-                      onClick={() => {
-                        setSearch("");
-                        setCategory("All");
-                        searchRef.current?.focus();
-                      }}
-                    >
-                      <X size={18} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              {!!diets.length && <div className="mc-diet-filter">
-                <label><span className="mc-diet-label">Dietary preference</span><select value={selectedDiet} onChange={e=>{setDiet(e.target.value);setCategory("All")}}>
-                  <option value="">All dietary preferences</option>{diets.map(d=><option key={d}>{d}</option>)}
-                </select></label>
-              </div>}
-              </div>
-              {(search || selectedDiet) && <p className="mc-filter-summary" role="status">
-                {visibleProducts.length} {visibleProducts.length === 1 ? "item" : "items"}
-                {selectedDiet && " · Based on the venue’s labels. Ask staff about allergies before ordering."}
-              </p>}
-              {(menu.orderingAvailable || checkoutIntent) && !scannedTable && !visit && (
-                    <Segmented
-                      className="mc-fulfillment"
-                      label="Enjoy it"
-                      value={fulfillment}
-                      disabled={checkoutLocked}
-                      onChange={(value) => {
-                        if (!checkoutLocked) setFulfillment(value);
-                      }}
-                      options={[
-                        ...((menu.branch.settings?.capabilities ? menu.branch.settings.capabilities.includes("counter_ordering") : !menu.branch.settings?.serviceModes || menu.branch.settings.serviceModes.includes("counter_takeaway"))
-                          ? [{ value: "counter_pickup", label: "Counter pickup" }, { value: "takeaway", label: "Takeaway" }] : []),
-                        ...(visit ||
-                        scannedTable || menu.tableService === true || menu.branch.settings?.serviceModes?.includes("table_service") || menu.branch.settings?.capabilities?.includes("table_service") ||
-                        checkoutIntent?.fulfillment === "table_service"
-                          ? [
-                              {
-                                value: "table_service",
-                                label:
-                                  !visit && scannedTable
-                                    ? `Serve at ${scannedTable.name}`
-                                    : "At my table",
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
-              )}
-              {menu.orderingAvailable && fulfillment === "table_service" && !scannedTable && !visit && <p className="mc-checkout-hint">Use Join a table to order to your table.</p>}
-              <Chips
-                className="mc-category-chips"
-                label="Menu categories"
-                value={category}
-                onChange={(key) => {
-                  setCategory(key);
-                  const target = key === "All" ? document.getElementById("mc-menu-sections") :
-                    Array.from(document.querySelectorAll<HTMLElement>("[data-menu-section]")).find(node => {
-                      const product = products.find(p => p.id === node.dataset.productId);
-                      return product && matchesCategory(product, key, publishedCategories);
-                    });
-                  target?.scrollIntoView?.({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-                }}
-                options={categories.filter(c=>c.key==="All" || (!search && !selectedDiet) || visibleProducts.some(p=>matchesCategory(p,c.key,publishedCategories))).map((c) => ({
-                  value: c.key,
-                  label: c.label,
-                }))}
+              <MenuControls
+                phone={phone}
+                searchRef={searchRef}
+                searchOpen={searchOpen}
+                setSearchOpen={setSearchOpen}
+                search={search}
+                setSearch={setSearch}
+                diets={diets}
+                selectedDiet={selectedDiet}
+                setDiet={setDiet}
+                categories={categories}
+                publishedCategories={publishedCategories}
+                visibleProducts={visibleProducts}
               />
               <div className="mc-products" id="mc-menu-sections">
                 {visibleProducts.map((p, index) => (
                   <section className="mc-menu-row" key={p.id}>
-                  {(index === 0 || (visibleProducts[index - 1].categoryId || visibleProducts[index - 1].category) !== (p.categoryId || p.category)) && (
-                    <h2 data-menu-section={p.categoryId ? "id:" + p.categoryId : "legacy:" + p.category} data-product-id={p.id} className="mc-section-heading">{publishedCategories.find((c: any) => c.id === p.categoryId)?.name || p.category || "Menu"}</h2>
-                  )}
-                  <MenuProduct
-                    product={p}
-                    products={products}
-                    photo={photoFor(p)}
-                    ordering={menu.orderingAvailable}
-                    locked={checkoutLocked || !!previewToken}
-                    tableRequired={!!p.requiresTable && !hasTableContext}
-                    needsChoices={!!needsChoices(p)}
-                    quantity={cart.find(line => line.key === p.id + ":")?.quantity || 0}
-                    onDetails={() => customize(p)}
-                    onChange={delta => changePlain(p, delta)}
-                  />
+                    {(index === 0 ||
+                      sectionKey(visibleProducts[index - 1]) !==
+                        sectionKey(p)) && (
+                      <h2
+                        data-menu-section={sectionKey(p)}
+                        data-product-id={p.id}
+                        className="mc-section-heading"
+                      >
+                        {publishedCategories.find(
+                          (c: any) => c.id === p.categoryId,
+                        )?.name ||
+                          p.category ||
+                          "Menu"}
+                      </h2>
+                    )}
+                    <MenuProduct
+                      product={p}
+                      products={products}
+                      photo={photoFor(p)}
+                      ordering={menu.orderingAvailable}
+                      locked={checkoutLocked || !!previewToken}
+                      tableRequired={!!p.requiresTable && !hasTableContext}
+                      needsChoices={!!needsChoices(p)}
+                      quantity={
+                        cart.find((line) => line.key === p.id + ":")
+                          ?.quantity || 0
+                      }
+                      onDetails={() => customize(p)}
+                      onChange={(delta) => changePlain(p, delta)}
+                    />
                   </section>
                 ))}
               </div>
@@ -1984,13 +2013,16 @@ export default function CustomerExperience({
                         ? "There are no items to browse right now. Please check with the team."
                         : "This venue has not published its menu yet. Please check with the team."}
                   </p>
+                  {!products.length && (
+                    <button type="button" className="mc-secondary" onClick={load}>Refresh menu</button>
+                  )}
                   {products.length > 0 && (
                     <button
                       className="mc-secondary"
                       onClick={() => {
                         setSearch("");
                         setDiet("");
-                        setCategory("All");
+                        if (phone) setSearchOpen(true);
                         searchRef.current?.focus();
                       }}
                     >
@@ -2041,7 +2073,7 @@ export default function CustomerExperience({
                   <h2 id="mc-basket-title" ref={basketHeadingRef} tabIndex={-1}>
                     Order recovery
                   </h2>
-                  <p>{checkoutRecovery.message}</p>
+                  <p className={checkoutRecovery.phase === "checking" ? "mc-loading" : undefined}>{checkoutRecovery.message}</p>
                   {checkoutRecovery.phase === "blocked" && (
                     <button
                       className="mc-secondary"
@@ -2135,6 +2167,48 @@ export default function CustomerExperience({
                     disabled={checkoutLocked}
                   >
                     <legend>Order details</legend>
+                    {(menu.orderingAvailable || checkoutIntent) &&
+                      !scannedTable &&
+                      !visit && (
+                        <Segmented
+                          className="mc-fulfillment"
+                          label="Enjoy it"
+                          value={fulfillment}
+                          disabled={checkoutLocked}
+                          onChange={(value) => {
+                            if (!checkoutLocked) setFulfillment(value);
+                          }}
+                          options={[
+                            ...(pickupOffered
+                              ? [
+                                  { value: "counter_pickup", label: "Counter pickup" },
+                                  { value: "takeaway", label: "Takeaway" },
+                                ]
+                              : []),
+                            ...(tableOffered
+                              ? [{ value: "table_service", label: "At my table" }]
+                              : []),
+                          ]}
+                        />
+                      )}
+                    {menu.orderingAvailable &&
+                      fulfillment === "table_service" &&
+                      !scannedTable &&
+                      !visit &&
+                      !checkoutIntent && (
+                        <p className="mc-checkout-hint">
+                          Join your table before submitting.{" "}
+                          <button
+                            type="button"
+                            className="mc-secondary"
+                            disabled={checkoutLocked}
+                            onClick={() => setTab("visit")}
+                          >
+                            Join table
+                          </button>
+                        </p>
+                      )}
+
                     <label>
                       What should we call you?
                       <input
@@ -2166,7 +2240,7 @@ export default function CustomerExperience({
                     <p id="mc-order-name-hint" className="mc-checkout-hint">
                       Optional. We’ll use “Guest” if you leave this blank.
                     </p>
-                    {fulfillment === "table_service" && (
+                    {fulfillment === "table_service" && (visit || scannedTable || checkoutIntent) && (
                       <p className="mc-checkout-hint">
                         {visit?.visit?.tableName
                           ? `For ${visit.visit.tableName}.`
@@ -2368,19 +2442,43 @@ export default function CustomerExperience({
               </div>
             )}
             {!order ? (
-              <p>
-                Submit an order on this device to follow its progress. Private
-                order history is never looked up by name or table number.
-              </p>
+              <div className="mc-track-empty">
+                <p>
+                  Submit an order on this device to follow its progress.
+                  Private order history is never looked up by name or table
+                  number.
+                </p>
+                <button
+                  type="button"
+                  className="mc-secondary"
+                  onClick={() => setTab("menu")}
+                >
+                  Browse menu
+                </button>
+              </div>
             ) : (
               <>
                 <p>
-                  Reference <b>{order.reference || "Reference unavailable"}</b>
+                  Reference{" "}
+                  <b>{order.reference || "Reference unavailable"}</b>
                 </p>
                 <OrderProgress order={order} />
                 <div className="mc-track-actions">
-                <button className="mc-secondary" onClick={() => { setTab("menu"); setBasketOpen(false); }}>Order more</button>
-                <button className="mc-secondary" onClick={() => setTab("help")}>Ask for help</button>
+                  <button
+                    className="mc-secondary"
+                    onClick={() => {
+                      setTab("menu");
+                      setBasketOpen(false);
+                    }}
+                  >
+                    Order more
+                  </button>
+                  <button
+                    className="mc-secondary"
+                    onClick={() => setTab("help")}
+                  >
+                    Ask for help
+                  </button>
                 </div>
                 <span className="mc-state">
                   {orderStateLabel(order.status)}
@@ -3040,7 +3138,10 @@ export default function CustomerExperience({
             if (node) modifierGroupRefs.current.set(id, node);
             else modifierGroupRefs.current.delete(id);
           }}
-          fallbackFocus={() => searchRef.current?.focus()}
+          fallbackFocus={() => {
+            if (phone && !searchOpen) document.querySelector<HTMLButtonElement>(".mc-search-toggle")?.focus();
+            else searchRef.current?.focus();
+          }}
         />
       )}
 </div></CurrencyContext.Provider>

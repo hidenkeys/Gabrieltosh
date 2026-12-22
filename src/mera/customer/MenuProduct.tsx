@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { Stepper } from "../ui/Stepper";
-import { useMoney } from "../ui/Currency";
+import { useGuestMoney } from "./guestMoney";
 import ItemContents from "./ItemContents";
 
 export type Product = {
@@ -72,7 +72,7 @@ export default function MenuProduct({
   onDetails,
   onChange,
 }: Props) {
-  const money = useMoney();
+  const money = useGuestMoney();
   const variants = product.variants?.filter(inStock) || [];
   const soldOut =
     !product.available ||

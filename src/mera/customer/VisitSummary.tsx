@@ -1,4 +1,4 @@
-import { useMoney } from "../ui/Currency";
+import { useGuestMoney } from "./guestMoney";
 type Amount = number | null | undefined;
 type Charge = {
   id: string;
@@ -75,7 +75,7 @@ function Balance({
   amount: Amount;
   label?: string;
 }) {
-  const format = useMoney();
+  const format = useGuestMoney();
   const money = (value: Amount) => valid(value) ? format(value) : "Unavailable";
   if (!valid(amount))
     return <p>Balance unavailable. Please ask staff to confirm it.</p>;
@@ -94,7 +94,7 @@ export default function VisitSummary({
   onRefresh,
   onOrderMore,
 }: Props) {
-  const format = useMoney();
+  const format = useGuestMoney();
   const money = (value: Amount) => valid(value) ? format(value) : "Unavailable";
   const minimum = data.minimumSpend?.policy;
   const summary = data.minimumSpend?.summary;
@@ -124,7 +124,7 @@ export default function VisitSummary({
           {refreshing ? "Checking your bill…" : "Refresh bill"}
         </button>
       </header>
-      {refreshing && <p role="status">Checking the latest recorded bill…</p>}
+      {refreshing && <p className="mc-loading" role="status">Checking the latest recorded bill…</p>}
       {refreshError && (
         <p className="mc-alert" role="alert">
           Updates interrupted. The last confirmed bill is shown. {refreshError}

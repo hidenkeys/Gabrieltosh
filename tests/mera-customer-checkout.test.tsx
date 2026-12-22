@@ -304,8 +304,8 @@ test("variant catalog entry does not advertise base zero as the item price", asy
     "Choose size for price",
   );
   fireEvent.click(screen.getByRole("button", { name: "Choose: Tea" }));
-  assert(screen.getByRole("radio", { name: "Large, ₦3,500.00" }));
-  assert(screen.getByText("₦3,500.00"));
+  assert(screen.getByRole("radio", { name: "Large, ₦3,500" }));
+  assert(screen.getByText("₦3,500"));
 });
 
 test("tracking and receipt present unpaid truth and branch-labelled activity dates without raw internal states", async (t) => {

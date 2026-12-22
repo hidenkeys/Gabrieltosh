@@ -7,7 +7,11 @@ export const allowedCurrencies: readonly [
   "KES",
   "ZAR",
 ];
-export function formatMoney(minorUnits: number, currency?: string): string;
+export function formatMoney(
+  minorUnits: number,
+  currency?: string,
+  options?: { wholeNaira?: boolean },
+): string;
 export function importCurrencyNotice(
   detected: string,
   location: string,

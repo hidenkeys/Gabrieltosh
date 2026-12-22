@@ -117,9 +117,9 @@ test("manual bill refresh updates its own request, clears local read error and r
   await join();
   fireEvent.click(screen.getByRole("button", { name: "Refresh bill" }));
   await screen.findByText(/Updates interrupted/);
-  assert(within(topBalance()).getByText("₦1,000.00"));
+  assert(within(topBalance()).getByText("₦1,000"));
   fireEvent.click(screen.getByRole("button", { name: "Refresh bill" }));
-  await screen.findByText("₦2,500.00");
+  await screen.findByText("₦2,500");
   assert.equal(screen.queryByText(/Updates interrupted/), null);
   assert.equal(
     (screen.getByRole("button", { name: "Refresh bill" }) as HTMLButtonElement)
@@ -139,10 +139,10 @@ test("a delayed polling read cannot overwrite a newer successful manual refresh"
   await join();
   act(() => window.dispatchEvent(new Event("online")));
   fireEvent.click(screen.getByRole("button", { name: "Refresh bill" }));
-  await screen.findByText("₦3,000.00");
+  await screen.findByText("₦3,000");
   await act(async () => resolvePoll(Response.json(summary(999900))));
-  assert(within(topBalance()).getByText("₦3,000.00"));
-  assert.equal(screen.queryByText("₦9,999.00"), null);
+  assert(within(topBalance()).getByText("₦3,000"));
+  assert.equal(screen.queryByText("₦9,999"), null);
 });
 for (const status of [401, 403, 404])
   test(`visit refresh ${status} removes private bill rather than showing stale authorized content`, async (t) => {
@@ -178,7 +178,7 @@ test("late old-branch refresh cannot restore its private table after scope chang
   );
   await act(async () => resolve(Response.json(summary(999900))));
   assert.equal(screen.queryByText("Window table"), null);
-  assert.equal(screen.queryByText("₦9,999.00"), null);
+  assert.equal(screen.queryByText("₦9,999"), null);
 });
 test("successful visit refresh does not clear an unrelated uncertain order write error", async (t) => {
   let rejectOrder!: (response: Response) => void;
@@ -210,7 +210,7 @@ test("successful visit refresh does not clear an unrelated uncertain order write
   await screen.findByText("An order request still needs review.");
   assert.equal(screen.queryByText("Order write could not be confirmed"), null);
   fireEvent.click(screen.getByRole("button", { name: "Refresh bill" }));
-  await screen.findByText("₦2,000.00");
+  await screen.findByText("₦2,000");
   fireEvent.click(
     screen.getByRole("button", { name: "Review your order request" }),
   );
@@ -317,6 +317,7 @@ for (const phase of ["terms", "private bill"] as const)
     assert.equal(screen.queryByText(/You have joined this visit/), null);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     await screen.findByRole("heading", { name: "Your basket" });
+    fireEvent.click(screen.getByRole("button", { name: "Add: Original tea" }));
     assert.equal(
       (
         screen.getByRole("radio", {

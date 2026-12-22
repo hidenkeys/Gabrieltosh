@@ -1,4 +1,4 @@
-import { useMoney } from "../ui/Currency";
+import { useGuestMoney } from "./guestMoney";
 export const choiceKey = (groupId: string, option: any) =>
   JSON.stringify([groupId, option.productId, option.variantId || null]);
 export function selectedChoices(groups: any[], keys: string[]) {
@@ -87,7 +87,7 @@ export function ComboChoices({
   onChange: (keys: string[]) => void;
   disabled?: boolean;
 }) {
-  const money = useMoney();
+  const money = useGuestMoney();
   return (
     <>
       {groups.map((g) => {

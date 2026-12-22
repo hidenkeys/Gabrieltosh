@@ -61,11 +61,11 @@ test("visit summary uses canonical order balance separately from unused bill dep
   render(<VisitSummary data={data} refreshing={false} onRefresh={() => {}} />);
   const top = document.querySelector(".mc-visit-balance-card")!;
   assert(within(top as HTMLElement).getByText("Outstanding on orders"));
-  assert(within(top as HTMLElement).getByText("₦7.00"));
+  assert(within(top as HTMLElement).getByText("₦7"));
   assert(screen.getByText("Unused deposit credit"));
   assert(
     within(screen.getByRole("region", { name: "Your table bills" })).getByText(
-      "₦500.00",
+      "₦500",
     ),
   );
   assert(
@@ -107,7 +107,7 @@ test("minimum progress uses server shortfall and waiver fields without inventing
   assert(screen.getByText("Reduction agreed by staff"));
   assert(screen.getByText("Original visit terms"));
   assert(screen.getByText(/does not add an automatic charge/));
-  assert.equal(screen.queryByText("₦7,000.00"), null);
+  assert.equal(screen.queryByText("₦7,000"), null);
 });
 test("missing balances and minimum progress remain unavailable rather than falsely zero or settled", () => {
   render(
@@ -128,7 +128,7 @@ test("missing balances and minimum progress remain unavailable rather than false
   assert(screen.getByText(/Balance unavailable/));
   assert(screen.getByText(/could not provide the minimum-spend progress/));
   assert(screen.getByText(/No orders have been linked/));
-  assert.equal(screen.queryByText("₦0.00"), null);
+  assert.equal(screen.queryByText("₦0"), null);
 });
 test("refresh and additional round are explicit parent callbacks, with loading and stale-error states", (t) => {
   let reads = 0,
