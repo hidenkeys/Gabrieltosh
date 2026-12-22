@@ -1,6 +1,6 @@
 import { useMoney } from "../ui/Currency";
 import ItemContents from "../customer/ItemContents";
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 export const orderStatusLabel = (value: string) =>
   (
@@ -62,64 +62,97 @@ export default function LiveOrderCard({
   hidden?: boolean;
 }) {
   const formatMoney = useMoney();
+  const [expanded, setExpanded] = useState(false);
+  const detailId = useId();
+  const items = Array.isArray(order.items) ? order.items : [];
+  const summary = items
+    .slice(0, 2)
+    .map((item: any) =>
+      [
+        Number.isSafeInteger(item.quantity) && item.quantity + " ×",
+        item.name || item.productName || "Item",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    )
+    .join(", ");
   return (
     <article
       hidden={hidden}
       className="mw-live-order"
       aria-label={`Order ${order.reference || "reference unavailable"}`}
     >
-      <header className="mw-live-order-heading">
-        <div>
+      <div className="mw-order-summary">
+        <header>
           <h3>{order.reference || "Reference unavailable"}</h3>
-          <p>{order.displayName || "Customer name not recorded"}</p>
+          <span>{order.tableName || readable(order.fulfillment)}</span>
+        </header>
+        <div className="mw-order-items">
+          <span>
+            {summary || "No items listed"}
+            {items.length > 2 && ` +${items.length - 2} more`}
+          </span>
+          {order.displayName && <small>{order.displayName}</small>}
         </div>
-        <span className="mw-pill">{orderStatusLabel(order.status)}</span>
-      </header>
-      <dl className="mw-live-order-facts">
-        <div>
-          <dt>Total</dt>
+        <dl>
+          <dt className="mw-visually-hidden">Total</dt>
           <dd>
             {Number.isSafeInteger(order.total)
               ? formatMoney(order.total)
               : "Unavailable"}
           </dd>
-        </div>
-        <div>
-          <dt>Payment</dt>
+          <dt className="mw-visually-hidden">Payment</dt>
           <dd>{paymentStatusLabel(order.paymentStatus)}</dd>
-        </div>
-        <div>
-          <dt>Handler</dt>
-          <dd>
-            {order.handlerName ||
-              (order.handlerId || order.assignedTo
-                ? "Staff name unavailable"
-                : "Unassigned")}
-          </dd>
-        </div>
-        <div>
-          <dt>Placed</dt>
-          <dd>{placed(order.createdAt, timeZone)}</dd>
-        </div>
-        <div>
-          <dt>Channel</dt>
-          <dd>{readable(order.source)}</dd>
-        </div>
-        <div>
-          <dt>Service</dt>
-          <dd>{order.tableName || readable(order.fulfillment)}</dd>
-        </div>
-      </dl>
-      <div className="mw-live-order-actions">{actions}</div>
-      {(order.items || [])
-        .filter((item: any) => item.components?.length)
-        .map((item: any, i: number) => (
-          <div key={i}>
-            <strong>{item.name}</strong>
-            <ItemContents item={item} />
+        </dl>
+        <span className="mw-pill" data-status={order.status}>
+          {orderStatusLabel(order.status)}
+        </span>
+        <div className="mw-live-order-actions">{actions}</div>
+        <button
+          type="button"
+          className="text-button"
+          aria-expanded={expanded}
+          aria-controls={detailId}
+          aria-label={`Order details for ${order.reference || "this order"}`}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "Hide details" : "Details"}
+        </button>
+      </div>
+      <div id={detailId} hidden={!expanded} className="mw-order-detail">
+        <dl className="mw-live-order-facts">
+          <div>
+            <dt>Handler</dt>
+            <dd>
+              {order.handlerName ||
+                (order.handlerId || order.assignedTo
+                  ? "Staff name unavailable"
+                  : "Unassigned")}
+            </dd>
           </div>
-        ))}
-      {children}
+          <div>
+            <dt>Placed</dt>
+            <dd>{placed(order.createdAt, timeZone)}</dd>
+          </div>
+          <div>
+            <dt>Channel</dt>
+            <dd>{readable(order.source)}</dd>
+          </div>
+          <div>
+            <dt>Service</dt>
+            <dd>{readable(order.fulfillment)}</dd>
+          </div>
+        </dl>
+        {items
+          .filter((item: any) => item.components?.length)
+          .map((item: any, i: number) => (
+            <div key={i}>
+              <strong>{item.name}</strong>
+              <ItemContents item={item} />
+            </div>
+          ))}
+        {children}
+      </div>
     </article>
   );
 }

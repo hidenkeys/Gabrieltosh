@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { QrCode } from "lucide-react";
 import { workspaceApi } from "./api";
 export default function TableQr({
   base,
@@ -20,6 +21,7 @@ export default function TableQr({
       <button
         className="secondary"
         type="button"
+        aria-expanded={open}
         disabled={disabled || busy}
         onClick={async () => {
           if (flight.current) return;
@@ -51,11 +53,13 @@ export default function TableQr({
           }
         }}
       >
-        {busy ? "Loading QR…" : "Show QR"}
+        <QrCode size={17} aria-hidden="true" />
+        {busy ? "Loading QR…" : open ? "Hide QR" : "Show QR"}
       </button>
       {error && <p role="alert">{error}</p>}
       {open && code && (
-        <section ref={preview}
+        <section
+          ref={preview}
           aria-label={`QR for ${table.name}`}
           className="mw-table-qr-preview"
         >
@@ -72,7 +76,11 @@ export default function TableQr({
               type="button"
               onClick={() => {
                 preview.current?.setAttribute("data-printing", "true");
-                try { window.print(); } finally { preview.current?.removeAttribute("data-printing"); }
+                try {
+                  window.print();
+                } finally {
+                  preview.current?.removeAttribute("data-printing");
+                }
               }}
             >
               Print QR

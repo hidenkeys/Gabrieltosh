@@ -134,7 +134,10 @@ export default function MenuQuickActions({
   const renderControls = (product: Product) => {
     const available = overrides[product.id] ?? product.available !== false;
     return (
-      <div className="mw-row" key={product.id}>
+      <div
+        className={renderProducts ? "mw-product-controls" : "mw-row"}
+        key={product.id}
+      >
         {!availabilityOnly && (
           <label>
             <input
@@ -149,18 +152,26 @@ export default function MenuQuickActions({
                 )
               }
             />{" "}
-            Select {product.name}
+            <span className={renderProducts ? "mw-visually-hidden" : undefined}>
+              Select {product.name}
+            </span>
           </label>
         )}
         {availabilityOnly && <strong>{product.name}</strong>}
         <button
           type="button"
-          className="secondary"
+          className="mw-availability-toggle"
+          data-available={available}
           disabled={busy || disabled}
           aria-label={`${available ? "Mark sold out" : "Mark available"}: ${product.name}`}
           onClick={() => void toggle(product, !available)}
         >
-          {available ? "Mark sold out" : "Mark available"}
+          <span aria-hidden="true" />
+          {overrides[product.id] === undefined && product.available == null
+            ? "Unknown"
+            : available
+              ? "Available"
+              : "Sold out"}
         </button>
       </div>
     );
@@ -177,24 +188,28 @@ export default function MenuQuickActions({
             type="button"
             className="secondary"
             disabled={busy || disabled}
+            aria-label="Select shown items"
             onClick={() => setSelected(products.map((p) => p.id))}
           >
-            Select shown items
+            Select all shown
           </button>
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy || disabled}
-            onClick={() => setSelected([])}
-          >
-            Clear selection
-          </button>
-          <span>{selected.length} selected</span>
+          {!!selected.length && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy || disabled}
+              onClick={() => setSelected([])}
+            >
+              Clear selection
+            </button>
+          )}
+          {!!selected.length && <span>{selected.length} selected</span>}
         </div>
       )}
-      {!!products.length && (renderProducts
-        ? renderProducts(renderControls)
-        : products.map(renderControls))}
+      {!!products.length &&
+        (renderProducts
+          ? renderProducts(renderControls)
+          : products.map(renderControls))}
       {!!selected.length && (
         <fieldset disabled={busy || disabled} className="mw-bulk-tools">
           <legend>Bulk actions</legend>

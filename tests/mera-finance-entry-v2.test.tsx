@@ -59,6 +59,8 @@ test("refund full and half amounts use remaining paid credit and line values sta
   const calls: any[] = [];
   render(
     <RefundRequests
+      panel={{ orderId: "o" }}
+      onClose={() => {}}
       base="/branch"
       userId="owner"
       orders={[
@@ -79,10 +81,8 @@ test("refund full and half amounts use remaining paid credit and line values sta
       }}
     />,
   );
-  const order = screen.getByRole("combobox", { name: "Order" });
-  fireEvent.focus(order);
-  fireEvent.keyDown(order, { key: "ArrowDown" });
-  fireEvent.keyDown(order, { key: "Enter" });
+  assert.ok(screen.getByRole("dialog", { name: "Refunds · REF-12" }));
+  assert.equal(screen.queryByRole("combobox", { name: "Order" }), null);
   fireEvent.click(screen.getByRole("button", { name: "Full amount" }));
   assert.equal(
     (screen.getByLabelText("Requested return (₦)") as HTMLInputElement).value,
@@ -104,6 +104,7 @@ test("refund full and half amounts use remaining paid credit and line values sta
     screen.getByRole("button", { name: "Submit refund request" }),
   );
   await waitFor(() => assert.equal(calls.length, 1));
+  assert.equal(calls[0][0], "/branch/orders/o/refund-requests");
   assert.equal(calls[0][2].amount, 35000);
   assert.equal(calls[0][2].reason, "Wrong item received");
   assert.deepEqual(Object.keys(calls[0][2]).sort(), [
@@ -111,6 +112,45 @@ test("refund full and half amounts use remaining paid credit and line values sta
     "reason",
     "requestKey",
   ]);
+});
+test("closing a refund sheet preserves an unconfirmed request and its original order on retry", async () => {
+  globalThis.fetch = async () => Response.json({ requests: [] });
+  const calls: any[] = [];
+  const sheet = (orderId: string | null) => (
+    <RefundRequests
+      panel={orderId ? { orderId } : null}
+      onClose={() => view.rerender(sheet(null))}
+      base="/branch"
+      userId="staff"
+      orders={[
+        { id: "first", reference: "A100", paid: 50000 },
+        { id: "second", reference: "B200", paid: 80000 },
+      ]}
+      canRequest
+      canApprove={false}
+      disabled={false}
+      save={async (...args) => {
+        calls.push(args);
+        if (calls.length === 1) throw new Error("Connection interrupted");
+      }}
+    />
+  );
+  const view = render(sheet("first"));
+  fireEvent.click(screen.getByRole("button", { name: "Full amount" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Wrong item received" }));
+  fireEvent.click(screen.getByRole("button", { name: "Submit refund request" }));
+  await screen.findByText("Connection interrupted");
+  fireEvent.click(screen.getByRole("button", { name: "Close Check refund update" }));
+  assert.equal(screen.queryByRole("dialog"), null);
+  view.rerender(sheet("second"));
+  assert.ok(screen.getByText(/confirm the refund update for A100/));
+  assert.equal(screen.queryByLabelText("Requested return (₦)"), null);
+  fireEvent.click(screen.getByRole("button", { name: "Retry original request" }));
+  await screen.findByRole("dialog", { name: "Refunds · B200" });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0][0], "/branch/orders/first/refund-requests");
+  assert.ok(calls[0][2].requestKey);
+  assert.deepEqual(calls[1], calls[0]);
 });
 test("cancellation preset remains exact and quantity stepper cannot exceed unprepared items", async () => {
   const calls: any[] = [];

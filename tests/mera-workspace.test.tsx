@@ -567,7 +567,7 @@ test("QR administration exports scoped real codes and clearly labels preview rea
       }),
     );
     await screen.findByText("No menu codes have been created for this branch.");
-    assert(screen.getByText(/not guaranteed to be publicly reachable/));
+    assert(screen.getByText(/Preview links may only work on this device/));
     fireEvent.click(screen.getByRole("button", { name: "Create menu code" }));
     const download = await screen.findByRole("link", { name: "Export SVG" });
     assert.equal(
@@ -2313,7 +2313,7 @@ test("only a canonical abandoned fence releases uncertainty and a new explicit e
     });
     fireEvent.click(
       screen.getByLabelText(
-        "I want to prevent the unresolved original request from posting if it is not already recorded.",
+        "Stop the original request if it hasn’t already been recorded.",
       ),
     );
     await act(async () =>
@@ -2728,8 +2728,8 @@ test("imported orders are fetched from bounded history and remain outside prepar
       screen.queryByText("Old source order", { exact: false }),
       null,
     );
-    assert(screen.getByText(/Active and recent orders appear here/));
-    fireEvent.click(screen.getByText("Browse full order history"));
+    assert(screen.getByRole("region", { name: "Recent orders" }));
+    fireEvent.click(screen.getByRole("button", { name: "Browse full order history" }));
     const history = await screen.findByRole("region", {
       name: "Order history",
     });
@@ -2774,7 +2774,7 @@ test("imported orders are fetched from bounded history and remain outside prepar
     );
     assert.equal(
       screen.queryByRole("heading", {
-        name: "Every order, with responsibility",
+        name: "Orders",
       }),
       null,
     );
@@ -2791,7 +2791,7 @@ test("imported orders are fetched from bounded history and remain outside prepar
       null,
     );
     assert.equal(screen.queryByLabelText("Amount received (naira)"), null);
-    assert.equal(screen.queryByText("Browse full order history"), null);
+    assert.equal(screen.queryByRole("button", { name: "Browse full order history" }), null);
     fireEvent.click(screen.getByRole("tab", { name: "Transactions" }));
     assert.equal(
       screen.queryByRole("option", { name: /Old source order/ }),
@@ -3935,6 +3935,8 @@ test("refund request review separates actors and requires completed manual retur
   try {
     render(
       <RefundRequests
+        panel={{}}
+        onClose={() => {}}
         base="/organizations/org-1/branches/branch-1"
         userId="me"
         orders={[]}
@@ -4181,7 +4183,7 @@ test("F5 integrated selection resets at branch switch and falls back promptly af
         "true",
       ),
     );
-    await screen.findByRole("heading", { name: "The whole collection" });
+    await screen.findByRole("heading", { name: "All menu items" });
     fireEvent.click(screen.getByRole("tab", { name: "Orders" }));
     await screen.findByText("Surulere customer", { exact: false });
     chooseField(screen, fireEvent, "Location", "branch-2");
@@ -4197,7 +4199,7 @@ test("F5 integrated selection resets at branch switch and falls back promptly af
       screen.queryByText("Surulere customer", { exact: false }),
       null,
     );
-    await screen.findByRole("heading", { name: "The whole collection" });
+    await screen.findByRole("heading", { name: "All menu items" });
     permissions = ["orders.view"];
     await act(async () =>
       fireEvent.click(
@@ -4260,6 +4262,8 @@ test("refund request load failure offers retry and is never presented as an empt
   try {
     render(
       <RefundRequests
+        panel={{}}
+        onClose={() => {}}
         base="/organizations/org-1/branches/branch-1"
         userId="me"
         orders={[]}
@@ -4272,13 +4276,13 @@ test("refund request load failure offers retry and is never presented as an empt
       />,
     );
     assert(screen.getByRole("status"));
-    assert.equal(screen.queryByText("No visible refund requests."), null);
+    assert.equal(screen.queryByText("No refund requests to show."), null);
     const retry = await screen.findByRole("button", {
       name: "Retry loading requests",
     });
-    assert.equal(screen.queryByText("No visible refund requests."), null);
+    assert.equal(screen.queryByText("No refund requests to show."), null);
     fireEvent.click(retry);
-    await screen.findByText("No visible refund requests.");
+    await screen.findByText("No refund requests to show.");
     assert.equal(screen.queryByRole("alert"), null);
     assert.equal(reads, 2);
   } finally {
@@ -4783,25 +4787,25 @@ test("service queues resolve the signed-in handler and ready orders without mixi
     const originalCard = screen.getByRole("article", {
       name: "Order MY-ROUND",
     });
-    chooseField(screen, fireEvent, "Show orders", "mine");
+    fireEvent.change(screen.getByLabelText("Show orders"), { target: { value: "mine" } });
     assert.ok(screen.getByRole("article", { name: "Order MY-ROUND" }));
     assert.equal(
       screen.queryByRole("article", { name: "Order OTHER-ROUND" }),
       null,
     );
-    chooseField(screen, fireEvent, "Show orders", "ready");
+    fireEvent.change(screen.getByLabelText("Show orders"), { target: { value: "ready" } });
     assert.ok(screen.getByRole("article", { name: "Order OTHER-ROUND" }));
     assert.equal(
       screen.queryByRole("article", { name: "Order MY-ROUND" }),
       null,
     );
-    chooseField(screen, fireEvent, "Show orders", "unassigned");
+    fireEvent.change(screen.getByLabelText("Show orders"), { target: { value: "unassigned" } });
     assert.ok(screen.getByRole("article", { name: "Order UNASSIGNED-ROUND" }));
     assert.equal(
       screen.queryByRole("article", { name: "Order OTHER-ROUND" }),
       null,
     );
-    chooseField(screen, fireEvent, "Show orders", "mine");
+    fireEvent.change(screen.getByLabelText("Show orders"), { target: { value: "mine" } });
     assert.equal(
       screen.getByRole("article", { name: "Order MY-ROUND" }),
       originalCard,
@@ -4949,7 +4953,7 @@ test("overview drilldowns reset stale filters and select only current active or 
         exact: true,
       }),
     );
-    assert.equal(choiceValue(screen, "Show orders"), "active");
+    assert.equal((screen.getByLabelText("Show orders") as HTMLSelectElement).value, "active");
     assert(screen.getByRole("article", { name: "Order QA-A", exact: true }));
     assert(
       !screen.queryByRole("article", { name: "Order QA-EXPIRED", exact: true }),
@@ -4960,7 +4964,7 @@ test("overview drilldowns reset stale filters and select only current active or 
         await screen.findByRole("region", { name: "Needs your attention" }),
       ).getByRole("button", { name: "Review order QA-A", exact: true }),
     );
-    assert.equal(choiceValue(screen, "Show orders"), "delayed");
+    assert.equal((screen.getByLabelText("Show orders") as HTMLSelectElement).value, "delayed");
     assert.equal(
       (
         screen.getByRole("searchbox", {
@@ -4974,7 +4978,7 @@ test("overview drilldowns reset stale filters and select only current active or 
     fireEvent.click(
       await screen.findByRole("button", { name: "View orders", exact: true }),
     );
-    assert.equal(choiceValue(screen, "Show orders"), "all");
+    assert.equal((screen.getByLabelText("Show orders") as HTMLSelectElement).value, "all");
     assert.equal(
       (
         screen.getByRole("searchbox", {
@@ -5551,4 +5555,59 @@ test('successful table creation clears the draft before a second submission', as
     assert.equal((screen.getByRole('textbox',{name:'Zone',exact:true}) as HTMLInputElement).value,'');
     assert.equal((screen.getByRole('form',{name:'Create branch table'}) as HTMLFormElement).checkValidity(),false);
   } finally {cleanup(); globalThis.fetch=original;}
+});
+
+test("Orders opens refunds for the chosen order only and keeps older requests accessible", async () => {
+  const original = globalThis.fetch;
+  const request = { id: "r", requestedByName: "Ada", amount: 1000, version: 1, status: "pending" };
+  const paid = { ...snapshot("branch-1").orders[0], paid: 100000, paymentStatus: "paid", tableName: "Table 04", items: [{ quantity: 2, name: "Milk tea" }] };
+  globalThis.fetch = async (input, init) => {
+    const path = String(input);
+    if (path.endsWith("/context"))
+      return Response.json({organizations: [{...context.organizations[0], permissions: ["orders.view", "refunds.request"]}]});
+    if (path.endsWith("/workspace"))
+      return Response.json({...snapshot("branch-1"), orders: [
+        {...paid, id:"a", reference:"A100"},
+        {...paid, id:"b", reference:"B200", refunded:100000},
+        {...paid, id:"old", reference:"OLD", historicalReadOnly:true},
+      ]});
+    if (path.endsWith("/refund-requests"))
+      return Response.json({requests: [
+        {...request, orderId:"a", reason:"Duplicate payment"},
+        {...request, id:"old-request", orderId:"old", reason:"Older refund"},
+      ]});
+    return original(input, init);
+  };
+  try {
+    render(<Workspace user={user} notify={() => {}} />);
+    const row = within(await screen.findByRole("article", {name:"Order A100"}));
+    assert(row.getByText("Table 04"));
+    fireEvent.click(screen.getByRole("button", {name:"More order filters"}));
+    fireEvent.change(screen.getByLabelText("Payment state"), {target:{value:"unpaid"}});
+    assert.equal(screen.queryByRole("article", {name:"Order A100"}), null);
+    fireEvent.click(screen.getByRole("button", {name:"Clear extra filters"}));
+    assert(screen.getByRole("article", {name:"Order A100"}));
+    assert(row.getByText("2 × Milk tea", {selector:"span"}));
+    assert.equal(screen.queryByRole("dialog"), null);
+    assert.equal(screen.queryByLabelText("Requested return (₦)"), null);
+    assert.equal(screen.queryByRole("article", {name:"Order OLD"}),null);
+    fireEvent.click(row.getByRole("button", {name:"Order details for A100"}));
+    fireEvent.click(row.getByRole("button", {name:"Request refund"}));
+    const panel = within(screen.getByRole("dialog", {name:"Refunds · A100"}));
+    assert(panel.getByLabelText("Requested return (₦)"));
+    assert(await panel.findByText(/pending · Duplicate payment/));
+    assert.equal(panel.queryByText(/Older refund/),null);
+    assert.equal(panel.queryByRole("button", {name:"Record completed return"}),null);
+    fireEvent.click(panel.getByRole("button", {name:/Close Refunds/}));
+    fireEvent.click(screen.getByRole("button", {name:"Order details for B200"}));
+    fireEvent.click(screen.getByRole("button", {name:"View refund requests"}));
+    assert.equal(screen.queryByLabelText("Requested return (₦)"), null);
+    fireEvent.keyDown(screen.getByRole("dialog"), {key:"Escape"});
+    fireEvent.click(screen.getByRole("button", {name:"Refund requests"}));
+    assert(screen.getByText(/Older refund/));
+    assert.equal(screen.queryByLabelText("Requested return (₦)"), null);
+  } finally {
+    cleanup();
+    globalThis.fetch = original;
+  }
 });

@@ -89,6 +89,13 @@ function ScopedMembers({
   const deniedRef = useRef(false),
     unknownRef = useRef(false);
   const reviewTrigger = useRef<HTMLButtonElement | null>(null);
+  const reviewPanel = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (review) {
+      reviewPanel.current?.focus({ preventScroll: true });
+      reviewPanel.current?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [review]);
   const clearAccess = () => {
     access.deny();
     deniedRef.current = true;
@@ -270,10 +277,6 @@ function ScopedMembers({
       <header className="mw-member-heading">
         <div>
           <h2>Staff access</h2>
-          <p>
-            Organization members and the branches they can access. Invitations
-            below apply to the selected branch.
-          </p>
         </div>
         <button
           className="secondary"
@@ -313,9 +316,6 @@ function ScopedMembers({
             {rows.length} of {members.length} staff records
             {loading || error ? " · Previously loaded records" : ""}
           </p>
-          <p className="mw-member-scroll-hint">
-            Swipe or scroll the staff table to see access details.
-          </p>
           {!rows.length ? (
             <p>No staff match this search.</p>
           ) : (
@@ -323,11 +323,11 @@ function ScopedMembers({
               <table>
                 <thead>
                   <tr>
-                    <th>Staff member</th>
+                    <th>Name</th>
                     <th>Role</th>
-                    <th>Branch access</th>
+                    <th>Locations</th>
                     <th>Status</th>
-                    <th>Access details</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -339,13 +339,20 @@ function ScopedMembers({
                           <small> Your account</small>
                         )}
                       </th>
-                      <td>{roleNames[member.role] || "Custom role"}</td>
-                      <td>{scope(member)}</td>
-                      <td>{member.active ? "Active" : "Suspended"}</td>
+                      <td data-label="Role">
+                        {roleNames[member.role] || "Custom role"}
+                      </td>
+                      <td data-label="Locations">{scope(member)}</td>
+                      <td data-label="Status">
+                        <span className="mw-pill" data-active={member.active}>
+                          {member.active ? "Active" : "Suspended"}
+                        </span>
+                      </td>
                       <td>
                         <button
                           className="secondary"
                           type="button"
+                          aria-label={`Review ${member.name?.trim() || "staff member"}`}
                           aria-expanded={review === member.id}
                           disabled={busy}
                           onClick={(event) => {
@@ -354,7 +361,7 @@ function ScopedMembers({
                             setReview(review === member.id ? null : member.id);
                           }}
                         >
-                          Review {member.name?.trim() || "staff member"}
+                          Review
                         </button>
                       </td>
                     </tr>
@@ -370,6 +377,8 @@ function ScopedMembers({
         .map((member) => (
           <section
             className="mw-member-review"
+            tabIndex={-1}
+            ref={reviewPanel}
             key={member.id}
             aria-label="Reviewed staff access"
           >

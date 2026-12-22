@@ -11,6 +11,7 @@ import { orderStatusLabel } from "./LiveOrderCard";
 import { DataRegion } from "../ui/OperationalPrimitives";
 import OverviewAttention from "./OverviewAttention";
 import OverviewActivity from "./OverviewActivity";
+import LocationTrend from "./LocationTrend";
 
 import ReportDetails, {
   averageOrderValue,
@@ -34,6 +35,7 @@ export default function OperationalOverview({
   onExportDate,
   onReviewOrders,
   onReviewSection,
+  trendScope,
   stale = false,
 }: {
   data: any;
@@ -53,6 +55,7 @@ export default function OperationalOverview({
     queue?: "all" | "active" | "delayed",
   ) => void;
   onReviewSection?: (section: string, recordId?: string) => void;
+  trendScope?: { organizationId: string; branchId: string };
   stale?: boolean;
 }) {
   const format = useMoney();
@@ -403,13 +406,33 @@ export default function OperationalOverview({
           <p>
             Collections may include deposits and payments for earlier orders.
           </p>
-          {!!products?.length && (
-            <div className="mw-overview-products">
-              <h3>Best sellers</h3>
-              <ProductRanking rows={products} format={money} />
-            </div>
-          )}
         </section>
+      </div>
+      <div className="mw-overview-insights">
+        {trendScope &&
+          typeof report.date === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(report.date) &&
+          Number.isFinite(Date.parse(report.date + "T12:00:00Z")) && (
+            <LocationTrend
+              key={JSON.stringify([
+                trendScope.organizationId,
+                trendScope.branchId,
+                report.date,
+                report.netSales,
+                report.orders,
+                report.grossSales,
+                report.refunds,
+              ])}
+              {...trendScope}
+              date={report.date}
+            />
+          )}
+        {!!products?.length && (
+          <section className="mw-card">
+            <h2>Best sellers</h2>
+            <ProductRanking rows={products} format={money} />
+          </section>
+        )}
       </div>
       <OverviewActivity
         audit={data.audit}

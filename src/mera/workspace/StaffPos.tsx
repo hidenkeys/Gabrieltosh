@@ -186,7 +186,7 @@ export default function StaffPos({
             <input
               aria-label="Search counter menu"
               type="search"
-              placeholder="Search by item name or code"
+              placeholder="Name or code"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -223,8 +223,8 @@ export default function StaffPos({
         </ChoiceField>
         <div className="section-title">
           <div>
-            <h2>{category || "The whole collection"}</h2>
-            <span>{shown.length} items, select to add</span>
+            <h2>{category || "All menu items"}</h2>
+            <span>{shown.length} items · Select to add</span>
           </div>
         </div>
         <div className="product-grid">
@@ -346,7 +346,7 @@ export default function StaffPos({
             <strong>{estimateLabel}</strong>
           </div>
           <p className="mw-muted">
-            Review the total for final prices and any charges.
+            Review prices and charges before placing the order.
           </p>
           {children}
         </div>

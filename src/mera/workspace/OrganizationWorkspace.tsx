@@ -28,7 +28,7 @@ import BranchSettings from "./BranchSettings";
 import BusinessDetails from "./BusinessDetails";
 import BranchAdministration from "./BranchAdministration";
 import MenuManagement from "./MenuManagement";
-import { catalogPriceLabel } from "./catalogPresentation";
+import { catalogPriceLabel, stockLabel } from "./catalogPresentation";
 import MenuPublication from "./MenuPublication";
 import { ProductImage } from "../../ProductImage";
 import OwnerSetup from "./OwnerSetup";
@@ -47,10 +47,8 @@ import BillingManagement from "./BillingManagement";
 import OrderPrimaryAction from "./OrderPrimaryAction";
 import WorkspaceSound from "./WorkspaceSound";
 import TableQr from "./TableQr";
-import LiveOrderCard, {
-  orderStatusLabel,
-  paymentStatusLabel,
-} from "./LiveOrderCard";
+import LiveOrderCard from "./LiveOrderCard";
+import OrderFilters from "./OrderFilters";
 import { Disclosure } from "../ui/OperationalPrimitives";
 import Bills from "./Bills";
 import ReservationSettlement from "./ReservationSettlement";
@@ -82,6 +80,7 @@ import ReportExplorer from "./ReportExplorer";
 import Tickets from "./Tickets";
 import RoleManager from "./RoleManager";
 import MemberAccess from "./MemberAccess";
+import PeopleViews from "./PeopleViews";
 import { AccessOperationProvider } from "./AccessOperationRecovery";
 import { hasAnyAccessWrite } from "./accessWriteJournal";
 import TimeWindows from "./TimeWindows";
@@ -216,6 +215,7 @@ export default function OrganizationWorkspace({
   const [data, setData] = useState<RecordData | null>(null);
   const [privateAccess, setPrivateAccess] = useState<any>(null);
   const [visitOpening, setVisitOpening] = useState<{ scope: string; locked: boolean } | null>(null);
+  const [refundPanel, setRefundPanel] = useState<{ orderId?: string } | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [reportExportSelection, setReportExportSelection] = useState<{
     base: string;
@@ -382,6 +382,10 @@ export default function OrganizationWorkspace({
           }) ||
           visibleSections.find(([id]) => newSections.includes(id))?.[0] ||
           "";
+  useEffect(() => {
+    setRefundPanel(null);
+    setHistoryOpen(false);
+  }, [navigationScope, activeSection]);
   const selectSection = (
     section: string,
     options?: { focusDestination: boolean },
@@ -1250,6 +1254,7 @@ export default function OrganizationWorkspace({
     );
   const empty = (text: string) => <div className="mw-empty">{text}</div>;
   const orders = list(data?.orders);
+  const canReviewRefunds = allowed("refunds.request") || allowed("refunds.approve");
   const liveOrders = orders.filter((order: any) => !order.historicalReadOnly);
   const reviewOverviewOrders = (
     reference?: string,
@@ -1750,7 +1755,20 @@ export default function OrganizationWorkspace({
             {pagePresentation.description}
           </p>
         </div>
-        <div className="mw-page-meta">
+        <div className="mw-page-meta" data-page={activeSection}>
+          {activeSection === "orders" && (
+            <>
+              <button type="button" className="secondary" aria-expanded={historyOpen}
+                aria-label="Browse full order history" onClick={() => setHistoryOpen(!historyOpen)}>
+                {historyOpen ? "Close history" : "History"}
+              </button>
+              {canReviewRefunds && (
+                <button type="button" className="secondary" onClick={() => setRefundPanel({})}>
+                  Refund requests
+                </button>
+              )}
+            </>
+          )}
           {updatedAt && (
             <span className="mw-update-indicator" role="status">
               {offline ? "Offline · update pending" : Date.now() - updatedAt < 60000 ? "Updated just now" : "Update pending"}
@@ -1854,7 +1872,7 @@ export default function OrganizationWorkspace({
           entitlements.newOrdersAllowed !== false
         ) && (
           <div role="status" className="mw-note">
-            <strong>Subscription attention</strong>
+            <strong>Check your subscription</strong>
             <p>
               {entitlements.warning ===
               "Development trial duration is unresolved."
@@ -1863,7 +1881,7 @@ export default function OrganizationWorkspace({
             </p>
             {entitlements.restrictionAt && (
               <p>
-                Configured restriction time:{" "}
+                Restrictions start on{" "}
                 {dateLabel(entitlements.restrictionAt)}
               </p>
             )}
@@ -2097,10 +2115,9 @@ export default function OrganizationWorkspace({
             </p>
           )}
           <p>
-            This session has an unresolved financial action for this branch.
-            Changes to its amount, reference or target and other financial
-            submissions from this session are blocked until the original result
-            is known. No new entry is created automatically.
+            We couldn’t confirm this transaction. Check the original request
+            before making other financial changes at this location.
+            Nothing will be submitted automatically.
           </p>
           <div className="mw-actions">
             <button
@@ -2167,8 +2184,7 @@ export default function OrganizationWorkspace({
               </label>
               <label className="mw-row">
                 <span>
-                  I want to prevent the unresolved original request from posting
-                  if it is not already recorded.
+                  Stop the original request if it hasn’t already been recorded.
                 </span>
                 <input
                   type="checkbox"
@@ -2682,6 +2698,9 @@ export default function OrganizationWorkspace({
                   data={data}
                   orders={Array.isArray(data.orders) ? liveOrders : undefined}
                   stale={!!readError}
+                  trendScope={membershipPermissions.includes("organization.overview") &&
+                    branch?.settings?.role !== "stock_room" && organizationId && branchId
+                    ? { organizationId, branchId } : undefined}
                   onReviewOrders={reviewOverviewOrders}
                   onReviewSection={reviewOverviewSection}
                   base={branchBase}
@@ -2757,9 +2776,7 @@ export default function OrganizationWorkspace({
                       <div>
                         <h2>Product catalog</h2>
                         <p>
-                          Publication version{" "}
-                          {data.menuVersion || "not published"}. Historical
-                          orders keep their original prices.
+                          {data.menuVersion ? "Menu published" : "Menu not yet published"}
                         </p>
                       </div>
                       <div className="mw-actions">
@@ -2804,12 +2821,14 @@ export default function OrganizationWorkspace({
                     </div>
                   }
                   renderProducts={(visibleProducts, controls) => (
-                    <div className="mw-list">
+                    <div className="mw-product-list" role="list" aria-label="Menu products">
                       {visibleProducts.map((product) => (
                         <div
-                          className="mw-row mw-menu-product-row"
+                          className="mw-menu-product-row"
+                          role="listitem"
                           key={product.id}
                         >
+                          {controls?.(product)}
                           <div className="mw-menu-product-identity">
                             {product.image ||
                             organization?.slug === "bing-chun" ? (
@@ -2837,38 +2856,30 @@ export default function OrganizationWorkspace({
                               {product.kind === "combo" && <span className="mw-pill">Combo</span>}
                               {product.serves && <span className="mw-pill">Serves {product.serves}</span>}
                               <small>
-                                {[product.category, product.size, catalogPriceLabel(product, currency)]
+                                {[product.category, product.size]
                                   .filter(Boolean)
                                   .join(" · ")}
                               </small>
                             </div>
                           </div>
-                          <span className="mw-pill">
-                            {product.variants?.length
-                              ? `${product.variants.length} ${product.variants.length === 1 ? "size" : "sizes"}`
-                              : product.stockMode === "counted"
-                                ? `${product.stock} in stock`
-                                : "Unlimited stock"}
-                          </span>
-                          {product.stockMode === "counted" && (
-                            <span className="mw-stock-level">
-                              <meter
-                                aria-label={`Stock level for ${product.name}`}
-                                min={0}
-                                max={Math.max(100, product.stock || 0)}
-                                value={product.stock || 0}
-                              />
-                            </span>
-                          )}
-                          <span className="mw-pill">
-                            {product.available === false
-                              ? "Unavailable"
-                              : product.available === true
-                                ? "Available"
-                                : "Availability unknown"}
-                          </span>
+                          <strong className="mw-product-price">{catalogPriceLabel(product, currency)}</strong>
+                          <div className="mw-product-stock">
+                            {product.variants?.length ? (
+                              <details>
+                                <summary>{product.variants.length} {product.variants.length === 1 ? "size" : "sizes"}</summary>
+                                {product.variants.map((variant: any) => (
+                                  <div key={variant.id}>{variant.name || variant.size} · {stockLabel(variant)}</div>
+                                ))}
+                              </details>
+                            ) : stockLabel(product)}
+                            {product.stockMode === "counted" && Number.isSafeInteger(product.stock) && (
+                              <span className="mw-stock-level">
+                                <meter aria-label={`Stock level for ${product.name}`} min={0}
+                                  max={Math.max(100, product.stock ?? 0)} value={product.stock} />
+                              </span>
+                            )}
+                          </div>
                           <div className="mw-actions">
-                            {controls?.(product)}
                             {button(
                               "Edit",
                               () => beginProductEdit({ ...product }),
@@ -3334,175 +3345,50 @@ export default function OrganizationWorkspace({
               )}
               {activeSection === "orders" && (
                 <>
-                  <section className="mw-card">
-                    <h2>Every order, with responsibility</h2>
-                    {activeSection === "orders" && (
-                      <>
-                        <p className="mw-note">
-                          Active and recent orders appear here. Open order
-                          history to find older or imported orders.
-                        </p>
-                        <details
-                          open={historyOpen}
-                          onToggle={(event) =>
-                            setHistoryOpen(event.currentTarget.open)
-                          }
-                        >
-                          <summary>Browse full order history</summary>
-                          {historyOpen && (
-                            <OrderHistory
-                              key={branchBase}
-                              base={branchBase}
-                              timeZone={branch?.timezone}
-                              disabled={busy}
-                              staffChoices={Array.from(
-                                new Map(
-                                  [
-                                    user,
-                                    ...liveOrders.flatMap((order: any) => [
-                                      {
-                                        id: order.handlerId,
-                                        name: order.handlerName,
-                                      },
-                                      {
-                                        id: order.staffCreatorId,
-                                        name:
-                                          order.staffCreatorName ||
-                                          order.actorName,
-                                      },
-                                    ]),
-                                  ]
-                                    .filter((person) => person.id)
-                                    .map((person) => [
-                                      person.id,
-                                      {
-                                        userId: person.id,
-                                        name:
-                                          person.name ||
-                                          "Staff name unavailable",
-                                      },
-                                    ]),
-                                ).values(),
-                              )}
-                            />
-                          )}
-                        </details>
-                      </>
-                    )}
-                    <div className="mw-form">
-                      <label>
-                        Find orders
-                        <input
-                          type="search"
-                          placeholder="Reference, customer or staff"
-                          value={orderFilters.query}
-                          onChange={(event) =>
-                            setOrderFilters({
-                              ...orderFilters,
-                              query: event.target.value,
-                            })
-                          }
-                        />
-                      </label>
-                      <ChoiceField
-                        label="Show orders"
-                        value={orderFilters.serviceQueue}
-                        onChange={(value) =>
-                          setOrderFilters({
-                            ...orderFilters,
-                            serviceQueue: value,
-                            unassigned: false,
-                          })
-                        }
-                      >
-                        <option value="all">All recent orders</option>
-                        <option value="active">Active service orders</option>
-                        <option value="delayed">Waiting-time alerts</option>
-                        <option value="mine">Assigned to me</option>
-                        <option value="unassigned">Unassigned orders</option>
-                        <option value="ready">Ready for service</option>
-                      </ChoiceField>
-                    </div>
-                    <Disclosure summary="More order filters">
-                      <div className="mw-form">
-                        <ChoiceField
-                          label="Order status"
-                          value={orderFilters.status}
-                          onChange={(value) =>
-                            setOrderFilters({
-                              ...orderFilters,
-                              status: value,
-                            })
-                          }
-                        >
-                          <option value="">All states</option>
-                          {[
-                            "submitted",
-                            "accepted",
-                            "preparing",
-                            "ready",
-                            "collected",
-                            "completed",
-                            "rejected",
-                            "cancelled",
-                          ].map((status) => (
-                            <option key={status} value={status}>
-                              {orderStatusLabel(status)}
-                            </option>
-                          ))}
-                        </ChoiceField>
-                        <ChoiceField
-                          label="Order channel"
-                          searchable
-                          value={orderFilters.source}
-                          onChange={(value) =>
-                            setOrderFilters({
-                              ...orderFilters,
-                              source: value,
-                            })
-                          }
-                        >
-                          <option value="">All channels</option>
-                          {Array.from(
-                            new Set(
-                              orders
-                                .map((order: any) => order.source)
-                                .filter(Boolean),
-                            ),
-                          ).map((source) => (
-                            <option key={source} value={source}>
-                              {sourceLabel(source)}
-                            </option>
-                          ))}
-                        </ChoiceField>
-                        <ChoiceField
-                          label="Payment state"
-                          value={orderFilters.payment}
-                          onChange={(value) =>
-                            setOrderFilters({
-                              ...orderFilters,
-                              payment: value,
-                            })
-                          }
-                        >
-                          <option value="">All payment states</option>
-                          {[
-                            "unpaid",
-                            "pending",
-                            "partially_paid",
-                            "paid",
-                            "partially_refunded",
-                            "refunded",
-                            "failed",
-                            "expired",
-                          ].map((state) => (
-                            <option key={state} value={state}>
-                              {paymentStatusLabel(state)}
-                            </option>
-                          ))}
-                        </ChoiceField>
-                      </div>
-                    </Disclosure>
+                  {historyOpen && (
+                    <OrderHistory
+                      key={branchBase}
+                      base={branchBase}
+                      timeZone={branch?.timezone}
+                      disabled={busy}
+                      staffChoices={Array.from(
+                        new Map(
+                          [
+                            user,
+                            ...liveOrders.flatMap((order: any) => [
+                              {
+                                id: order.handlerId,
+                                name: order.handlerName,
+                              },
+                              {
+                                id: order.staffCreatorId,
+                                name:
+                                  order.staffCreatorName ||
+                                  order.actorName,
+                              },
+                            ]),
+                          ]
+                            .filter((person) => person.id)
+                            .map((person) => [
+                              person.id,
+                              {
+                                userId: person.id,
+                                name:
+                                  person.name ||
+                                  "Staff name unavailable",
+                              },
+                            ]),
+                        ).values(),
+                      )}
+                    />
+                  )}
+                  <section className="mw-card mw-order-list" aria-label="Recent orders" hidden={historyOpen}>
+                    <OrderFilters
+                      filters={orderFilters}
+                      onChange={setOrderFilters}
+                      channels={Array.from(new Set<string>(orders.map(order => order.source).filter(Boolean)),
+                        value => ({ value, label: sourceLabel(value) }))}
+                    />
                     {liveOrders.map((order) => (
                       <LiveOrderCard
                         key={order.id}
@@ -3523,6 +3409,12 @@ export default function OrganizationWorkspace({
                           </div>
                         }
                       >
+                        {canReviewRefunds && (
+                          <button type="button" className="secondary" onClick={() => setRefundPanel({ orderId: order.id })}>
+                            {allowed("refunds.request") && (order.paid || 0) > (order.refunded || 0)
+                              ? "Request refund" : "View refund requests"}
+                          </button>
+                        )}
                         <OrderResponsibility
                           key={branchBase + order.id + "responsibility"}
                           timeZone={branch?.timezone}
@@ -3641,20 +3533,20 @@ export default function OrganizationWorkspace({
                     {!filteredOrders.length &&
                       empty("No orders match the current filters.")}
                   </section>
-                  {activeSection === "orders" &&
-                    (allowed("refunds.request") ||
-                      allowed("refunds.approve")) && (
-                      <RefundRequests
-                        key={branchBase + financialRevision}
-                        base={branchBase}
-                        userId={user.id}
-                        orders={list(data.orders)}
-                        canRequest={allowed("refunds.request")}
-                        canApprove={allowed("refunds.approve")}
-                        disabled={busy || offline}
-                        save={mutate}
-                      />
-                    )}
+                  {canReviewRefunds && (
+                    <RefundRequests
+                      panel={refundPanel}
+                      onClose={() => setRefundPanel(null)}
+                      key={branchBase + financialRevision}
+                      base={branchBase}
+                      userId={user.id}
+                      orders={list(data.orders)}
+                      canRequest={allowed("refunds.request")}
+                      canApprove={allowed("refunds.approve")}
+                      disabled={busy || offline}
+                      save={mutate}
+                    />
+                  )}
                 </>
               )}
               {activeSection === "counter" && allowed("orders.create") && (
@@ -3797,9 +3689,8 @@ export default function OrganizationWorkspace({
                       <div className="mw-note" role="status">
                         <strong>Submission not confirmed</strong>
                         <p>
-                          This draft is locked while its original request is
-                          unresolved. Check its result or retry the same order.
-                          Keep this tab open until the outcome is confirmed.
+                          We couldn’t confirm this order. Keep this tab open and
+                          check the order or retry the same submission.
                         </p>
                         <button
                           type="button"
@@ -4592,26 +4483,33 @@ export default function OrganizationWorkspace({
                     disabled={busy || offline}
                     save={mutate}
                   >
-                    <MemberAccess
-                      organizationId={organizationId}
-                      branchId={branchId}
-                      branches={branches}
-                      userId={user.id}
-                      canManage={allowed("members.manage")}
-                      disabled={busy || offline}
-                      save={mutate}
-                    />
-                    <RoleManager
-                      key={branchBase}
-                      userId={user.id}
-                      organizationId={organizationId}
-                      branchId={branchId}
-                      permissions={membershipPermissions}
-                      branches={branches}
-                      canGrantOwner={organization?.role === "owner"}
-                      onAccessChanged={() => void loadContext(true)}
-                      disabled={busy || offline}
-                      save={mutate}
+                    <PeopleViews
+                      key={navigationScope}
+                      staff={
+                        <MemberAccess
+                          organizationId={organizationId}
+                          branchId={branchId}
+                          branches={branches}
+                          userId={user.id}
+                          canManage={allowed("members.manage")}
+                          disabled={busy || offline}
+                          save={mutate}
+                        />
+                      }
+                      roles={
+                        <RoleManager
+                          key={branchBase}
+                          userId={user.id}
+                          organizationId={organizationId}
+                          branchId={branchId}
+                          permissions={membershipPermissions}
+                          branches={branches}
+                          canGrantOwner={organization?.role === "owner"}
+                          onAccessChanged={() => void loadContext(true)}
+                          disabled={busy || offline}
+                          save={mutate}
+                        />
+                      }
                     />
                   </AccessOperationProvider>
                 </div>

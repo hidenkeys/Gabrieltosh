@@ -70,8 +70,7 @@ export default function StockMovements({
         </button>
       )}
       <p>
-        Counted stock only. These movements change inventory; refunds never
-        automatically restock it.
+        Adjust counted items here. Refunds don’t automatically put items back in stock.
       </p>
       <Combobox
         label="Stock product"

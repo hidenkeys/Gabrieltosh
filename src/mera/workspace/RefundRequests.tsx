@@ -2,11 +2,13 @@ import { useMoney } from "../ui/Currency";
 import MoneyInput from "../ui/MoneyInput";
 import ReasonInput from "../ui/ReasonInput";
 import Segmented from "../ui/Segmented";
-import Combobox from "../ui/Combobox";
+import BottomSheet from "../ui/BottomSheet";
 
 import { useEffect, useState } from "react";
 import { workspaceApi } from "./api";
 type Props = {
+  panel: { orderId?: string } | null;
+  onClose: () => void;
   base: string;
   userId: string;
   orders: any[];
@@ -21,6 +23,8 @@ type Props = {
   ) => Promise<any>;
 };
 export default function RefundRequests({
+  panel,
+  onClose,
   base,
   userId,
   orders,
@@ -34,13 +38,26 @@ export default function RefundRequests({
     [error, setError] = useState(""),
     [loadError, setLoadError] = useState(""),
     [loading, setLoading] = useState(true),
-    [orderId, setOrder] = useState(""),
     [amount, setAmount] = useState(""),
     [reason, setReason] = useState(""),
     [revision, setRevision] = useState(0),
     [pending, setPending] = useState<any>(null);
+  const [sending, setSending] = useState(false);
   const [selectedLines, setSelectedLines] = useState<string[]>([]);
-  const selectedOrder = orders.find((order) => order.id === orderId);
+  const orderId = panel?.orderId;
+  const selectedOrder =
+    orderId &&
+    orders.find((order) => order.id === orderId && !order.historicalReadOnly);
+  const visible = orderId
+    ? requests.filter((request) => request.orderId === orderId)
+    : requests;
+  const close = () => {
+    setSelectedLines([]);
+    setAmount("");
+    setReason("");
+    setError("");
+    onClose();
+  };
   const available = selectedOrder
     ? Math.max(0, (selectedOrder.paid || 0) - (selectedOrder.refunded || 0))
     : 0;
@@ -74,105 +91,112 @@ export default function RefundRequests({
     return () => controller.abort();
   }, [base, revision]);
   const send = async (path: string, body: any, message: string) => {
+    if (sending || disabled) return;
     setError("");
+    setSending(true);
     try {
       await save(path, "POST", body, message);
       setPending(null);
+      setAmount("");
+      setReason("");
+      setSelectedLines([]);
       setRevision((v) => v + 1);
     } catch (e: any) {
       setError(e.message);
-      if (!e.status || e.status >= 500) setPending({ path, body, message });
+      if (!e.status || e.status >= 500)
+        setPending({
+          path,
+          body,
+          message,
+          reference: pending ? pending.reference : selectedOrder?.reference,
+        });
+    } finally {
+      setSending(false);
     }
   };
   return (
-    <section className="mw-card">
-      <h2>Refund requests & review</h2>
-      <p>
-        Requests move no money. Another authorized staff member must review
-        them. Record a return only after money has actually been returned.
-      </p>
-      {error && <p role="alert">{error}</p>}
-      {loading && <p role="status">Loading refund requests…</p>}
-      {loadError && (
-        <div role="alert">
-          <p>{loadError}</p>
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => setRevision((v) => v + 1)}
-          >
-            Retry loading requests
-          </button>
-        </div>
-      )}
-      {pending ? (
-        <div className="mw-note">
-          <p>
-            Outcome unconfirmed. Retry the original request before entering a
-            different action.
-          </p>
-          <button
-            disabled={disabled}
-            onClick={() =>
-              void send(pending.path, pending.body, pending.message)
-            }
-          >
-            Retry original request
-          </button>
-        </div>
-      ) : (
-        canRequest && (
-          <form
-            className="mw-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void send(
-                base + `/orders/${orderId}/refund-requests`,
-                {
-                  requestKey: crypto.randomUUID(),
-                  amount: Math.round(Number(amount) * 100),
-                  reason,
-                },
-                "Refund request submitted for another approver.",
-              );
-            }}
-          >
-            <Combobox
-              label="Order"
-              required
-              value={orderId}
-              onChange={(value) => {
-                setOrder(value);
-                setSelectedLines([]);
-                setAmount("");
-              }}
-              options={orders
-                .filter(
-                  (order) =>
-                    !order.historicalReadOnly &&
-                    (order.paid || 0) > (order.refunded || 0),
-                )
-                .map((order) => ({
-                  value: order.id,
-                  label: order.reference || "Order",
-                  description: `${order.displayName || ""} · ${formatMoney((order.paid || 0) - (order.refunded || 0))} available`,
-                  searchText: order.tableName || "",
-                }))}
+    <BottomSheet
+      open={!!panel}
+      busy={sending}
+      title={
+        pending
+          ? "Check refund update"
+          : orderId
+            ? `Refunds · ${selectedOrder?.reference || "Order"}`
+            : "Refund requests"
+      }
+      onClose={close}
+    >
+      <div className="mw-refund-panel">
+        <p>
+          Another authorized staff member must review each request. Record a
+          refund only after the customer receives the money.
+        </p>
+        {error && <p role="alert">{error}</p>}
+        {loading && <p role="status">Loading refund requests…</p>}
+        {loadError && (
+          <div role="alert">
+            <p>{loadError}</p>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setRevision((v) => v + 1)}
+            >
+              Retry loading requests
+            </button>
+          </div>
+        )}
+        {pending ? (
+          <div className="mw-note">
+            <p>
+              We couldn’t confirm the refund update
+              {pending.reference ? ` for ${pending.reference}` : ""}. Retry the
+              original request before making another change.
+            </p>
+            <button
               disabled={disabled}
-            />
-            <MoneyInput
-              label="Requested return (₦)"
-              required
-              min={0.01}
-              max={selectedOrder ? available / 100 : undefined}
-              value={amount}
-              onChange={(value) => {
-                setAmount(value);
-                setSelectedLines([]);
+              onClick={() =>
+                void send(pending.path, pending.body, pending.message)
+              }
+            >
+              Retry original request
+            </button>
+          </div>
+        ) : (
+          canRequest &&
+          selectedOrder &&
+          available > 0 && (
+            <form
+              className="mw-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void send(
+                  base + `/orders/${orderId}/refund-requests`,
+                  {
+                    requestKey: crypto.randomUUID(),
+                    amount: Math.round(Number(amount) * 100),
+                    reason,
+                  },
+                  "Refund request submitted for another approver.",
+                );
               }}
-              disabled={disabled}
-            />
-            {selectedOrder && (
+            >
+              <strong className="mw-wide">
+                {selectedOrder.displayName && `${selectedOrder.displayName} · `}
+                {formatMoney(available)} available to refund
+              </strong>
+              <MoneyInput
+                label="Requested return (₦)"
+                required
+                min={0.01}
+                max={available / 100}
+                value={amount}
+                onChange={(value) => {
+                  setAmount(value);
+                  setSelectedLines([]);
+                }}
+                disabled={disabled}
+              />
               <div
                 className="mi-quick-values"
                 aria-label="Quick return amounts"
@@ -198,93 +222,108 @@ export default function RefundRequests({
                   Half amount
                 </button>
               </div>
-            )}
-            {!!refundLines.length && (
-              <fieldset disabled={disabled}>
-                <legend>Choose returned items</legend>
-                <p>
-                  Item values exclude order-level charges and discounts. Review
-                  the requested amount before submitting.
-                </p>
-                {refundLines.map((line: any) => (
-                  <label className="mw-row" key={line.orderLineId}>
-                    <input
-                      type="checkbox"
-                      checked={selectedLines.includes(line.orderLineId)}
-                      onChange={(event) => {
-                        const chosen = event.target.checked
-                          ? [...selectedLines, line.orderLineId]
-                          : selectedLines.filter(
-                              (id) => id !== line.orderLineId,
-                            );
-                        setSelectedLines(chosen);
-                        setAmount(
-                          (
-                            refundLines
-                              .filter((item: any) =>
-                                chosen.includes(item.orderLineId),
-                              )
-                              .reduce(
-                                (sum: number, item: any) => sum + item.total,
-                                0,
-                              ) / 100
-                          ).toFixed(2),
-                        );
-                      }}
-                    />
-                    {line.quantity} × {line.name}, {formatMoney(line.total)}
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            <ReasonInput
-              label="Reason"
-              required
-              minLength={10}
-              maxLength={500}
-              value={reason}
-              onChange={setReason}
-              disabled={disabled}
-              presets={[
-                "Wrong item received",
-                "Quality issue",
-                "Overcharged amount",
-                "Duplicate payment",
-                "Service issue",
-              ]}
+              {!!refundLines.length && (
+                <fieldset disabled={disabled}>
+                  <legend>Choose returned items</legend>
+                  <p>
+                    Item values exclude order-level charges and discounts.
+                    Review the requested amount before submitting.
+                  </p>
+                  {refundLines.map((line: any) => (
+                    <label className="mw-row" key={line.orderLineId}>
+                      <input
+                        type="checkbox"
+                        checked={selectedLines.includes(line.orderLineId)}
+                        onChange={(event) => {
+                          const chosen = event.target.checked
+                            ? [...selectedLines, line.orderLineId]
+                            : selectedLines.filter(
+                                (id) => id !== line.orderLineId,
+                              );
+                          setSelectedLines(chosen);
+                          setAmount(
+                            (
+                              refundLines
+                                .filter((item: any) =>
+                                  chosen.includes(item.orderLineId),
+                                )
+                                .reduce(
+                                  (sum: number, item: any) => sum + item.total,
+                                  0,
+                                ) / 100
+                            ).toFixed(2),
+                          );
+                        }}
+                      />
+                      {line.quantity} × {line.name}, {formatMoney(line.total)}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <ReasonInput
+                label="Reason"
+                required
+                minLength={10}
+                maxLength={500}
+                value={reason}
+                onChange={setReason}
+                disabled={disabled}
+                presets={[
+                  "Wrong item received",
+                  "Quality issue",
+                  "Overcharged amount",
+                  "Duplicate payment",
+                  "Service issue",
+                ]}
+              />
+              <button className="primary" disabled={disabled || sending}>
+                Submit refund request
+              </button>
+            </form>
+          )
+        )}
+        {!pending &&
+          visible.map((request) => (
+            <Request
+              key={request.id + request.version}
+              request={request}
+              orderReference={
+                !orderId &&
+                orders.find((order) => order.id === request.orderId)?.reference
+              }
+              base={base}
+              canReview={
+                canApprove &&
+                request.requestedBy !== userId &&
+                request.status === "pending"
+              }
+              disabled={disabled || sending}
+              send={send}
             />
-            <button disabled={disabled}>Submit refund request</button>
-          </form>
-        )
-      )}
-      {requests.map((request) => (
-        <Request
-          key={request.id + request.version}
-          request={request}
-          base={base}
-          canReview={
-            canApprove &&
-            request.requestedBy !== userId &&
-            request.status === "pending"
-          }
-          disabled={disabled || !!pending}
-          send={send}
-        />
-      ))}
-      {!loading && !loadError && !requests.length && (
-        <p>No visible refund requests.</p>
-      )}
-    </section>
+          ))}
+        {!pending && !loading && !loadError && !visible.length && (
+          <p>No refund requests to show.</p>
+        )}
+      </div>
+    </BottomSheet>
   );
 }
-function Request({ request, base, canReview, disabled, send }: any) {
+function Request({
+  request,
+  orderReference,
+  base,
+  canReview,
+  disabled,
+  send,
+}: any) {
   const formatMoney = useMoney();
   const [reason, setReason] = useState(""),
     [method, setMethod] = useState(""),
     [reference, setReference] = useState(""),
     [confirmed, setConfirmed] = useState(false);
   return (
-    <article className="mw-card">
+    <article>
+      {orderReference && <strong>{orderReference}</strong>}
       <h3>
         {request.requestedByName || "Staff"}, {formatMoney(request.amount)}
       </h3>
@@ -315,14 +354,14 @@ function Request({ request, base, canReview, disabled, send }: any) {
               void send(
                 base + `/refund-requests/${request.id}/reject`,
                 { version: request.version, reason },
-                "Request rejected; no money moved.",
+                "Refund request rejected.",
               )
             }
           >
             Reject request
           </button>
           <Segmented
-            label="Actual completed return method"
+            label="Refund method"
             value={method}
             onChange={setMethod}
             disabled={disabled}

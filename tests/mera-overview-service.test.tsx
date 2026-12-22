@@ -232,3 +232,32 @@ test("order average excludes rejected and cancelled orders and requires matching
     null,
   );
 });
+
+test("trends require an authorized location, use its trading day and exclude other locations", async () => {
+  const original = globalThis.fetch;
+  const calls: string[] = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    const day = {date: "2026-11-19", netSales: 10000, grossSales: 10000, orders: 3, refunds: 0};
+    return Response.json({branches: [
+      {id:"other",name:"Other location",currency:"NGN",series:[{...day,netSales:999999}]},
+      {id:"branch",name:"Surulere",currency:"NGN",series:[{...day,date:"2026-11-18",netSales:0},day]},
+    ]});
+  };
+  try {
+    const view = render(<OperationalOverview {...props}/>);
+    assert.equal(calls.length, 0);
+    assert.equal(screen.queryByRole("region", {name:"Trading day comparison"}),null);
+    view.rerender(<OperationalOverview {...props} trendScope={{organizationId:"org",branchId:"branch"}}/>);
+    await screen.findByRole("region", {name:"Trading day comparison"});
+    assert.deepEqual(calls, ["/api/mera/v1/organizations/org/overview?from=2026-11-13&to=2026-11-19&branchIds=branch"]);
+    assert(screen.getByRole("button", {name:"19 Nov 2026, ₦100.00"}));
+    assert.equal(screen.queryByText("Other location"),null);
+    assert.equal(screen.queryByLabelText("Location to analyse"),null);
+    view.rerender(<OperationalOverview {...props}/>);
+    assert.equal(screen.queryByRole("region", {name:"Trading day comparison"}),null);
+  } finally {
+    cleanup();
+    globalThis.fetch = original;
+  }
+});

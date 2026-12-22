@@ -91,12 +91,9 @@ export default function TableServiceView({
         </nav>
       )}
       <div hidden={!!bills && task !== "service"}>
-        <section className="mw-card" aria-label="Branch tables">
+        <section className="mw-floor" aria-label="Branch tables">
           <header className="mw-table-heading">
-            <div>
-              <h2>Tables at a glance</h2>
-              <p>Check service status before seating a party.</p>
-            </div>
+            <h2>Tables</h2>
             {knownTables && (
               <p className="mw-table-count">
                 {knownTables.length} tables ·{" "}
@@ -162,11 +159,12 @@ export default function TableServiceView({
                   <article
                     hidden={!matches?.includes(table)}
                     className="mw-table-card"
+                    aria-label={table.name}
                     key={table.id}
                   >
                     <header>
                       <h3>{table.name || "Table name unavailable"}</h3>
-                      <span className="mw-pill">
+                      <span className="mw-pill" data-state={table.status}>
                         {labels[table.status] || "Status unavailable"}
                       </span>
                     </header>

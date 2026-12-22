@@ -123,7 +123,7 @@ function ScopedQrCodes({ base, tables, demo, allowTables = true }: Props) {
   const visible = codes.filter((code) => code.active !== false),
     knownTables = Array.isArray(tables) ? tables : [];
   return (
-    <section className="mw-card mw-printing-qr" aria-label="Menu QR codes">
+    <section className="mw-printing-qr" aria-label="Menu QR codes">
       <header className="mw-print-heading">
         <div>
           <h2>Menu QR codes</h2>
@@ -141,12 +141,15 @@ function ScopedQrCodes({ base, tables, demo, allowTables = true }: Props) {
           Refresh menu codes
         </button>
       </header>
-      <QrLinkPreview base={base} tables={knownTables} />
+      <details>
+        <summary>Test a destination</summary>
+        <QrLinkPreview base={base} tables={knownTables} />
+      </details>
       <div className="mw-qr-address" role="note">
         <strong>{demo ? "Preview address" : "Public menu address"}</strong>
         <p>
           {demo
-            ? "These preview links are not guaranteed to be publicly reachable. Verify a public HTTPS address before distributing them."
+            ? "Preview links may only work on this device. Verify a public HTTPS address before sharing."
             : addressBlocked
               ? "Address verification is required before codes can be shared."
               : loading

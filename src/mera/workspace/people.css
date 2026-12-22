@@ -1,59 +1,66 @@
-/* Existing Bing Chun surfaces, typography and controls; people-specific layout only. */
-.mw-people {
-  display: grid;
-  gap: 20px;
+.mw-people,
+.mw-people > div,
+.mw-member-access {
+  min-width: 0;
 }
 .mw-member-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: start;
-  gap: 16px;
+  align-items: center;
+  gap: 10px;
 }
 .mw-member-heading h2 {
-  margin-top: 0;
-}
-.mw-member-heading p {
-  max-width: 70ch;
+  margin: 0;
 }
 .mw-member-search {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   max-width: 420px;
-  margin-block: 20px 12px;
+  margin-block: 12px 8px;
 }
 .mw-member-count {
-  color: var(--mera-muted);
-  font-size: 13px;
+  margin: 0 0 12px;
 }
 .mw-member-access table {
   width: 100%;
+  min-width: 660px;
   border-collapse: collapse;
-  min-width: 690px;
-  font-size: 13px;
+  font-size: 15px;
 }
-.mw-member-access th,
-.mw-member-access td {
+.mw-member-access :is(th, td) {
   text-align: left;
-  vertical-align: top;
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--line, var(--mera-green-100));
+  vertical-align: middle;
+  padding: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--wx-line);
 }
 .mw-member-access th small {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   font-weight: 400;
-  color: var(--mera-muted);
 }
 .mw-member-access thead th {
-  font-size: 13px;
-  color: var(--mera-muted);
+  font-size: 14px;
+}
+.mw-member-access tbody th[scope="row"] {
+  font-size: 15px;
+  color: var(--wx-ink);
+  background: transparent;
+}
+.mw-member-access td:last-child,
+.mw-member-access thead th:last-child {
+  text-align: end;
+}
+.mw-member-access [data-active="false"] {
+  background: var(--wx-paper);
+  color: var(--mera-danger);
 }
 .mw-member-review {
-  padding: 20px;
-  margin-top: 20px;
-  border: 1px solid var(--line, var(--mera-green-100));
-  border-radius: var(--radius-md);
-  background: var(--mera-paper);
+  padding-top: 18px;
+  margin-top: 16px;
+  border-top: 1px solid var(--wx-line);
 }
 .mw-member-review > p {
   max-width: 75ch;
@@ -64,53 +71,95 @@
 .mw-member-review li {
   padding: 4px;
 }
-.mw-member-access .mera-data-region {
-  max-width: 100%;
-  overflow: auto;
-}
 .mw-member-access .mw-note {
   margin-block: 16px;
 }
-@media (max-width: 700px) {
-  .mw-member-heading {
-    display: block;
-  }
-  .mw-member-heading > button {
-    width: 100%;
-  }
+.mw-people
+  :is(
+    button,
+    summary,
+    a,
+    label:has(input[type="checkbox"]),
+    label:has(input[type="radio"])
+  ) {
+  min-height: 44px;
+  min-width: min(44px, 100%);
+}
+.mw-people :is(summary, a) {
+  padding-block: 12px;
+  cursor: pointer;
+}
+.mw-people a {
+  display: inline-flex;
+}
+.mw-people .mw-staff-role-editor {
+  border: 0;
+  border-top: 1px solid var(--wx-line);
+  border-radius: 0;
+}
+.mw-people .mw-staff-role-editor > :is(summary, form) {
+  padding-inline: 0;
+}
+.mw-people .mw-staff-role-editor fieldset fieldset {
+  padding-inline: 0;
+  border: 0;
+}
+.mw-people .mw-staff-invite-fields fieldset {
+  margin: 0;
+  min-width: 0;
+}
+.mw-people .mw-staff-invite-fields fieldset button {
+  margin: 4px;
+}
+.mw-people .mw-staff-invite-fields fieldset label:has(input[type="radio"]) {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 767px) {
   .mw-member-search {
     max-width: none;
   }
-  .mw-member-review {
-    padding: 16px;
+  .mw-member-access :is(table, tbody) {
+    display: block;
+    min-width: 0;
+  }
+  .mw-member-access thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mw-member-access tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    align-items: center;
+    padding-block: 12px;
+    border-top: 1px solid var(--wx-line);
+  }
+  .mw-member-access tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .mw-member-access td[data-label] {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .mw-member-access td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 5rem;
+    font-size: 14px;
+    color: var(--wx-muted);
+  }
+  .mw-member-access td:last-child {
+    grid-area: 1 / 2;
   }
   .mw-member-review > button {
     width: 100%;
     margin-right: 0;
-  }
-}
-.mw-member-access tbody th {
-  font-size: 13px;
-  font-weight: 600;
-}
-.mw-people {
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-}
-.mw-member-access {
-  min-width: 0;
-}
-.mw-member-access tbody th {
-  color: var(--mera-info);
-  background: var(--mera-surface);
-}
-.mw-member-scroll-hint {
-  display: none;
-}
-@media (max-width: 800px) {
-  .mw-member-scroll-hint {
-    display: block;
-    font-size: 13px;
-    color: var(--mera-muted);
   }
 }

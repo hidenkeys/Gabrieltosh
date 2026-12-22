@@ -8,6 +8,8 @@ type Product = {
   name: string;
   code?: string;
   category?: string;
+  stockMode?: string;
+  stock?: number;
 };
 type Props = {
   updateProduct?: (
@@ -69,10 +71,12 @@ export default function MenuManagement({
     }
   }, [importRequested, onImportRequestHandled]);
   const [view, setView] = useState<string>(initialView);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [availability, setAvailability] = useState("");
   const [sort, setSort] = useState("");
+  const filterCount = [category, availability, sort].filter(Boolean).length;
   const [limit, setLimit] = useState(12);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
@@ -119,9 +123,10 @@ export default function MenuManagement({
           <button
             type="button"
             className="secondary mw-import-trigger"
+            aria-label="Import from a menu file"
             onClick={() => setImportOpen(true)}
           >
-            Import from a menu file
+            Import menu
           </button>
         ))}
       {!visibleViews.length && (
@@ -141,6 +146,7 @@ export default function MenuManagement({
               }}
               type="button"
               role="tab"
+              aria-label={label}
               id={`${id}-${key}-tab`}
               aria-controls={`${id}-${key}-panel`}
               aria-selected={activeView === key}
@@ -160,7 +166,7 @@ export default function MenuManagement({
                 tabRefs.current[next]?.focus();
               }}
             >
-              {label}
+              {key === "stock" ? "Stock" : label}
             </button>
           ))}
         </div>
@@ -174,19 +180,27 @@ export default function MenuManagement({
         >
           <section className="mw-card mw-menu-products">
             {availabilityOnly ? <h2>Sold out</h2> : header}
-            <div className="mw-menu-filters">
+            <div className="mw-menu-filters" data-expanded={filtersOpen}>
               <label>
                 Find a product
                 <input
                   type="search"
                   value={query}
-                  placeholder="Name, code or category"
+                  placeholder="Name or code"
                   onChange={(event) => {
                     setQuery(event.target.value);
                     setLimit(12);
                   }}
                 />
               </label>
+              <button
+                type="button"
+                className="secondary mw-product-filter-toggle"
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen(!filtersOpen)}
+              >
+                Filters{filterCount ? ` (${filterCount})` : ""}
+              </button>
               <ChoiceField
                 label={<>Product category</>}
                 searchable
