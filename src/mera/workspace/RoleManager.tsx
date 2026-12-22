@@ -386,8 +386,7 @@ function ScopedRoleManager({
     <section className="mw-card mw-staff-management">
       <h2>Invite staff & manage roles</h2>
       <p>
-        Invite someone to this branch, or review reusable roles and their
-        access. Invitations created here apply only to the selected branch.
+        Choose the locations and roles each staff member needs.
       </p>
       {error && <p role="alert">{error}</p>}
       {rolesError && (
@@ -414,7 +413,7 @@ function ScopedRoleManager({
       ) : !data ? null : (
         <>
           <section className="mw-staff-invite">
-            <h3>Invite to this branch</h3>
+            <h3>Invite a staff member</h3>
             <form
               onSubmit={async (event) => {
                 event.preventDefault();

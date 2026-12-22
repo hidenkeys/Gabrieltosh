@@ -12,15 +12,15 @@ export const sectionPresentation = {
   },
   menu: {
     title: "Menu & stock",
-    description: "Manage products, availability and stock for this branch.",
+    description: "Set prices, stock and availability.",
   },
   orders: {
     title: "Orders",
-    description: "Review orders, follow progress and find the next action.",
+    description: "Track active and recent orders.",
   },
   counter: {
     title: "The counter",
-    description: "Find an item, build the order and review the total.",
+    description: "Build an order and check the total.",
   },
   preparation: {
     title: "Preparation",
@@ -29,7 +29,7 @@ export const sectionPresentation = {
   soldout: {title: "Sold out", description: "Review availability at your station."},
   tables: {
     title: "Tables & visits",
-    description: "Manage tables, current parties and their bills.",
+    description: "Seat guests, share table QR codes and manage bills.",
   },
   reservations: {
     title: "Reservations",
@@ -46,7 +46,7 @@ export const sectionPresentation = {
   },
   team: {
     title: "People & access",
-    description: "Manage staff invitations, roles and branch access.",
+    description: "Manage roles and location access.",
   },
   billing: {
     title: "Subscription",

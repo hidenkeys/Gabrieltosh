@@ -20,3 +20,10 @@ export function catalogPriceLabel(product: any, currency = "NGN") {
     ? formatMoney(product.price, currency)
     : "Price unavailable";
 }
+
+export function stockLabel(item: { stockMode?: string; stock?: number }) {
+  if (item.stockMode === "unlimited") return "Unlimited stock";
+  if (item.stockMode !== "counted" || !Number.isSafeInteger(item.stock))
+    return "Stock unknown";
+  return item.stock === 0 ? "Out of stock" : `${item.stock} in stock`;
+}

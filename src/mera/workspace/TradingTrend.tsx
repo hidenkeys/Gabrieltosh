@@ -7,7 +7,12 @@ type Day = {
   orders: number;
   refunds: number;
 };
-type Location = { id: string; name: string; series?: Day[]; currency: string };
+export type TrendLocation = {
+  id: string;
+  name: string;
+  series?: Day[];
+  currency: string;
+};
 const metrics = {
   netSales: "Net sales",
   grossSales: "Gross sales",
@@ -22,7 +27,13 @@ const label = (date: string) =>
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(date + "T12:00:00Z"));
-export default function TradingTrend({ branches }: { branches: Location[] }) {
+export default function TradingTrend({
+  branches,
+  singleLocation = false,
+}: {
+  branches: TrendLocation[];
+  singleLocation?: boolean;
+}) {
   const [id, setId] = useState(""),
     [metric, setMetric] = useState<Metric>("netSales"),
     [index, setIndex] = useState(-1);
@@ -53,24 +64,26 @@ export default function TradingTrend({ branches }: { branches: Location[] }) {
   const baseline = (maximum / span) * 100;
   return (
     <section className="mera-trend" aria-label="Trading day comparison">
-      <h3>Daily performance</h3>
+      {!singleLocation && <h3>Daily performance</h3>}
       <div className="mera-tools">
-        <label>
-          Location to analyse
-          <select
-            value={branch.id}
-            onChange={(e) => {
-              setId(e.target.value);
-              setIndex(-1);
-            }}
-          >
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!singleLocation && (
+          <label>
+            Location to analyse
+            <select
+              value={branch.id}
+              onChange={(e) => {
+                setId(e.target.value);
+                setIndex(-1);
+              }}
+            >
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Measure
           <select
@@ -98,7 +111,7 @@ export default function TradingTrend({ branches }: { branches: Location[] }) {
                 (current[metric] > previous[metric] ? " more" : " less")}{" "}
             than {label(previous.date)}
           </span>
-        ) : days.length === 1 ? (
+        ) : days.length === 1 && !singleLocation ? (
           <span>Choose a week, month or custom range to compare days.</span>
         ) : null}
       </div>

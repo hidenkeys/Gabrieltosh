@@ -38,11 +38,9 @@ export default function CatalogOperations({
     <section className="mw-card">
       <h2>Availability & stock alerts</h2>
       <p>
-        Alerts use each product or size’s configured threshold. Update
-        thresholds in the product editor if you have menu-editing access.
         {canEditAvailability
-          ? " Availability changes apply to all selected products together and are recorded with your reason."
-          : " Availability changes require menu-editing access."}
+          ? "Set low stock alerts in the product editor. We save your reason for each bulk change."
+          : "Ask a menu editor to change availability or low stock alerts."}
       </p>
       {alerts.length ? (
         <div className="mw-note">
@@ -72,7 +70,7 @@ export default function CatalogOperations({
       {canEditAvailability && (
         <>
           {error && <p role="alert">{error}</p>}
-          <details>
+          <details className="mw-bulk-availability">
             <summary>Change availability for several products</summary>
             <form
               onSubmit={async (event) => {

@@ -306,7 +306,7 @@ test("O7 QR natural-destination retry retains original body and exports only sco
       svg.getAttribute("href"),
       "/api/mera/v1" + base + "/qr-codes/qr-1/image.svg",
     );
-    assert(screen.getByText(/not guaranteed to be publicly reachable/));
+    assert(screen.getByText(/Preview links may only work on this device/));
   } finally {
     cleanup();
     globalThis.fetch = original;

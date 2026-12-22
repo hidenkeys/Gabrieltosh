@@ -430,3 +430,41 @@
   outline: 3px solid var(--prep-accent);
   outline-offset: 3px;
 }
+
+/* Keep references, elapsed time and preparation actions legible across lanes. */
+.mw-preparation-ticket { overflow-wrap: anywhere; }
+.mw-preparation-ticket > header { flex-wrap: wrap; }
+.mw-preparation-ticket > header > div:first-child { flex: 1 1 120px; min-width: 0; }
+.mw-preparation-ticket .mw-preparation-ticket-state { max-width: 100%; margin-left: auto; }
+.mw-preparation-ticket .mw-preparation-status { font-size: 15px; font-weight: 700; }
+.mw-preparation-ticket[data-lane="queued"] { border-top-color: var(--mera-warning); }
+.mw-preparation-ticket[data-lane="ready"] .mw-preparation-status {
+  padding: 5px 9px;
+  background: var(--wx-tint);
+  color: var(--brand);
+  border-radius: var(--radius-sm);
+}
+.mw-preparation-ticket .mw-preparation-table,
+.mw-preparation-ticket .mw-preparation-elapsed { font-size: 16px; font-weight: 700; }
+.mw-preparation-ticket .mw-preparation-item-copy { font-size: 18px; line-height: 1.3; }
+.mw-preparation-ticket .mw-preparation-quantity { font-size: 20px; min-height: 38px; flex-basis: 38px; }
+.mw-preparation-ticket .mw-preparation-single,
+.mw-preparation-ticket .mw-preparation-add { min-height: 48px; font-size: 16px; }
+.mw-preparation-ticket footer button.primary { min-height: 56px; font-size: 17px; }
+.mw-preparation-ticket .mw-ticket-note {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--wx-line);
+}
+.mw-preparation-ticket .mw-ticket-note summary { padding-inline: 0; }
+.mw-preparation .mera-tools, .mw-preparation .mi-control { min-width: 0; max-width: 100%; }
+@media (min-width: 1000px) and (max-width: 1200px) {
+  .mw-preparation-grid { gap: 10px; }
+  .mw-preparation-ticket .mw-preparation-ticket-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
